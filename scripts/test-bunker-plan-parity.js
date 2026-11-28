@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 'use strict';
 /* Bunkering plan and consumption plan against the original v1 copies.
-   The remove-distillate control is left as v1 wrote it. */
+   The remove-distillate control is left as v1 wrote it (confirm, clear the line, navigate), with one change on purpose:
+   the plan now carries a removal marker so a removed line stays removed. In v1 the saved plan, the other device and a
+   refresh brought it back. See modules/tanks/scripts/test-bunker-distillate-remove.js. */
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
@@ -46,7 +48,11 @@ console.log('arrival ROB parity', JSON.stringify(now));
 
 const removed = curCore.removeDistillateLine({ header: { a: 1 }, distillate: { header: { b: 2 } } });
 const removedV1 = v1Core.removeDistillateLine({ header: { a: 1 }, distillate: { header: { b: 2 } } });
-assert.deepStrictEqual(removed, removedV1);
+/* the marker is the only difference from v1 */
+assert.strictEqual(typeof removed.distillateRemovedAt, 'string');
+const { distillateRemovedAt: marker, ...removedRest } = removed;
+assert.ok(marker);
+assert.deepStrictEqual(removedRest, removedV1);
 assert.strictEqual(removed.distillate, null);
 assert.strictEqual(removed.header.a, 1);
 
@@ -55,7 +61,8 @@ function grab(file, start, end) {
   const i = s.indexOf(start);
   const j = s.indexOf(end, i + start.length);
   if (i < 0 || j < 0) throw new Error('slice missing in ' + file + ' ' + start);
-  return s.slice(i, j).replace(/\s+/g, ' ').trim();
+  /* comments are not behaviour */
+  return s.slice(i, j).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
 }
 const curReport = path.join(root, 'modules/tanks/public/js/bunkering-report.js');
 const v1Report = path.join(root, 'history/cheng-pro/modules/tanks/public/js/bunkering-report.js');
