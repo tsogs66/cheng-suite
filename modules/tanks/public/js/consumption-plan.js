@@ -972,7 +972,7 @@
     .cp-route .col-qty input { width: 100%; min-width: 0; }
     .cp-hint { margin-bottom: 12px; }
     .cp-slotbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
-    .cp-route { margin: 10px 0; }
+    .cp-route { margin: 10px 0; max-width: 100%; overflow: auto; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
     .cp-grade-title { display: flex; align-items: baseline; gap: 8px; }
     .cp-grade-note { font-size: .8em; opacity: .75; }
     .cp-sec { margin: 14px 0; padding-top: 4px; }

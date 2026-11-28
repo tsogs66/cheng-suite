@@ -939,6 +939,10 @@ html.bright .home-voyage-strip .stat { background: transparent; }
   .home-voyage-strip { grid-template-columns: 1fr; gap: 10px; }
 }
 .gauge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 8px; }
+.home-engine-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 4px 0 12px; }
+.home-engine-grid .stat { border-left: 2px solid var(--brass, #c99a53); padding: 8px 10px; background: rgba(255,255,255,.04); min-width: 0; }
+.home-engine-grid .num { font-size: 1.15rem; font-weight: 650; color: var(--text, #e7e1d4); }
+.home-engine-grid .lbl { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #9aa); margin-top: 2px; }
 .gauge-box { text-align: center; padding: 8px 2px 2px; }
 .gauge-box svg.analog-gauge { width: 100%; max-width: 170px; height: auto; filter: drop-shadow(0 8px 14px rgba(0,0,0,0.28)); }
 .gauge-value { font-family: var(--mono); font-size: 16px; color: var(--gauge-ink, var(--brass)); font-weight: 600; }

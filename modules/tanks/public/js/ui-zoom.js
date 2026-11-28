@@ -17,6 +17,7 @@
   var label = null, box = null;
   function apply() {
     document.documentElement.style.zoom = level === 1 ? '' : String(level);
+    document.documentElement.classList.toggle('cheng-zoomed', level !== 1);
     if (label) label.textContent = Math.round(level * 100) + '%';
     if (box) box.classList.toggle('on', level !== 1);
     save();
@@ -39,6 +40,8 @@
       + '#cheng-zoom button:hover,#cheng-zoom button:focus-visible{background:rgba(255,255,255,.2)}'
       + '#cheng-zoom .cz-more{display:none}#cheng-zoom.open .cz-more{display:inline-flex}'
       + '#cheng-zoom .cz-pct{font-size:12px;min-width:46px}'
+      + 'html.cheng-zoomed{overflow:auto!important;height:auto!important;max-height:none!important}'
+      + 'html.cheng-zoomed body{overflow:visible!important;height:auto!important;max-height:none!important}'
       + '@media print{#cheng-zoom{display:none!important}html{zoom:1!important}}';
     document.head.appendChild(st);
   }

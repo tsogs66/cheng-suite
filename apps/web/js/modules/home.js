@@ -82,7 +82,8 @@ window.ChengProModules.home = {
           <h2>Engine</h2>
           <div class="sub">Noon, performance, notes, oil record</div>
         </div>
-        <p class="hint">Running hours, SFOC, CII and the latest noon stay on Noon report and Performance. This screen opens them.</p>
+        <p class="hint">Running hours, RPM, load and speed are read from the latest noon. SFOC and CII stay on Performance.</p>
+        <div class="home-engine-grid" id="homeEngineStats"></div>
         <div class="toggle-row">
           <button type="button" class="home-action" data-go="performance"><span class="lively-text">Performance</span></button>
           <button type="button" class="home-action" data-go="notes"><img class="illu" alt="" src="/icons/emoji/memo.svg">Notes</button>
@@ -170,7 +171,32 @@ window.ChengProModules.home = {
         voyageSnap = null;
       }
     }
+    function paintEngine() {
+      const el = root.querySelector('#homeEngineStats');
+      if (!el) return;
+      const fmt = (n, digits, unit) => {
+        const v = Number(n);
+        if (n == null || n === '' || !Number.isFinite(v)) return '—';
+        return v.toFixed(digits) + (unit ? ' ' + unit : '');
+      };
+      if (!voyageSnap || !voyageSnap.ok) {
+        el.innerHTML = '<p class="hint">Open Voyage Chief once for this vessel. The cards then show the latest noon.</p>';
+        return;
+      }
+      const cards = [
+        ['Status', voyageSnap.shipStatus || '—'],
+        ['Voyage hours', fmt(voyageSnap.totalHrs, 1, 'h')],
+        ['Latest RPM', fmt(voyageSnap.lastRpm, 1)],
+        ['Slip', fmt(voyageSnap.lastSlip, 1, '%')],
+        ['Load', fmt(voyageSnap.lastKw, 0, 'kW')],
+        ['% MCR', fmt(voyageSnap.lastMcrPct, 1, '%')],
+        ['Speed', fmt(voyageSnap.lastSpeed, 2, 'kn')],
+      ];
+      el.innerHTML = cards.map(([label, value]) =>
+        `<div class="stat"><div class="num">${value}</div><div class="lbl">${label}</div></div>`).join('');
+    }
     paintVoyage();
+    paintEngine();
 
     if (hasTanks && active) {
       try {

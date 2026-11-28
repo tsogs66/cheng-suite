@@ -108,7 +108,9 @@ html, body {
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   min-height: 100%;
   -webkit-text-size-adjust: 100%;
-  overflow-x: hidden;
+  /* A wide sheet must be draggable. hidden clipped the right of Fuel Oil and
+     the left of Monitoring with no scrollport under the finger. */
+  overflow-x: auto;
 }
 html.bright body {
   background: linear-gradient(180deg, #efebe3 0%, #f7f5ef 40%, #ffffff 100%);
