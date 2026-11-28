@@ -47,6 +47,9 @@
   }
   function build() {
     if (!document.body || document.getElementById('cheng-zoom')) return;
+    /* Inside ChEng AIO the shell's top bar has the zoom control and drives this page (window.ChengUiZoom), so no second
+       button floats over the page. */
+    try { if (embedded && window.parent.ChengUiZoom && window.parent.document.getElementById('topbarMeta')) { apply(); return; } } catch (e) { /* not the suite */ }
     css();
     box = document.createElement('div'); box.id = 'cheng-zoom'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Page zoom'); box.setAttribute('data-no-print', '');
     box.innerHTML = '<button type="button" class="cz-toggle" title="Zoom the page (Ctrl + / Ctrl − / Ctrl 0, or Ctrl + mouse wheel)" aria-label="Zoom">&#128269;</button>'
