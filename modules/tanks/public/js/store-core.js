@@ -730,6 +730,9 @@ function stampPlanChanges(current, data, nowIso) {
   if (planJson(planTopCore(data)) !== planJson(planTopCore(cur)) && String(data.topAt || '') === String(cur.topAt || '')) out.topAt = stampNow;
   /* The distillate line is a plan of its own inside this one, stamped the same way. */
   if (data.distillate && typeof data.distillate === 'object') out.distillate = stampPlanChanges(cur.distillate, data.distillate, stampNow);
+  /* A removal of a line this copy still holds is dated on this clock, the one that dated the line's own stamps, so a
+     device with a slow clock cannot make the removal look older than the line. */
+  else if (data.distillateRemovedAt && cur.distillate && String(data.distillateRemovedAt) !== String(cur.distillateRemovedAt || '')) out.distillateRemovedAt = stampNow;
   return out;
 }
 
@@ -763,17 +766,29 @@ function mergeBunkerPlanDocs(a, b) {
   for (const k of PLAN_TOP_KEYS) out[k] = top[k] !== undefined ? top[k] : null;
   out.topAt = top.topAt || top.updatedAt || null;
   out.sequence = sequence;
-  /* The distillate line merges the same way, piece by piece. If only one device has one, it is kept
-     (taking a distillate line away on one device is not carried to the other). */
-  out.distillate = isPlanDoc(a.distillate) && isPlanDoc(b.distillate)
+  /* The distillate line merges the same way, piece by piece. If only one side has one, it is kept, unless the
+     plan carries a removal marker (distillateRemovedAt) that is not older than anything done on that line: a line
+     that was taken off stays off, here and on the other device. A line added or edited after the removal wins. */
+  let distillate = isPlanDoc(a.distillate) && isPlanDoc(b.distillate)
     ? mergeBunkerPlanDocs(a.distillate, b.distillate)
     : (a.distillate || b.distillate || null);
+  const removedAt = [a.distillateRemovedAt, b.distillateRemovedAt].filter(Boolean).map(String).sort().pop() || null;
+  if (distillate && removedAt && distillateStampOf(distillate) <= removedAt) distillate = null;
+  out.distillate = distillate;
+  out.distillateRemovedAt = removedAt;
   out.updatedAt = [a.updatedAt, b.updatedAt, ...sequence.map((s) => s && s.at), out.headerAt, out.topAt]
     .filter(Boolean).map(String).sort().pop() || null;
   return out;
 }
 
 function isPlanDoc(doc) { return !!doc && typeof doc === 'object' && Array.isArray(doc.sequence); }
+
+/** Latest time anything on a distillate line was done (same rule as distillateStamp in bunkering-core.js). */
+function distillateStampOf(d) {
+  if (!d || typeof d !== 'object') return '';
+  return [d.addedAt, d.updatedAt, d.headerAt, d.topAt].concat(Array.isArray(d.sequence) ? d.sequence.map((s) => s && s.at) : [])
+    .filter(Boolean).map(String).sort().pop() || '';
+}
 
 /** Keep a single open form. A blank side does not erase the side that has one. */
 function mergeDraftDoc(current, incoming) {

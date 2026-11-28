@@ -565,8 +565,13 @@ const BunkerReports = (() => {
           let changed = adoptNewerPlan(full, remote);
           if (remote.distillate) {
             if (full.distillate) { if (adoptNewerPlan(full.distillate, remote.distillate)) changed = true; }
-            else { full.distillate = remote.distillate; changed = true; }
+            /* A line taken off here stays off unless the other copy changed it after the removal. */
+            else if (String(full.distillateRemovedAt || '') < Core.distillateStamp(remote.distillate)) { full.distillate = remote.distillate; changed = true; }
+          } else if (full.distillate && remote.distillateRemovedAt && String(remote.distillateRemovedAt) > Core.distillateStamp(full.distillate)) {
+            /* The line was taken off on the other device. */
+            full.distillate = null; if (view.line === 'B') view.line = 'A'; changed = true;
           }
+          if (remote.distillateRemovedAt && String(remote.distillateRemovedAt) > String(full.distillateRemovedAt || '')) { full.distillateRemovedAt = remote.distillateRemovedAt; }
           if (changed) { view.full = full; remoteDrawPending = true; }
         }
         if (!remoteDrawPending || typingInPlan()) return;
@@ -1888,6 +1893,9 @@ const BunkerReports = (() => {
       if (!confirm('Remove the distillate line? Its grade, rate, tanks and clock are cleared.')) return;
       view.pendingPlan = Core.removeDistillateLine(fullPlan());
       view.line = 'A';
+      /* The page draws from the pending plan and keeps it as the current draft (planFromPending), which saves it a moment
+         later. The removal marker on the plan makes the saved copy, the other device and a draft recovered after a
+         refresh leave the line off. */
       navigate('bunker-plan');
     };
     document.getElementById('bp-new').onclick = () => {

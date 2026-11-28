@@ -434,6 +434,8 @@ function normalizePlan(bundle, form, conversion) {
   const out = normalizeLineForm(base, src);
   if (!RESIDUAL_FUEL_TYPES.includes(out.header.fuelType) && !src.header) out.header.fuelType = 'lsfo';
   out.distillate = src.distillate ? normalizeLineForm(emptyDistillateLine(bundle, conversion), src.distillate) : null;
+  if (out.distillate && src.distillate.addedAt) out.distillate.addedAt = String(src.distillate.addedAt);
+  out.distillateRemovedAt = src.distillateRemovedAt ? String(src.distillateRemovedAt) : null;
   if (out.distillate && !DISTILLATE_FUEL_TYPES.includes(out.distillate.header.fuelType)) out.distillate.header.fuelType = 'mdo';
   /* The shared particulars are the residual line's; the distillate line keeps none of its own, so its stored copy never drifts. */
   if (out.distillate) for (const k of LINE_SHARED_FIELDS) out.distillate.header[k] = '';
@@ -464,14 +466,29 @@ function withLine(plan, which, line) {
   return out;
 }
 
-function addDistillateLine(bundle, plan, conversion) {
+function addDistillateLine(bundle, plan, conversion, nowIso) {
   const full = normalizePlan(bundle, plan, conversion);
   if (full.distillate) return full;
-  return normalizePlan(bundle, { ...full, distillate: emptyDistillateLine(bundle, conversion) }, conversion);
+  /* addedAt stamps the new line, so a removal marker left by an earlier removal cannot swallow it. */
+  const line = { ...emptyDistillateLine(bundle, conversion), addedAt: nowIso || new Date().toISOString() };
+  return normalizePlan(bundle, { ...full, distillate: line }, conversion);
 }
 
-function removeDistillateLine(plan) {
-  return { ...plan, distillate: null };
+/**
+ * Take the distillate line off. The plan keeps a removal marker (distillateRemovedAt): a copy of the plan that
+ * still has the line, on this or another device, or in a draft, is only brought back if the line was changed after
+ * the removal. Without the marker the merge keeps a line that one side still has, and the removal came back.
+ */
+function removeDistillateLine(plan, nowIso) {
+  return { ...plan, distillate: null, distillateRemovedAt: nowIso || new Date().toISOString() };
+}
+
+/** The latest time anything on a distillate line was done: added, edited, or a tank step. '' when it has no stamp.
+ *  The same rule is in store-core.js (the merge); test-bunker-distillate-remove.js keeps the two equal. */
+function distillateStamp(d) {
+  if (!d || typeof d !== 'object') return '';
+  return [d.addedAt, d.updatedAt, d.headerAt, d.topAt].concat(Array.isArray(d.sequence) ? d.sequence.map((s) => s && s.at) : [])
+    .filter(Boolean).map(String).sort().pop() || '';
 }
 
 /**
@@ -1865,6 +1882,7 @@ return {
   withLine,
   addDistillateLine,
   removeDistillateLine,
+  distillateStamp,
   emptyDistillateLine,
   computeBunkerPlan,
   computeBunkerPlans,
