@@ -92,12 +92,20 @@ html.station .scroll-x > table:not(.fr-sheet) {
   border-collapse: separate;
   border-spacing: 0;
 }
-html.station table.fr-sheet,
-html.station .scroll-x > table.fr-sheet {
-  width: max-content;
-  min-width: max(100%, 1080px);
+html.station table.fr-sheet {
+  width: 100%;
   border-collapse: separate;
   border-spacing: 0;
+}
+html.station .scroll-x > table.fr-sheet {
+  width: max-content;
+  min-width: max(100%, 1400px);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+html.station .scroll-x > table.tank-table {
+  width: max-content;
+  min-width: 1180px;
 }
 html.station table.fr-sheet th,
 html.station table.fr-sheet td,
@@ -355,8 +363,10 @@ html.station .bk-nav {
   background: #0b1218;
 }
 html.station.bright .bk-nav { background: #e6e0d2; }
-/* The Plan / Monitoring strip is outside the sheet scroller, so a 56px
-   offset pinned the header over the first figures. */
+/* Titles that stick to the page sit under the Plan / Monitoring strip.
+   Inside the sheet scroller they stick to that scroller, or the 56px
+   offset lands on the first figures. */
+html.station:has(.bk-nav) thead th { top: 56px; }
 html.station:has(.bk-nav) .scroll-x thead th,
 html.station:has(.bk-nav) .table-scroll thead th {
   top: 0;

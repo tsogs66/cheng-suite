@@ -976,7 +976,7 @@
     .cp-page, .cp-sec, .cp-card, .cp-route { max-width: 100%; min-width: 0; }
     .cp-route { margin: 10px 0; overflow: hidden; }
     .cp-overview { margin: 10px 0; }
-    .cp-overview > table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; }
+    .cp-overview > table { width: max-content !important; min-width: 980px !important; border-collapse: separate; border-spacing: 0; }
     .cp-overview th[scope="row"] {
       position: sticky; left: 0; z-index: 4; min-width: 12.5em; width: 12.5em;
       background: var(--panel, #122238); background-clip: padding-box; white-space: nowrap;
