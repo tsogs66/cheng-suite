@@ -164,14 +164,29 @@ async function swipe(page, x, y, dx, dy) {
         pass = false;
         notes.push('legs overlap the next section');
       }
-      results.push({ viewport: vp.tag, zoom, pass, notes });
-      if (vp.tag === '800x1280' && (zoom === 1 || zoom === 1.5)) {
-        const fuel = page.locator('#fuel');
-        await fuel.evaluate((el) => { el.scrollLeft = 0; });
-        await page.screenshot({ path: path.join(outDir, '800x1280-z' + zoom + '-left.png') });
-        await fuel.evaluate((el) => { el.scrollLeft = el.scrollWidth; });
-        await page.screenshot({ path: path.join(outDir, '800x1280-z' + zoom + '-right.png') });
+      const covered = await page.evaluate(() => {
+        const row = document.querySelector('#legs tbody tr');
+        if (!row) return false;
+        const name = row.querySelector('th, td');
+        const val = row.querySelector('td');
+        if (!name || !val) return false;
+        return name.getBoundingClientRect().right > val.getBoundingClientRect().left + 12;
+      });
+      if (covered) {
+        pass = false;
+        notes.push('sticky column covers the first leg figure');
       }
+      if (vp.tag === '800x1280' && (zoom === 1 || zoom === 1.5)) {
+        for (const id of ['fuel', 'mon', 'legs']) {
+          const el = page.locator('#' + id);
+          await el.evaluate((node) => { node.scrollLeft = 0; });
+          await page.screenshot({ path: path.join(outDir, 'fixture-' + id + '-z' + zoom + '-left.png') });
+          await el.evaluate((node) => { node.scrollLeft = node.scrollWidth; });
+          await page.screenshot({ path: path.join(outDir, 'fixture-' + id + '-z' + zoom + '-right.png') });
+          await el.evaluate((node) => { node.scrollLeft = 0; });
+        }
+      }
+      results.push({ viewport: vp.tag, zoom, pass, notes });
       await ctx.close();
       process.stdout.write((pass ? 'PASS ' : 'FAIL ') + vp.tag + ' @ ' + Math.round(zoom * 100) + '% ' + notes.join('; ') + '\n');
     }
@@ -181,6 +196,11 @@ async function swipe(page, x, y, dx, dy) {
   const failed = results.filter((r) => !r.pass);
   assert.strictEqual(failed.length, 0, failed.map((f) => f.viewport + '@' + f.zoom + ' ' + f.notes.join(', ')).join('\n'));
   console.log('scroll gate ok ' + results.length + ' viewport/zoom cells');
+  const real = await require('./real-scroll-pages')({ browser, root, outDir });
+  const realFail = real.filter((r) => !r.pass);
+  fs.writeFileSync(path.join(outDir, 'real-results.json'), JSON.stringify(real, null, 2));
+  assert.strictEqual(realFail.length, 0, realFail.map((f) => f.page + '@' + f.zoom + ' ' + f.notes).join('\n'));
+  console.log('real pages ok ' + real.length);
   await browser.close();
 })().catch((err) => {
   console.error(err);

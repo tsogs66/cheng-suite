@@ -828,7 +828,8 @@
 
   const STYLE = `
     /* The entry lines keep readable box sizes and scroll sideways when the screen is narrower, instead of squeezing From / To and the figures. */
-    .cp-route .table-scroll { overflow-x: auto !important; -webkit-overflow-scrolling: touch; max-height: none !important; padding-bottom: 8px; }
+    .cp-route .table-scroll, .cp-overview, .cp-restable-wrap { display: block; width: 100% !important; max-width: 100% !important; min-width: 0 !important; overflow-x: auto !important; overflow-y: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; overscroll-behavior: contain; max-height: none !important; padding-bottom: 8px; }
+    .cp-route .bunker-table input, .cp-route .bunker-table select, .cp-route .bunker-table button, .cp-overview table { touch-action: pan-x pan-y; }
     .cp-route .bunker-table { table-layout: fixed !important; width: max-content !important; min-width: 0 !important; }
     /* also on a phone held upright: the host may turn bunker tables into stacked cards with fixed captions, which do not fit these columns; here the line stays a row you scroll along */
     .cp-route .bunker-table { display: table !important; }
@@ -972,7 +973,15 @@
     .cp-route .col-qty input { width: 100%; min-width: 0; }
     .cp-hint { margin-bottom: 12px; }
     .cp-slotbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
-    .cp-route { margin: 10px 0; max-width: 100%; overflow: auto; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .cp-page, .cp-sec, .cp-card, .cp-route { max-width: 100%; min-width: 0; }
+    .cp-route { margin: 10px 0; overflow: hidden; }
+    .cp-overview { margin: 10px 0; }
+    .cp-overview > table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; }
+    .cp-overview th[scope="row"] {
+      position: sticky; left: 0; z-index: 4; min-width: 12.5em; width: 12.5em;
+      background: var(--panel, #122238); background-clip: padding-box; white-space: nowrap;
+    }
+    .cp-overview th[colspan] { position: static; left: auto; width: auto; min-width: 0; box-shadow: none; }
     .cp-grade-title { display: flex; align-items: baseline; gap: 8px; }
     .cp-grade-note { font-size: .8em; opacity: .75; }
     .cp-sec { margin: 14px 0; padding-top: 4px; }

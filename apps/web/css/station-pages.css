@@ -74,7 +74,7 @@ html.station .bn-more-item {
 }
 html.station .table-scroll,
 html.station .scroll-x {
-  overflow: auto;
+  overflow: auto !important;
   max-width: 100%;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
@@ -95,7 +95,7 @@ html.station .scroll-x > table:not(.fr-sheet) {
 html.station table.fr-sheet,
 html.station .scroll-x > table.fr-sheet {
   width: max-content;
-  min-width: 100%;
+  min-width: max(100%, 1080px);
   border-collapse: separate;
   border-spacing: 0;
 }
@@ -134,6 +134,8 @@ html.station .table-scroll th.fr-tank-name {
   left: 0;
   z-index: 1;
   background: #13202b;
+  background-clip: padding-box;
+  box-shadow: 6px 0 0 #13202b;
 }
 html.station.bright .scroll-x th:first-child,
 html.station.bright .scroll-x td:first-child,
@@ -145,9 +147,31 @@ html.station .scroll-x thead th:first-child,
 html.station .table-scroll thead th:first-child,
 html.station .scroll-x thead th.fr-tank-name,
 html.station .table-scroll thead th.fr-tank-name { z-index: 3; }
+/* The side-by-side leg table's name column is a row header. A colspan
+   grade title is the whole row, so it must not stick and cover Leg 2. */
+html.station .cp-overview th[scope="row"] {
+  min-width: 12.5em;
+  width: 12.5em;
+  z-index: 4;
+}
+html.station .cp-overview th[colspan] {
+  position: static;
+  left: auto;
+  width: auto;
+  min-width: 0;
+  box-shadow: none;
+}
 html.station table input,
 html.station table select {
   min-width: 72px;
+}
+html.station .scroll-x input,
+html.station .scroll-x select,
+html.station .scroll-x button,
+html.station .table-scroll input,
+html.station .table-scroll select,
+html.station .table-scroll button {
+  touch-action: pan-x pan-y;
 }
 html.station table.fr-sheet tbody td input,
 html.station table.fr-sheet tbody td select {
@@ -331,9 +355,11 @@ html.station .bk-nav {
   background: #0b1218;
 }
 html.station.bright .bk-nav { background: #e6e0d2; }
+/* The Plan / Monitoring strip is outside the sheet scroller, so a 56px
+   offset pinned the header over the first figures. */
 html.station:has(.bk-nav) .scroll-x thead th,
 html.station:has(.bk-nav) .table-scroll thead th {
-  top: 56px;
+  top: 0;
 }
 
 /* Tablet and Windows: the same columns as v1, with the station colours.
@@ -349,7 +375,7 @@ html.station:has(.bk-nav) .table-scroll thead th {
   html.station .fr-section.form-panel { overflow: visible; max-width: 100%; }
   html.station .table-scroll,
   html.station .scroll-x {
-    overflow: auto;
+    overflow: auto !important;
     max-width: 100%;
     width: 100%;
     touch-action: pan-x pan-y;

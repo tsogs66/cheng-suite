@@ -83,7 +83,7 @@ window.ChengProModules.home = {
           <div class="sub">Noon, performance, notes, oil record</div>
         </div>
         <p class="hint">Running hours, RPM, load and speed are read from the latest noon. SFOC and CII stay on Performance.</p>
-        <div class="home-engine-grid" id="homeEngineStats"></div>
+        <div class="cards-row" id="homeEngineStats"></div>
         <div class="toggle-row">
           <button type="button" class="home-action" data-go="performance"><span class="lively-text">Performance</span></button>
           <button type="button" class="home-action" data-go="notes"><img class="illu" alt="" src="/icons/emoji/memo.svg">Notes</button>
@@ -183,6 +183,11 @@ window.ChengProModules.home = {
         el.innerHTML = '<p class="hint">Open Voyage Chief once for this vessel. The cards then show the latest noon.</p>';
         return;
       }
+      const last = (voyageSnap.entries || []).slice(-1)[0] || {};
+      /* Ship speed is the latest noon’s own speed. lastSpeed is distance
+         divided by the hours back to the previous stamp, which is a knot or
+         two when that stamp is the voyage start rather than the last noon. */
+      const noonSpeed = last.speedShip != null && last.speedShip !== '' ? Number(last.speedShip) : voyageSnap.lastSpeed;
       const cards = [
         ['Status', voyageSnap.shipStatus || '—'],
         ['Voyage hours', fmt(voyageSnap.totalHrs, 1, 'h')],
@@ -190,10 +195,10 @@ window.ChengProModules.home = {
         ['Slip', fmt(voyageSnap.lastSlip, 1, '%')],
         ['Load', fmt(voyageSnap.lastKw, 0, 'kW')],
         ['% MCR', fmt(voyageSnap.lastMcrPct, 1, '%')],
-        ['Speed', fmt(voyageSnap.lastSpeed, 2, 'kn')],
+        ['Ship speed', fmt(noonSpeed, 2, 'kn')],
       ];
       el.innerHTML = cards.map(([label, value]) =>
-        `<div class="stat"><div class="num">${value}</div><div class="lbl">${label}</div></div>`).join('');
+        `<div class="card"><div class="label">${label}</div><div class="value">${value}</div></div>`).join('');
     }
     paintVoyage();
     paintEngine();
