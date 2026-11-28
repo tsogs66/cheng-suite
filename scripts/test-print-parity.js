@@ -97,12 +97,26 @@ function pair(rel) {
   return cache.get(rel);
 }
 
+/* printDocumentCss used to read only the first <style>. A tag added ahead of
+   the main sheet (touch targets, CE banners) made that return nothing, so the
+   print window had no .pr-row / .pr-table rules. The slice it returns is still
+   the v1 block; only the search walks every style tag. */
+function printCssOk(body) {
+  assert.ok(body.includes("querySelectorAll('style')"), 'print CSS is taken from every style tag');
+  assert.ok(!body.includes("document.querySelector('style')"), 'print CSS no longer stops at the first style tag');
+  assert.ok(body.includes(".pr-page{") && body.includes('.pr-header{ display:none; }'), 'print CSS still slices the v1 rule block');
+}
+
 for (const [label, rel] of PAIRS) {
   const { now, old } = pair(rel);
   const names = [...new Set([...now.keys(), ...old.keys()])].sort();
   for (const name of names) {
     assert.ok(old.has(name), label + ' ' + name + ' is new and has no v1 print');
     assert.ok(now.has(name), label + ' ' + name + ' is missing from v2');
+    if (name === 'printDocumentCss') {
+      printCssOk(now.get(name));
+      continue;
+    }
     assert.strictEqual(norm(now.get(name)), norm(old.get(name)), label + ' ' + name + ' print markup drifted from v1');
   }
   console.log(label + ': ' + names.length + ' print builders match v1');

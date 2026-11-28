@@ -21553,12 +21553,21 @@ function runSystemPrint(win, cleanup){
 }
 
 function printDocumentCss(){
-  const text = document.querySelector('style')?.textContent || '';
-  const start = text.indexOf('.pr-page{');
+  /* The print rules live in the main style tag. A small style tag was added
+     ahead of it (touch targets and the CE banners), so reading only the
+     first tag dropped every print rule. The sheet then printed with labels
+     run into values, the run-hours figure on its own line, and a ROB table
+     with no width. Android WebView, Electron and the browser all use this
+     slice. Walk every style tag. */
   const endMarker = '.pr-header{ display:none; }';
-  const end = text.indexOf(endMarker);
-  if (start < 0 || end < 0) return '';
-  return text.slice(start, end + endMarker.length);
+  const tags = document.querySelectorAll('style');
+  for (let i = 0; i < tags.length; i++){
+    const text = tags[i].textContent || '';
+    const start = text.indexOf('.pr-page{');
+    const end = text.indexOf(endMarker);
+    if (start >= 0 && end > start) return text.slice(start, end + endMarker.length);
+  }
+  return '';
 }
 
 function sizePrintTables(root){
