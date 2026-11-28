@@ -1,5 +1,6 @@
 /* Page zoom for every page of the app (Voyage Chief, Tank Chief, ChEng AIO).
- * A small magnifier button in the lower-left corner opens − / % / + (the % button goes back to 100 %). Ctrl/Cmd + + / − / 0 and Ctrl + mouse wheel do the same,
+ * A small magnifier button opens − / % / + (the % button goes back to 100 %). In ChEng AIO it sits in the top bar and zooms the page that is open
+ * (the embedded Voyage / Tank page, or the shell page); elsewhere it floats in the lower-left corner. It never floats over a page that has a top bar. Ctrl/Cmd + + / − / 0 and Ctrl + mouse wheel do the same,
  * on the phone a two-finger pinch zooms as usual. The level is remembered for this page on this device.
  * Text boxes whose text is longer than the box show the whole text as a tooltip on hover or focus. Not printed. */
 (function () {
@@ -22,8 +23,30 @@
     if (box) box.classList.toggle('on', level !== 1);
     save();
   }
-  function setLevel(v) { level = Math.max(0.5, Math.min(3, Math.round(v * 100) / 100)); apply(); }
+  /* The zoom of the embedded page, when this is the suite shell and a page is open in a frame. */
+  function frameZoom() {
+    try {
+      if (embedded) return null;
+      var fs = document.querySelectorAll('iframe');
+      for (var i = fs.length - 1; i >= 0; i--) {
+        var fr = fs[i];
+        if (fr.offsetParent === null) continue;
+        var r = fr.getBoundingClientRect();
+        if (r.width > 100 && r.height > 50 && fr.contentWindow && fr.contentWindow.ChengUiZoom) return fr.contentWindow.ChengUiZoom;
+      }
+    } catch (e) { /* cross-origin frame: not ours */ }
+    return null;
+  }
+  function shownLevel() { var z = frameZoom(); return z ? z.get() : level; }
+  function setLevel(v) {
+    var z = box && box.classList.contains('cz-inline') ? frameZoom() : null;
+    if (z) { z.set(v); syncLabel(); return; }
+    level = Math.max(0.5, Math.min(3, Math.round(v * 100) / 100)); apply();
+  }
+  function syncLabel() { if (label) label.textContent = Math.round(shownLevel() * 100) + '%'; if (box) box.classList.toggle('on', shownLevel() !== 1); }
   function step(dir) {
+    var z = box && box.classList.contains('cz-inline') ? frameZoom() : null;
+    if (z) { z.step(dir); syncLabel(); return; }
     var i = 0, best = 1e9;
     STEPS.forEach(function (s, k) { var d = Math.abs(s - level); if (d < best) { best = d; i = k; } });
     var j = Math.max(0, Math.min(STEPS.length - 1, i + dir));
@@ -40,6 +63,14 @@
       + '#cheng-zoom button:hover,#cheng-zoom button:focus-visible{background:rgba(255,255,255,.2)}'
       + '#cheng-zoom .cz-more{display:none}#cheng-zoom.open .cz-more{display:inline-flex}'
       + '#cheng-zoom .cz-pct{font-size:12px;min-width:46px}'
+      + '#cheng-zoom .cz-pop{display:contents}'
+      + '#cheng-zoom.cz-inline{position:relative;left:auto!important;bottom:auto!important;opacity:1;background:transparent;border:0;box-shadow:none;padding:0;z-index:60;flex:none}'
+      + '#cheng-zoom.cz-inline .cz-toggle{min-width:38px;height:34px;border:1px solid rgba(255,255,255,.28);border-radius:8px;background:rgba(255,255,255,.06)}'
+      + '#cheng-zoom.cz-inline.on .cz-toggle{border-color:#e2a84a}'
+      + '#cheng-zoom.cz-inline .cz-pop{display:none}'
+      + '#cheng-zoom.cz-inline.open .cz-pop{display:flex;position:absolute;right:0;top:calc(100% + 6px);gap:2px;padding:3px;background:#14202e;border:1px solid rgba(255,255,255,.28);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.45)}'
+      + '#cheng-zoom.cz-inline .cz-more{display:inline-flex}'
+      + 'html.bright #cheng-zoom.cz-inline .cz-toggle{color:#122238;border-color:rgba(18,34,56,.35);background:rgba(18,34,56,.06)}'
       + 'html.cheng-zoomed{overflow:auto!important;height:auto!important;max-height:none!important}'
       + 'html.cheng-zoomed body{overflow:visible!important;height:auto!important;max-height:none!important}'
       + '@media print{#cheng-zoom{display:none!important}html{zoom:1!important}}';
@@ -50,9 +81,9 @@
     css();
     box = document.createElement('div'); box.id = 'cheng-zoom'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Page zoom'); box.setAttribute('data-no-print', '');
     box.innerHTML = '<button type="button" class="cz-toggle" title="Zoom the page (Ctrl + / Ctrl − / Ctrl 0, or Ctrl + mouse wheel)" aria-label="Zoom">&#128269;</button>'
-      + '<button type="button" class="cz-more cz-out" title="Smaller" aria-label="Zoom out">&minus;</button>'
+      + '<span class="cz-pop"><button type="button" class="cz-more cz-out" title="Smaller" aria-label="Zoom out">&minus;</button>'
       + '<button type="button" class="cz-more cz-pct" title="Back to 100 %" aria-label="Zoom level, press for 100 percent">100%</button>'
-      + '<button type="button" class="cz-more cz-in" title="Larger" aria-label="Zoom in">+</button>';
+      + '<button type="button" class="cz-more cz-in" title="Larger" aria-label="Zoom in">+</button></span>';
     label = box.querySelector('.cz-pct');
     box.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button'); if (!b) return;
@@ -61,8 +92,18 @@
       else if (b.classList.contains('cz-in')) step(1);
       else if (b.classList.contains('cz-pct')) setLevel(1);
     });
-    document.body.appendChild(box);
+    var host = !embedded && document.getElementById('topbarMeta');
+    if (host) {
+      box.classList.add('cz-inline');
+      var theme = host.querySelector('.theme-topbar');
+      host.insertBefore(box, theme || null);
+      document.addEventListener('click', function (e) { if (!box.contains(e.target)) box.classList.remove('open'); });
+      setInterval(syncLabel, 600);
+    } else {
+      document.body.appendChild(box);
+    }
     apply();
+    syncLabel();
   }
 
   document.addEventListener('keydown', function (e) {

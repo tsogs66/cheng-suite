@@ -1,0 +1,173 @@
+#!/usr/bin/env node
+'use strict';
+/* Layout gate: measures the shell, not the page text. For tablet portrait and
+   landscape, phone landscape and a 1366x768 window it opens the shell home and
+   an embedded Tank and Voyage page and checks that
+   (1) the embedded frame ends inside the screen (and above the bottom bar),
+   (2) the header, status strip and bottom bar do not overlap,
+   (3) the page does not scroll sideways,
+   (4) the draft label does not take taps from the page under it,
+   (5) the zoom control sits in the header, not over the page,
+   (6) the Home swipe panes scroll up and down (the panel rule once forced overflow:hidden).
+   Skips when Chrome or playwright-core is missing, like the feature gate. */
+const http = require('http');
+const { spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+
+const chrome = ['/usr/bin/google-chrome', '/usr/local/bin/google-chrome', '/usr/bin/chromium', '/opt/pw-browsers/chromium'].find((p) => {
+  try { return fs.existsSync(p) && fs.statSync(p).isFile(); } catch (e) { return false; }
+});
+let pw = null;
+try { pw = require('playwright-core'); } catch (e) { /* skipped below */ }
+if (!chrome || !pw) {
+  console.log('layout gate: skipped (' + (!chrome ? 'no Chrome' : 'no playwright-core') + ')');
+  process.exit(0);
+}
+
+const ENT = JSON.stringify({
+  sku: 'cheng-aio', email: 'gate@test.local', master: true, addons: ['master'],
+  graceUntil: '2027-12-31T00:00:00.000Z', expiresAt: '2027-12-31T00:00:00.000Z',
+});
+const UA = 'Mozilla/5.0 (Linux; Android 13; SM-X900) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
+const VIEWS = [
+  { id: 'win1366', w: 1366, h: 768, touch: false },
+  { id: 'tablet-landscape', w: 1024, h: 768, touch: true },
+  { id: 'tablet-portrait', w: 768, h: 1024, touch: true },
+  { id: 'phone-landscape', w: 844, h: 390, touch: true },
+];
+const PAGES = [
+  { id: 'home', module: 'home' },
+  { id: 'tanks', module: 'tanks' },
+  { id: 'voyage', module: 'voyage' },
+];
+const PORT = Number(process.env.LAYOUT_GATE_PORT || 8124);
+const root = path.join(__dirname, '..');
+const dataDir = path.join(require('os').tmpdir(), 'cheng-layout-gate-' + process.pid);
+const fails = [];
+function check(name, ok, detail) {
+  console.log((ok ? 'PASS' : 'FAIL'), name, detail || '');
+  if (!ok) fails.push(name + (detail ? ': ' + detail : ''));
+}
+function waitListen() {
+  return new Promise((resolve, reject) => {
+    const tick = (n) => {
+      http.get('http://127.0.0.1:' + PORT + '/', (res) => { res.resume(); resolve(); })
+        .on('error', () => (n <= 0 ? reject(new Error('suite did not listen')) : setTimeout(() => tick(n - 1), 200)));
+    };
+    tick(50);
+  });
+}
+
+function measure() {
+  const box = (s) => {
+    const e = document.querySelector(s);
+    if (!e) return null;
+    const cs = getComputedStyle(e);
+    const r = e.getBoundingClientRect();
+    if (cs.display === 'none' || r.height < 2) return null;
+    return { t: r.top, b: r.bottom, l: r.left, r: r.right };
+  };
+  const top = box('.app > .topbar');
+  const strip = box('.app > .watch-strip, .app > #watchStrip');
+  let nav = box('.app > .bottom-nav');
+  const atBottom = nav && nav.t > innerHeight / 2;
+  const limit = atBottom ? nav.t : innerHeight;
+  const frames = [...document.querySelectorAll('iframe')].filter((x) => {
+    const r = x.getBoundingClientRect();
+    if (r.width < 100 || r.height < 50) return false;
+    for (let e = x; e && e !== document.documentElement; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.display === 'none' || s.visibility === 'hidden' || e.hidden) return false;
+    }
+    return true;
+  });
+  const fr = frames.length ? frames[frames.length - 1].getBoundingClientRect() : null;
+  const parts = [['topbar', top], ['strip', strip], ['nav', nav && !atBottom ? nav : null]].filter((x) => x[1]);
+  const overlaps = [];
+  for (let i = 0; i < parts.length; i++) {
+    for (let j = i + 1; j < parts.length; j++) {
+      const a = parts[i][1]; const b = parts[j][1];
+      const oy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+      const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l);
+      if (oy > 2 && ox > 2) overlaps.push(parts[i][0] + '/' + parts[j][0] + ' ' + Math.round(oy) + 'px');
+    }
+  }
+  const draft = document.getElementById('ceDraftLine');
+  const z = document.querySelector('#ceUiZoom, .cz-inline, .cz-btn');
+  const zr = z ? z.getBoundingClientRect() : null;
+  const tb = top;
+  return {
+    clipped: fr ? Math.max(0, Math.round(fr.bottom - limit)) : 0,
+    hasFrame: !!fr,
+    overlaps,
+    sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    panesScroll: [...document.querySelectorAll('.home-pane')].every((e) => getComputedStyle(e).overflowY !== 'hidden' || document.documentElement.classList.contains('phone-panes') === false),
+    draftPassThrough: draft ? getComputedStyle(draft).pointerEvents === 'none' : true,
+    zoomInHeader: zr && tb ? zr.top >= tb.t - 1 && zr.bottom <= tb.b + 1 : true,
+  };
+}
+
+(async () => {
+  fs.mkdirSync(dataDir, { recursive: true });
+  const server = spawn(process.execPath, ['server/index.js'], {
+    cwd: root,
+    env: Object.assign({}, process.env, { PORT: String(PORT), CHENG_PRO_DATA_DIR: dataDir, TMS_DATA_DIR: dataDir }),
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let log = '';
+  server.stdout.on('data', (b) => { log += b; });
+  server.stderr.on('data', (b) => { log += b; });
+  let browser;
+  try {
+    await waitListen();
+    browser = await pw.chromium.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+    for (const v of VIEWS) {
+      const ctx = await browser.newContext({
+        viewport: { width: v.w, height: v.h }, hasTouch: v.touch, isMobile: v.touch, userAgent: v.touch ? UA : undefined,
+      });
+      await ctx.addInitScript((raw) => {
+        try { localStorage.setItem('chengAioLicenseEntitlement', raw); localStorage.setItem('chengAioLicenseEntitlementFb', raw); } catch (e) { /* no storage */ }
+        window.print = function () {}; window.confirm = function () { return false; };
+        window.prompt = function () { return null; }; window.alert = function () {};
+      }, ENT);
+      for (const pg of PAGES) {
+        const page = await ctx.newPage();
+        await page.goto('http://127.0.0.1:' + PORT + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await page.waitForSelector('[data-module]', { state: 'attached', timeout: 15000 });
+        await page.waitForTimeout(1500);
+        if (pg.module !== 'home') {
+          await page.evaluate((m) => {
+            const els = [...document.querySelectorAll('.nav-item,.bottom-item,[data-module]')].filter((n) => (n.dataset.module || '') === m);
+            const el = els.find((n) => n.classList.contains('nav-item')) || els[0];
+            if (el) el.click();
+          }, pg.module);
+          await page.waitForTimeout(3000);
+        }
+        const m = await page.evaluate(measure);
+        const tag = v.id + ' ' + pg.id;
+        if (pg.module !== 'home') check(tag + ' embedded page is shown', m.hasFrame);
+        check(tag + ' frame ends inside the screen', m.clipped <= 2, m.clipped + 'px cut off');
+        check(tag + ' header parts do not overlap', m.overlaps.length === 0, m.overlaps.join(', '));
+        check(tag + ' no sideways scroll', m.sideways <= 1, m.sideways + 'px');
+        check(tag + ' home panes can scroll', m.panesScroll);
+        check(tag + ' draft label lets taps through', m.draftPassThrough);
+        check(tag + ' zoom control is in the header', m.zoomInHeader);
+        await page.close();
+      }
+      await ctx.close();
+    }
+  } catch (e) {
+    console.error(log.slice(-500));
+    fails.push(String(e && e.stack || e));
+  } finally {
+    if (browser) await browser.close();
+    server.kill('SIGTERM');
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+  if (fails.length) {
+    console.log('\nlayout gate: ' + fails.length + ' failure(s)');
+    process.exit(1);
+  }
+  console.log('\nlayout gate: all checks passed');
+})();

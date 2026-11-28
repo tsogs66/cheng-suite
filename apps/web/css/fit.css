@@ -1,0 +1,107 @@
+/* Fit. The window is the header, the status strip and the page. Loaded last so it wins over the layers above it.
+   Before: .body and .main were kept at 100dvh (a rule for a full-screen embed without a header), so with the suite's header
+   and strip on screen the embedded page ended below the window and the shell clipped it: 121 to 169 px of every page
+   (the last rows of a table, the Save buttons) could not be reached. And on a short landscape screen the chip row was
+   fixed over the status strip. Now the pieces stack and the page takes what is left. */
+html.aio-fullscreen-embed.aio-shell-nav .app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+html.aio-fullscreen-embed.aio-shell-nav .body {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: none;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+html.aio-fullscreen-embed.aio-shell-nav .main,
+html.aio-fullscreen-embed.aio-shell-nav .main:has(.aio-embed-wrap),
+html.aio-fullscreen-embed.aio-shell-nav .main:has(.eorb-embed-wrap) {
+  min-height: 0 !important;   /* the older rule says 100dvh !important: right for a pane with no header, wrong under one */
+  max-height: none;
+  height: 100%;
+  box-sizing: border-box;
+}
+html.aio-shell-nav .aio-embed-frame,
+html.aio-shell-nav .eorb-embed-frame {
+  min-height: 0;   /* the base rule sizes it to the window minus the bar: with a file bar above the frame it ended below the window */
+}
+
+/* Short landscape (a phone on its side): the chip row is part of the stack, between the header and the strip,
+   instead of fixed on top of them. */
+html.short-landscape.use-bottom-nav .app > .topbar { order: 0; }
+html.short-landscape.use-bottom-nav .app > .bottom-nav {
+  position: static;
+  order: 1;
+  flex: 0 0 auto;
+  height: 44px;
+  min-height: 0;
+  width: auto;
+  inset: auto;
+}
+html.short-landscape.use-bottom-nav .app > .watch-strip { order: 2; margin-top: 0; }
+html.short-landscape.use-bottom-nav .app > .body { order: 3; }
+html.short-landscape.use-bottom-nav .main,
+html.short-landscape.use-bottom-nav:has(.watch-strip:not([hidden])) .main { padding-top: 0; }
+
+/* The strip of room the full-screen controls used to need above the page is not needed: the suite shows its own header. */
+html.aio-fullscreen-embed.aio-shell-nav { --embed-bar-h: 0px; }
+
+/* Bottom bar (phones upright, tablets upright): the page stops where the bar starts. */
+html.aio-fullscreen-embed.aio-shell-nav.use-bottom-nav:not(.tablet-rail):not(.short-landscape) .main:has(.aio-embed-wrap),
+html.aio-fullscreen-embed.aio-shell-nav.use-bottom-nav:not(.tablet-rail):not(.short-landscape) .main:has(.eorb-embed-wrap) {
+  padding-bottom: calc(var(--bottom-h) + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Short landscape: header, chips and strip share one band instead of taking half the window. */
+html.short-landscape.use-bottom-nav .app > .topbar {
+  display: flex !important;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+  padding: 3px 12px;
+}
+html.short-landscape.use-bottom-nav .topbar .brand-text span { display: none; }
+html.short-landscape.use-bottom-nav .topbar .brand-mark { width: 30px; height: 30px; flex: none; }
+html.short-landscape.use-bottom-nav .topbar .vessel-switcher { flex: 1 1 auto; min-width: 0; margin: 0; }
+html.short-landscape.use-bottom-nav .topbar .vessel-switcher label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+html.short-landscape.use-bottom-nav .topbar .vessel-switcher-row { display: flex; align-items: center; gap: 8px; }
+html.short-landscape.use-bottom-nav .topbar select,
+html.short-landscape.use-bottom-nav .topbar .btn { min-height: 34px; height: 34px; padding-top: 0; padding-bottom: 0; }
+html.short-landscape.use-bottom-nav .topbar .topbar-meta { grid-row: auto; grid-column: auto; margin-left: auto; flex: none; }
+html.short-landscape.use-bottom-nav .app > .bottom-nav { height: 40px; }
+html.short-landscape.use-bottom-nav .bottom-item { min-height: 0; flex-direction: row; gap: 6px; justify-content: center; align-items: center; padding: 0 6px; }
+html.short-landscape.use-bottom-nav .bottom-item .bn-svg,
+html.short-landscape.use-bottom-nav .bottom-item img.illu { width: 20px; height: 20px; margin: 0; }
+html.short-landscape.use-bottom-nav .app > .watch-strip {
+  padding: 2px 12px;
+  gap: 0 14px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-height: 0;
+}
+html.short-landscape.use-bottom-nav .watch-strip .ws-item { display: flex; flex-direction: row; align-items: baseline; gap: 5px; white-space: nowrap; flex: none; }
+
+/* The zoom control sits in the top bar, in line, whatever the older offsets (left: 228px ...) say. */
+html.aio-suite.aio-shell-nav.station #cheng-zoom.cz-inline { left: auto !important; bottom: auto !important; top: auto !important; }
+/* A one-line strip must not cut its last value in the middle of a word. */
+html.short-landscape.use-bottom-nav .watch-strip .ws-v { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; }
+
+/* On a short landscape screen the pop-up opens beside the button, on the same row: below it would land under the chips. */
+html.short-landscape.use-bottom-nav #cheng-zoom.cz-inline.open .cz-pop { top: 0; right: calc(100% + 6px); }
+html.short-landscape.use-bottom-nav .topbar { position: relative; z-index: 70; }
+
+/* Home on touch layouts is four swipe panes. The suite panel rule (html.aio-suite .main .panel: overflow hidden) is more
+   specific than the pane rule (overflow-y: auto), so a pane taller than the screen (Tanks, Engine) could not be scrolled and
+   its lower half was unreachable. */
+html.phone-panes .main .home-pane { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+/* The tank schematic row scrolls sideways and had overscroll-behavior: contain, which also kept an up/down swipe that starts on a
+   tank from reaching the pane around it. Sideways stays inside the row; up/down goes on to the page. */
+.tg-schematic { overscroll-behavior-x: contain; overscroll-behavior-y: auto; touch-action: pan-x pan-y; }

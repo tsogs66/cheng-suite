@@ -135,3 +135,41 @@ html.use-bottom-nav .ce-draft { bottom: 76px; }
   html.station table.ce-cards td.ce-status,
   html.station table.ce-summary td.ce-section { display: table-cell; }
 }
+
+/* The four chief-engineer pages and the Home band take the suite's own fonts and look. Before, only the card title had a font:
+   the text, the table and the sub-headings were the browser's serif (the page's base font is Georgia). */
+.ce-page, .ce-banner, .ce-lock-bar, .ce-table { font-family: var(--font, "Segoe UI", "Helvetica Neue", "Noto Sans", sans-serif); }
+.ce-page h3 {
+  font-family: var(--display, "Oswald", "Segoe UI", sans-serif);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brass, #d9a441);
+  margin: 10px 0 0;
+}
+.ce-page p, .ce-page .hint { color: var(--muted, #9ab); font-size: 0.9rem; line-height: 1.45; margin: 0; }
+.ce-table th {
+  font-family: var(--display, "Oswald", "Segoe UI", sans-serif);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted, #9ab);
+  background: rgba(255, 255, 255, 0.04);
+}
+.ce-table tbody tr:hover { background: rgba(255, 255, 255, 0.04); }
+.ce-table td, .ce-table th { vertical-align: middle; }
+html.bright .ce-table th { background: rgba(18, 34, 56, 0.06); }
+html.bright .ce-table tbody tr:hover { background: rgba(18, 34, 56, 0.05); }
+.ce-night {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 8px;
+  border: 1px solid var(--line-strong, rgba(255, 255, 255, 0.2));
+  border-radius: 999px;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted, #9ab);
+}
