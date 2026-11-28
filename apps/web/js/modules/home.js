@@ -82,7 +82,8 @@ window.ChengProModules.home = {
           <h2>Engine</h2>
           <div class="sub">Noon, performance, notes, oil record</div>
         </div>
-        <p class="hint">Running hours, SFOC, CII and the latest noon stay on Noon report and Performance. This screen opens them.</p>
+        <p class="hint">Running hours, RPM, load and speed are read from the latest noon. SFOC and CII stay on Performance.</p>
+        <div class="cards-row" id="homeEngineStats"></div>
         <div class="toggle-row">
           <button type="button" class="home-action" data-go="performance"><span class="lively-text">Performance</span></button>
           <button type="button" class="home-action" data-go="notes"><img class="illu" alt="" src="/icons/emoji/memo.svg">Notes</button>
@@ -170,7 +171,37 @@ window.ChengProModules.home = {
         voyageSnap = null;
       }
     }
+    function paintEngine() {
+      const el = root.querySelector('#homeEngineStats');
+      if (!el) return;
+      const fmt = (n, digits, unit) => {
+        const v = Number(n);
+        if (n == null || n === '' || !Number.isFinite(v)) return '—';
+        return v.toFixed(digits) + (unit ? ' ' + unit : '');
+      };
+      if (!voyageSnap || !voyageSnap.ok) {
+        el.innerHTML = '<p class="hint">Open Voyage Chief once for this vessel. The cards then show the latest noon.</p>';
+        return;
+      }
+      const last = (voyageSnap.entries || []).slice(-1)[0] || {};
+      /* Ship speed is the latest noon’s own speed. lastSpeed is distance
+         divided by the hours back to the previous stamp, which is a knot or
+         two when that stamp is the voyage start rather than the last noon. */
+      const noonSpeed = last.speedShip != null && last.speedShip !== '' ? Number(last.speedShip) : voyageSnap.lastSpeed;
+      const cards = [
+        ['Status', voyageSnap.shipStatus || '—'],
+        ['Voyage hours', fmt(voyageSnap.totalHrs, 1, 'h')],
+        ['Latest RPM', fmt(voyageSnap.lastRpm, 1)],
+        ['Slip', fmt(voyageSnap.lastSlip, 1, '%')],
+        ['Load', fmt(voyageSnap.lastKw, 0, 'kW')],
+        ['% MCR', fmt(voyageSnap.lastMcrPct, 1, '%')],
+        ['Ship speed', fmt(noonSpeed, 2, 'kn')],
+      ];
+      el.innerHTML = cards.map(([label, value]) =>
+        `<div class="card"><div class="label">${label}</div><div class="value">${value}</div></div>`).join('');
+    }
     paintVoyage();
+    paintEngine();
 
     if (hasTanks && active) {
       try {

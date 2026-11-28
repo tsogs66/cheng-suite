@@ -4404,8 +4404,14 @@
     '.orb-book-byline{margin-top:5px; font-size:8px; color:#888; letter-spacing:.04em;}',
     /* Browse / Print: the book's table with no head and no foot, 10 lines tall, the rest scrolls. */
     '.orb-browse{background:#fff; color:#111; border:1px solid #999; border-radius:3px; font-family:Arial,Helvetica,sans-serif;}',
-    '.orb-browse-scroll{overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;}',
-    '.orb-browse table{width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed; font-size:12px; color:#111;}',
+    '.orb-book-wrap, .orb-browse-scroll{display:block !important; width:100% !important; max-width:100% !important; min-width:0 !important; overflow:auto !important; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; overscroll-behavior:contain;}',
+    '.orb-browse-scroll{overflow:auto !important; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;}',
+    '.orb-book, .orb-browse-sheet{display:block; width:max-content; min-width:100%; overflow:visible;}',
+    '.orb-book .table-scroll, .orb-book-wrap .table-scroll, .orb-browse .table-scroll, .orb-browse-scroll .table-scroll{overflow:visible !important; max-height:none !important; height:auto !important; width:max-content !important;}',
+    '.orb-book table, .orb-browse table{min-width:1600px !important; width:max-content !important; table-layout:auto !important;}',
+    '.orb-book td, .orb-book th, .orb-browse td, .orb-browse th{touch-action:pan-x pan-y; -webkit-user-select:none; user-select:none;}',
+    '.orb-book td.orb-record, .orb-browse td.orb-record{white-space:nowrap !important; min-width:720px !important;}',
+    '.orb-browse table{width:max-content; min-width:1400px; border-collapse:separate; border-spacing:0; table-layout:auto; font-size:12px; color:#111;}',
     '.orb-browse thead th{position:sticky; top:0; z-index:1; background:#d9d9d9; color:#111; font-size:12px; font-weight:700;',
     '  text-align:left; text-transform:none; letter-spacing:0; line-height:1.2; border:1px solid #999; padding:6px 6px;}',
     '.orb-browse td{border:1px solid #999; border-top:0; padding:5px 6px; vertical-align:top; color:#111; line-height:1.35;',
@@ -4525,8 +4531,8 @@
     const rows = sortEntriesForBook(entries);
     const body = bookRowsHtml(rows, setup, { selectable: true, selected: opts.selected || null });
     if (!body) return '<div class="orb-browse-empty">' + escapeHtml(opts.emptyText || 'No ORB entries in this range.') + '</div>';
-    return '<div class="orb-browse-scroll"><table><thead><tr><th>Date</th><th>Code</th><th>Item No.</th>' +
-      '<th>Record of operations / signature of officer in charge</th></tr></thead><tbody>' + body + '</tbody></table></div>';
+    return '<div class="orb-browse-scroll"><div class="orb-browse-sheet"><table><thead><tr><th>Date</th><th>Code</th><th>Item No.</th>' +
+      '<th>Record of operations / signature of officer in charge</th></tr></thead><tbody>' + body + '</tbody></table></div></div>';
   }
 
   function buildPrintHtml(setup, entries, rangeLabel, opts) {

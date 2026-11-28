@@ -1603,7 +1603,7 @@
 
   /* The book's own styles live in eorb.js (EORB.BOOK_CSS) and are injected at boot,
      so the on-screen book and the printed sheet are styled by one stylesheet. */
-  .orb-book-wrap{margin-top:10px; overflow-x:auto;}
+  .orb-book-wrap{margin-top:10px; max-width:100%; overflow:auto; -webkit-overflow-scrolling:touch; touch-action:pan-x pan-y; overscroll-behavior:contain;}
   .orb-guide{margin-top:12px;}
   .orb-guide h3{margin:14px 0 6px; font-size:14px;}
   .orb-guide .orb-guide-notice{font-size:12px; color:var(--paper-dim); border-left:3px solid var(--teal); padding:6px 10px; margin:0 0 10px;}

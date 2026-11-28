@@ -12,7 +12,10 @@
   } catch (e) { /* storage blocked: the HTML class stays on */ }
   function wrapOne(table) {
     if (!table || table.tagName !== 'TABLE' || !table.parentNode) return;
-    if (table.closest('.table-scroll, .scroll-x, svg')) return;
+    /* The record book and the Browse list already scroll inside their own boxes.
+       A second .table-scroll around them is only as wide as the table, so a finger
+       pans that inner box (which cannot move sideways) and the wide columns stay put. */
+    if (table.closest('.table-scroll, .scroll-x, .orb-book, .orb-book-wrap, .orb-browse, .orb-browse-scroll, svg')) return;
     if (table.closest('.nav, .bottom-nav, .bn-more-sheet')) return;
     var wrap = document.createElement('div');
     wrap.className = 'table-scroll';

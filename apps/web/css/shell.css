@@ -973,11 +973,17 @@ html.bright .cat-diesel { background: #9A4048; }
 /* Vessel tank overview — Tank Chief graphical style (4-column schematic) */
 .tg-schematic {
   display: grid;
-  /* Tablet + Windows (portrait & landscape): four side columns. */
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Four side columns. On a narrow tablet they stay four wide and the
+     row scrolls, instead of being crushed until the starboard side is gone. */
+  grid-template-columns: repeat(4, minmax(220px, 1fr));
   gap: 10px;
   margin-top: 4px;
   align-items: start;
+  max-width: 100%;
+  overflow-x: auto;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 .tg-schematic-col {
   min-width: 0;
@@ -2211,7 +2217,7 @@ html.aio-suite .main .calc-result {
   .toggle-row button { width: 100%; justify-content: center; text-align: center; }
   .toggle-row button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
-@media (max-width: 900px) and (orientation: portrait),
+@media (max-width: 599px) and (orientation: portrait),
        (orientation: landscape) and (max-height: 520px) {
   .tg-schematic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

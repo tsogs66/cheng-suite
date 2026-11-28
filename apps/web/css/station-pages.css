@@ -74,10 +74,11 @@ html.station .bn-more-item {
 }
 html.station .table-scroll,
 html.station .scroll-x {
-  overflow-x: auto;
-  overflow-y: visible;
+  overflow: auto !important;
   max-width: 100%;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
 }
 html.station table.data-table,
 html.station table.tank-table,
@@ -91,12 +92,20 @@ html.station .scroll-x > table:not(.fr-sheet) {
   border-collapse: separate;
   border-spacing: 0;
 }
-html.station table.fr-sheet,
-html.station .scroll-x > table.fr-sheet {
+html.station table.fr-sheet {
   width: 100%;
-  min-width: 0;
   border-collapse: separate;
   border-spacing: 0;
+}
+html.station .scroll-x > table.fr-sheet {
+  width: max-content;
+  min-width: max(100%, 1400px);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+html.station .scroll-x > table.tank-table {
+  width: max-content;
+  min-width: 1180px;
 }
 html.station table.fr-sheet th,
 html.station table.fr-sheet td,
@@ -112,29 +121,65 @@ html.station .scroll-x > table th,
 html.station .scroll-x > table td {
   white-space: nowrap;
 }
-html.station table thead th {
+html.station .scroll-x thead th,
+html.station .table-scroll thead th {
   position: sticky;
   top: 0;
   z-index: 2;
   background: #13202b;
 }
-html.station.bright table thead th { background: #f7f3ea; }
-html.station table th:first-child,
-html.station table td:first-child,
-html.station table th.fr-tank-name {
+html.station.bright .scroll-x thead th,
+html.station.bright .table-scroll thead th { background: #f7f3ea; }
+/* Stick the name column only inside a scroller. On the page itself it pinned
+   over the next section and hid the left of a sheet that had no scrollport. */
+html.station .scroll-x th:first-child,
+html.station .scroll-x td:first-child,
+html.station .table-scroll th:first-child,
+html.station .table-scroll td:first-child,
+html.station .scroll-x th.fr-tank-name,
+html.station .table-scroll th.fr-tank-name {
   position: sticky;
   left: 0;
   z-index: 1;
   background: #13202b;
+  background-clip: padding-box;
+  box-shadow: 6px 0 0 #13202b;
 }
-html.station.bright table th:first-child,
-html.station.bright table td:first-child,
-html.station.bright table th.fr-tank-name { background: #f7f3ea; }
-html.station table thead th:first-child,
-html.station table thead th.fr-tank-name { z-index: 3; }
+html.station.bright .scroll-x th:first-child,
+html.station.bright .scroll-x td:first-child,
+html.station.bright .table-scroll th:first-child,
+html.station.bright .table-scroll td:first-child,
+html.station.bright .scroll-x th.fr-tank-name,
+html.station.bright .table-scroll th.fr-tank-name { background: #f7f3ea; }
+html.station .scroll-x thead th:first-child,
+html.station .table-scroll thead th:first-child,
+html.station .scroll-x thead th.fr-tank-name,
+html.station .table-scroll thead th.fr-tank-name { z-index: 3; }
+/* The side-by-side leg table's name column is a row header. A colspan
+   grade title is the whole row, so it must not stick and cover Leg 2. */
+html.station .cp-overview th[scope="row"] {
+  min-width: 12.5em;
+  width: 12.5em;
+  z-index: 4;
+}
+html.station .cp-overview th[colspan] {
+  position: static;
+  left: auto;
+  width: auto;
+  min-width: 0;
+  box-shadow: none;
+}
 html.station table input,
 html.station table select {
   min-width: 72px;
+}
+html.station .scroll-x input,
+html.station .scroll-x select,
+html.station .scroll-x button,
+html.station .table-scroll input,
+html.station .table-scroll select,
+html.station .table-scroll button {
+  touch-action: pan-x pan-y;
 }
 html.station table.fr-sheet tbody td input,
 html.station table.fr-sheet tbody td select {
@@ -318,9 +363,13 @@ html.station .bk-nav {
   background: #0b1218;
 }
 html.station.bright .bk-nav { background: #e6e0d2; }
+/* Titles that stick to the page sit under the Plan / Monitoring strip.
+   Inside the sheet scroller they stick to that scroller, or the 56px
+   offset lands on the first figures. */
+html.station:has(.bk-nav) thead th { top: 56px; }
 html.station:has(.bk-nav) .scroll-x thead th,
 html.station:has(.bk-nav) .table-scroll thead th {
-  top: 56px;
+  top: 0;
 }
 
 /* Tablet and Windows: the same columns as v1, with the station colours.
@@ -329,12 +378,19 @@ html.station:has(.bk-nav) .table-scroll thead th {
   /* The panel must not clip the sheet. The page scroller is what moves,
      so a title offset cannot land on the first tanks, and a narrow window
      can still slide sideways. */
-  html.station .fr-section.form-panel { overflow: visible; }
+  /* The sheet stays inside its own scroller. overflow:visible let a wide
+     table paint past the panel: the right edge was cut off, the left edge
+     could not be dragged back, and a sticky name column overlapped the
+     section underneath. The page still scrolls vertically. */
+  html.station .fr-section.form-panel { overflow: visible; max-width: 100%; }
   html.station .table-scroll,
   html.station .scroll-x {
-    overflow: visible;
-    width: auto;
-    max-width: none;
+    overflow: auto !important;
+    max-width: 100%;
+    width: 100%;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
   /* Voyage Chief and the suite shell also carry class station, and they scroll
      the document. Only Tank Chief has .app-shell. Locking every station body
