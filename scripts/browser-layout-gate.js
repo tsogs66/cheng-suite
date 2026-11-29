@@ -8,7 +8,9 @@
    (3) the page does not scroll sideways,
    (4) the draft label does not take taps from the page under it,
    (5) the zoom control sits in the header, not over the page,
-   (6) the Home swipe panes scroll up and down (the panel rule once forced overflow:hidden).
+   (6) the Home swipe panes scroll up and down (the panel rule once forced overflow:hidden),
+   (7) no sideways scroller keeps an up/down swipe from reaching the page (overscroll-behavior contain on both axes),
+   (8) the e-ORB book and browse tables fit their box on a tablet like v1 (no forced 1400-1600 px).
    Skips when Chrome or playwright-core is missing, like the feature gate. */
 const http = require('http');
 const { spawn } = require('child_process');
@@ -35,12 +37,33 @@ const VIEWS = [
   { id: 'tablet-landscape', w: 1024, h: 768, touch: true },
   { id: 'tablet-portrait', w: 768, h: 1024, touch: true },
   { id: 'phone-landscape', w: 844, h: 390, touch: true },
+  { id: 'phone-portrait', w: 390, h: 844, touch: true },
 ];
 const PAGES = [
   { id: 'home', module: 'home' },
   { id: 'tanks', module: 'tanks' },
   { id: 'voyage', module: 'voyage' },
+  { id: 'eorb', module: 'eorb' },
 ];
+/* Runs inside every document of the page (the shell and the embedded module). */
+function measureTables() {
+  const trapped = [];
+  for (const e of document.querySelectorAll('*')) {
+    const cs = getComputedStyle(e);
+    if (!/(auto|scroll)/.test(cs.overflowX)) continue;
+    if (e.scrollWidth <= e.clientWidth + 2) continue;
+    const vertical = /(auto|scroll)/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 4;
+    if (!vertical && cs.overscrollBehaviorY === 'contain') trapped.push(String(e.className).split(' ')[0] || e.tagName);
+  }
+  const wide = [];
+  for (const sel of ['.orb-browse table', '#orbBook table', '.orb-book table']) {
+    for (const t of document.querySelectorAll(sel)) {
+      const box = t.closest('.orb-browse-scroll, .orb-book-wrap') || t.parentElement;
+      if (box && box.clientWidth > 100 && t.getBoundingClientRect().width > box.clientWidth + 2) wide.push(sel + ' ' + Math.round(t.getBoundingClientRect().width) + '>' + box.clientWidth);
+    }
+  }
+  return { trapped, wide };
+}
 const PORT = Number(process.env.LAYOUT_GATE_PORT || 8124);
 const root = path.join(__dirname, '..');
 const dataDir = path.join(require('os').tmpdir(), 'cheng-layout-gate-' + process.pid);
@@ -151,6 +174,13 @@ function measure() {
         check(tag + ' header parts do not overlap', m.overlaps.length === 0, m.overlaps.join(', '));
         check(tag + ' no sideways scroll', m.sideways <= 1, m.sideways + 'px');
         check(tag + ' home panes can scroll', m.panesScroll);
+        const traps = [];
+        const wides = [];
+        for (const f of page.frames()) {
+          try { const t = await f.evaluate(measureTables); traps.push(...t.trapped); wides.push(...t.wide); } catch (e) { /* a frame that is gone */ }
+        }
+        check(tag + ' no scroller traps an up/down swipe', traps.length === 0, traps.join(', '));
+        if (pg.module === 'eorb') check(tag + ' e-ORB tables fit their box', wides.length === 0, wides.join(', '));
         check(tag + ' draft label lets taps through', m.draftPassThrough);
         check(tag + ' zoom control is in the header', m.zoomInHeader);
         await page.close();

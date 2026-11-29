@@ -227,7 +227,8 @@ async function shotEdges(page, outDir, name, zoom, prefer, opts) {
     }).join(' | ') };
   }, prefer || '');
   if (hit && hit.fits) {
-    if (opts && opts.mustOverflow) return { pass: false, notes: 'table does not overflow the screen ' + (hit.sample || '') };
+    /* v1 fits these sheets to the screen (the e-ORB book, the browse list, Fuel Oil). A sheet that fits has nothing to drag,
+       so it passes; one that does not fit must still be reachable, which the code below checks. */
     return { pass: true, notes: 'sheet fits the screen' };
   }
   if (!hit || hit.x === -1) return { pass: false, notes: hit && hit.note ? hit.note : 'no wide scroller on the real page' };
