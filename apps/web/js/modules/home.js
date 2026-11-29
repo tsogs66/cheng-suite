@@ -108,11 +108,9 @@ window.ChengProModules.home = {
          Engine = the engine figures of the Summary. Tanks keeps the tank overview. A page loads when its tab is first shown. */
     const EMBED = { voyage: 'voyage', fuel: 'rob', engine: 'engine' };
     let currentPane = 'voyage';
-    const touchPanes = () => document.documentElement.classList.contains('phone-panes');
     function ensureEmbed(name) {
       const kind = EMBED[name];
       if (!kind || !hasVoyage) return;
-      if (name !== 'engine' && !touchPanes()) return;   /* the stacked desktop Home keeps its v1 panels; Engine is new there */
       const pane = root.querySelector('.home-pane[data-pane="' + name + '"]');
       const host = pane && pane.querySelector('.home-pane-embed');
       if (!host || host.querySelector('iframe')) return;
@@ -146,6 +144,8 @@ window.ChengProModules.home = {
     function markPane(name) {
       currentPane = name;
       ensureEmbed(name);
+      /* Windows shows one tab at a time too (the touch layout slides between them). */
+      root.querySelectorAll('.home-pane').forEach((pn) => pn.classList.toggle('is-active', pn.dataset.pane === name));
       root.querySelectorAll('#homePaneNav [data-pane]').forEach((b) => {
         b.classList.toggle('on', b.dataset.pane === name);
       });
@@ -156,7 +156,7 @@ window.ChengProModules.home = {
     root.querySelectorAll('#homePaneNav [data-pane]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const pane = root.querySelector('.home-pane[data-pane="' + btn.dataset.pane + '"]');
-        if (pane && homePanes) pane.scrollIntoView({ inline: 'start', block: 'nearest' });
+        if (pane && homePanes && document.documentElement.classList.contains('phone-panes')) pane.scrollIntoView({ inline: 'start', block: 'nearest' });
         markPane(btn.dataset.pane);
       });
     });
@@ -167,8 +167,7 @@ window.ChengProModules.home = {
         if (paneNames[idx]) markPane(paneNames[idx]);
       }, { passive: true });
     }
-    ensureEmbed('engine');
-    ensureEmbed('voyage');
+    markPane('voyage');
     if (root.__homeResize) window.removeEventListener('resize', root.__homeResize);
     root.__homeResize = () => { ensureEmbed(currentPane); };
     window.addEventListener('resize', root.__homeResize);
