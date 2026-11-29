@@ -125,6 +125,8 @@ function measure() {
     hasFrame: !!fr,
     overlaps,
     sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    engineSummary: !!document.getElementById('homeEngineSummary'),
+    homeText: (document.getElementById('main') || document.body).innerText.replace(/\s+/g, ' ').slice(0, 60),
     panesScroll: [...document.querySelectorAll('.home-pane')].every((e) => getComputedStyle(e).overflowY !== 'hidden' || document.documentElement.classList.contains('phone-panes') === false),
     draftPassThrough: draft ? getComputedStyle(draft).pointerEvents === 'none' : true,
     zoomInHeader: zr && tb ? zr.top >= tb.t - 1 && zr.bottom <= tb.b + 1 : true,
@@ -159,7 +161,8 @@ function measure() {
         await page.goto('http://127.0.0.1:' + PORT + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
         await page.waitForSelector('[data-module]', { state: 'attached', timeout: 15000 });
         await page.waitForTimeout(1500);
-        if (pg.module !== 'home') {
+        if (pg.module === 'home') await page.waitForSelector('#homeEnginePanel', { state: 'attached', timeout: 15000 }).catch(() => {});
+        {
           await page.evaluate((m) => {
             const els = [...document.querySelectorAll('.nav-item,.bottom-item,[data-module]')].filter((n) => (n.dataset.module || '') === m);
             const el = els.find((n) => n.classList.contains('nav-item')) || els[0];
@@ -174,6 +177,7 @@ function measure() {
         check(tag + ' header parts do not overlap', m.overlaps.length === 0, m.overlaps.join(', '));
         check(tag + ' no sideways scroll', m.sideways <= 1, m.sideways + 'px');
         check(tag + ' home panes can scroll', m.panesScroll);
+        if (pg.module === 'home') check(tag + ' Engine tab has the Voyage Summary figures slot', m.engineSummary, m.engineSummary ? '' : 'page shows: ' + m.homeText);
         const traps = [];
         const wides = [];
         for (const f of page.frames()) {

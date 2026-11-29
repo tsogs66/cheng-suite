@@ -105,3 +105,15 @@ html.phone-panes .main .home-pane { overflow-y: auto; -webkit-overflow-scrolling
 /* The tank schematic row scrolls sideways and had overscroll-behavior: contain, which also kept an up/down swipe that starts on a
    tank from reaching the pane around it. Sideways stays inside the row; up/down goes on to the page. */
 .tg-schematic { overscroll-behavior-x: contain; overscroll-behavior-y: auto; touch-action: pan-x pan-y; }
+
+/* Home, Engine tab: sub-headings for the Voyage Summary figures (performance averages, SFOC, running hours, generator load). */
+.home-engine-h {
+  margin: 16px 0 6px;
+  font-family: var(--display, "Oswald", "Segoe UI", sans-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brass, #d9a441);
+}
+#homeEngineSummary .card .unit { font-size: 0.72em; opacity: 0.75; }

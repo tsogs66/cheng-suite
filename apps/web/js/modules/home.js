@@ -82,8 +82,9 @@ window.ChengProModules.home = {
           <h2>Engine</h2>
           <div class="sub">Noon, performance, notes, oil record</div>
         </div>
-        <p class="hint">Running hours, RPM, load and speed are read from the latest noon. SFOC and CII stay on Performance.</p>
+        <p class="hint">Latest noon figures first, then the voyage averages, SFOC, running hours and generator load from the Voyage Chief Summary. CII stays on Performance.</p>
         <div class="cards-row" id="homeEngineStats"></div>
+        <div id="homeEngineSummary"></div>
         <div class="toggle-row">
           <button type="button" class="home-action" data-go="performance"><span class="lively-text">Performance</span></button>
           <button type="button" class="home-action" data-go="notes"><img class="illu" alt="" src="/icons/emoji/memo.svg">Notes</button>
@@ -199,6 +200,30 @@ window.ChengProModules.home = {
       ];
       el.innerHTML = cards.map(([label, value]) =>
         `<div class="card"><div class="label">${label}</div><div class="value">${value}</div></div>`).join('');
+      paintEngineSummary(voyageSnap);
+    }
+    /* The rest of the engine figures are the ones Voyage Chief's Summary page shows (v1): performance averages, SFOC,
+       running hours, generator load. Voyage Chief keeps its last rendering per vessel; Home reads it. */
+    function paintEngineSummary(snap) {
+      const host = root.querySelector('#homeEngineSummary');
+      if (!host) return;
+      let rec = null;
+      try {
+        const all = JSON.parse(localStorage.getItem('chengEngineSnap') || '{}');
+        const id = snap && snap.registry && snap.registry.id;
+        rec = (id && all[id]) || null;
+      } catch (e) { rec = null; }
+      if (!rec || !Array.isArray(rec.groups) || !rec.groups.length) {
+        host.innerHTML = '<p class="hint">Performance averages, SFOC and running hours appear here once Voyage Chief has opened this vessel&rsquo;s Summary.</p>';
+        return;
+      }
+      const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+      host.innerHTML = rec.groups.map((g) =>
+        `<h3 class="home-engine-h">${esc(g.title)}</h3><div class="cards-row">` +
+        (g.stats || []).map((s) =>
+          `<div class="card"><div class="label">${esc(s.l)}</div><div class="value">${esc(s.v)}${s.u ? ' <span class="unit">' + esc(s.u) + '</span>' : ''}</div></div>`).join('') +
+        '</div>').join('') +
+        `<p class="hint">As of the last Voyage Chief Summary${rec.at ? ' (' + esc(String(rec.at).slice(0, 16).replace('T', ' ')) + ' UTC)' : ''}.</p>`;
     }
     paintVoyage();
     paintEngine();

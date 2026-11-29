@@ -11105,6 +11105,30 @@ function withUnit(formatted, u){
   if (!u) return String(formatted);
   return `${formatted}${unitSpan(u)}`;
 }
+/* ChEng AIO Home, Engine tab: the same engine figures as this Summary page (performance averages, SFOC, running hours,
+   generator load). The page keeps the last rendering in local storage, per vessel, so Home can show it without opening Voyage. */
+function publishEngineSnap(){
+  try{
+    const groups = [['Performance averages','perfTotalsStrip'],['Fuel efficiency (SFOC)','sfocStrip'],
+      ['Machinery running hours','runningHoursStrip'],['Voyage time and generator load','voyageTimeAvgStrip']].map(([title,id])=>{
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const stats = [...el.querySelectorAll('.stat')].map(s=>{
+        const num = s.querySelector('.num');
+        const unit = num && num.querySelector('.unit') ? num.querySelector('.unit').textContent.trim() : '';
+        const full = num ? num.textContent.replace(/\s+/g,' ').trim() : '';
+        const v = unit && full.endsWith(unit) ? full.slice(0, full.length-unit.length).trim() : full;
+        return { v, u: unit, l: (s.querySelector('.lbl')?.textContent || '').replace(/\s+/g,' ').trim() };
+      }).filter(s=>s.l);
+      return stats.length ? { title, stats } : null;
+    }).filter(Boolean);
+    if (!groups.length) return;
+    const all = JSON.parse(localStorage.getItem('chengEngineSnap') || '{}');
+    all[String(state.activeVesselId || '')] = { at: new Date().toISOString(), voyage: (state.setup && state.setup.voyageNumber) || '', groups };
+    localStorage.setItem('chengEngineSnap', JSON.stringify(all));
+  }catch(_e){ /* storage blocked: Home just shows the noon cards */ }
+}
+
 /* Lube oil quantities — whole litres, no decimals. */
 function fmtLube(n){ return fmt(n, 0); }
 /** Fuel & Lube ROB decimals: fuel 3, lube oil none, fresh water 2. */
@@ -17368,6 +17392,7 @@ function render(){
     <div class="stat"><div class="num">${withUnit(perf.avgGeKwTimeWeighted===null?'—':fmt(perf.avgGeKwTimeWeighted,2), 'kW')}</div><div class="lbl">Gen (hrs-wtd)</div></div>
     ${geStats}
   `;
+  publishEngineSnap();
   const geHint = document.getElementById('geHoursHint');
   if (geHint){
     geHint.textContent = geCells.some(c => c.used) ? '' :
