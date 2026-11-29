@@ -10,7 +10,8 @@
    (5) the zoom control sits in the header, not over the page,
    (6) the Home swipe panes scroll up and down (the panel rule once forced overflow:hidden),
    (7) no sideways scroller keeps an up/down swipe from reaching the page (overscroll-behavior contain on both axes),
-   (8) the e-ORB book and browse tables fit their box on a tablet like v1 (no forced 1400-1600 px).
+   (8) the e-ORB book and browse tables fit their box on a tablet like v1 (no forced 1400-1600 px),
+   (9) the grouped menu: nine groups, one open at a time (sidebar on Windows, More sheet on touch layouts).
    Skips when Chrome or playwright-core is missing, like the feature gate. */
 const http = require('http');
 const { spawn } = require('child_process');
@@ -184,6 +185,42 @@ function measure() {
         if (pg.module === 'eorb') check(tag + ' e-ORB tables fit their box', wides.length === 0, wides.join(', '));
         check(tag + ' draft label lets taps through', m.draftPassThrough);
         check(tag + ' zoom control is in the header', m.zoomInHeader);
+        await page.close();
+      }
+      {
+        const page = await ctx.newPage();
+        await page.goto('http://127.0.0.1:' + PORT + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await page.waitForSelector('[data-module]', { state: 'attached', timeout: 15000 });
+        await page.waitForTimeout(2500);
+        const tag = v.id + ' menu';
+        if (v.touch) {
+          await page.evaluate(() => { const b = document.querySelector('.bottom-item[data-touch="more"]'); if (b) b.click(); });
+          await page.waitForTimeout(600);
+          const r = await page.evaluate(() => {
+            /* The landscape tablet's More widens the side rail into the sidebar (grouped too); the others open the sheet. */
+            const rail = document.documentElement.classList.contains('tablet-rail');
+            const sel = rail ? '#sidebar .nav-group-head' : '.bn-more-group-head';
+            const heads = [...document.querySelectorAll(sel)].filter((h) => h.offsetParent !== null);
+            if (heads.length >= 2) { heads[0].click(); heads[1].click(); }
+            return { heads: heads.length, open: document.querySelectorAll(rail ? '#sidebar .nav-group.open' : '.bn-more-group.open').length,
+              items: document.querySelectorAll(rail ? '#sidebar .nav-item:not(.nav-pin)' : '.bn-more-item').length };
+          });
+          check(tag + ' More sheet has the groups', r.heads >= 6, String(r.heads));
+          check(tag + ' More sheet keeps all 46 pages', r.items === 46, String(r.items));
+          check(tag + ' More sheet opens one group at a time', r.open === 1, String(r.open));
+        } else {
+          const r = await page.evaluate(() => {
+            const heads = [...document.querySelectorAll('#sidebar .nav-group-head')].filter((h) => h.offsetParent !== null);
+            if (heads.length >= 2) { heads[0].click(); heads[1].click(); }
+            return { heads: heads.length, open: document.querySelectorAll('#sidebar .nav-group.open').length,
+              items: document.querySelectorAll('#sidebar .nav-item:not(.nav-pin)').length,
+              pins: document.querySelectorAll('#sidebar .nav-pin').length };
+          });
+          check(tag + ' sidebar has the groups', r.heads >= 6, String(r.heads));
+          check(tag + ' sidebar keeps all 46 pages', r.items === 46, String(r.items));
+          check(tag + ' sidebar opens one group at a time', r.open === 1, String(r.open));
+          check(tag + ' Daily strip has its four pages', r.pins === 4, String(r.pins));
+        }
         await page.close();
       }
       await ctx.close();

@@ -105,6 +105,9 @@ function waitListen() {
       return { key, label: (el.textContent || '').replace(/\s+/g, ' ').trim(), module: el.dataset.module || '', page: el.dataset.page || '' };
     }).filter(Boolean);
   });
+  /* The menu is grouped now (Setup comes after Tanks). The walk used to reach Vessel Setup before the Tank pages, which is
+     where the ship gets selected, so it still goes first. */
+  nav.sort((a, b) => (b.module === 'vessel' ? 1 : 0) - (a.module === 'vessel' ? 1 : 0));
   check('sidebar lists the menu', nav.length >= 40, String(nav.length));
 
   const buttonReport = [];
