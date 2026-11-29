@@ -105,3 +105,90 @@ html.phone-panes .main .home-pane { overflow-y: auto; -webkit-overflow-scrolling
 /* The tank schematic row scrolls sideways and had overscroll-behavior: contain, which also kept an up/down swipe that starts on a
    tank from reaching the pane around it. Sideways stays inside the row; up/down goes on to the page. */
 .tg-schematic { overscroll-behavior-x: contain; overscroll-behavior-y: auto; touch-action: pan-x pan-y; }
+
+/* ---- Grouped menu (apps/web/js/menu-groups.js): one group open at a time, a Daily strip under Home ---- */
+.nav-group { margin: 0 0 2px; }
+.nav-group-head,
+.bn-more-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong, #3a4b5a);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.18));
+  color: var(--text, #e8e4d6);
+  font: 600 12.5px var(--display, "Oswald", "Segoe UI", sans-serif);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+}
+.mg-count { margin-left: auto; font: 500 11px var(--font, "Segoe UI", sans-serif); opacity: 0.6; letter-spacing: 0; }
+.mg-chev::before { content: "▸"; font-size: 11px; opacity: 0.75; }
+.nav-group.open .mg-chev::before,
+.bn-more-group.open .mg-chev::before { content: "▾"; }
+.nav-group.open > .nav-group-head,
+.bn-more-group.open > .bn-more-group-head {
+  border-color: var(--brass, #d9a441);
+  color: var(--brass, #d9a441);
+  background: rgba(226, 168, 74, 0.12);
+}
+.nav-group-items {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px 0 5px 6px;
+  margin: 3px 0 4px 4px;
+  border-left: 2px solid var(--brass, #d9a441);
+}
+.nav-group.open > .nav-group-items { display: flex; }
+.nav-group[hidden], .nav-pins[hidden], .bn-more-group[hidden] { display: none !important; }
+.nav-group-items .nav-item { min-height: 32px; padding-top: 4px; padding-bottom: 4px; font-size: 13px; }
+/* Daily: four pages used most on watch, in two columns so the strip stays short. */
+.nav-pins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 4px 0 6px;
+  padding: 6px;
+  border: 1px dashed var(--line-strong, #3a4b5a);
+  border-radius: 6px;
+}
+.nav-pins-label {
+  grid-column: 1 / -1;
+  padding: 0 2px 2px;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted, #8fa0ad);
+}
+.nav-pins .nav-pin {
+  min-height: 30px !important;
+  padding: 3px 4px !important;
+  gap: 4px !important;
+  justify-content: center !important;
+  text-align: center;
+  font-size: 12px !important;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.nav-pins .nav-pin .illu, .nav-pins .nav-pin .v1-mark, .nav-pins .nav-pin .nav-plate { display: none !important; }   /* text only: four short names fit two to a row */
+/* The icon-only rail has no room for headings: it lists every page, as before. */
+html.can-collapse-nav.nav-collapsed:not(.use-bottom-nav) .nav-group-head,
+html.can-collapse-nav.nav-collapsed:not(.use-bottom-nav) .nav-pins { display: none; }
+html.can-collapse-nav.nav-collapsed:not(.use-bottom-nav) .nav-group-items {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border-left: 0;
+}
+/* More sheet (touch layouts) */
+.bn-more-group { grid-column: 1 / -1; }
+.bn-more-items { display: none; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.bn-more-group.open > .bn-more-items,
+.bn-more-group.single > .bn-more-items { display: grid; margin-top: 0; }
+@media (max-width: 420px) { .bn-more-items { grid-template-columns: repeat(2, 1fr); } }
