@@ -45,6 +45,7 @@ window.ChengProModules.home = {
         <div id="voyageProgressViz"></div>
         <div class="home-voyage-strip" id="homeVoyageProgressStrip" hidden></div>` : `
         <p class="home-warn">Voyage Chief is not on this license — ask the office to include it on your ChEng AIO key.</p>`}
+        <div class="home-pane-embed" data-embed="voyage"></div>
       </section>
 
       <section class="panel home-pane" id="homeGaugesPanel" data-pane="fuel">
@@ -57,6 +58,7 @@ window.ChengProModules.home = {
         </div>
         <div class="gauge-grid" id="fuelDualGauges"></div>
         <div id="ceHomeBand"></div>
+        <div class="home-pane-embed" data-embed="fuel"></div>
       </section>
 
       <section class="panel home-pane" id="homeTanksPanel" data-pane="tanks">
@@ -82,7 +84,7 @@ window.ChengProModules.home = {
           <h2>Engine</h2>
           <div class="sub">Noon, performance, notes, oil record</div>
         </div>
-        <p class="hint">Running hours, RPM, load and speed are read from the latest noon. SFOC and CII stay on Performance.</p>
+        <p class="hint home-engine-note">Running hours, RPM, load and speed are read from the latest noon. SFOC and CII stay on Performance.</p>
         <div class="cards-row" id="homeEngineStats"></div>
         <div class="toggle-row">
           <button type="button" class="home-action" data-go="performance"><span class="lively-text">Performance</span></button>
@@ -90,6 +92,7 @@ window.ChengProModules.home = {
           <button type="button" class="home-action" data-go="eorb"><img class="illu" alt="" src="/icons/emoji/book.svg">e-ORB</button>
           <button type="button" class="home-action" data-go="backup"><span class="lively-text">Backup &amp; Sync</span></button>
         </div>
+        <div class="home-pane-embed" data-embed="engine"></div>
       </section>
       </div>
     `;
@@ -100,7 +103,49 @@ window.ChengProModules.home = {
     });
     const homePanes = root.querySelector('#homePanes');
     const paneNames = ['voyage', 'fuel', 'tanks', 'engine'];
+    /* Voyage, Fuel and Engine show Voyage Chief's own pages, so the figures, buttons and prints are v1's:
+         Voyage = the Summary without the engine figures, Fuel = the R.O.B. page (with its print buttons),
+         Engine = the engine figures of the Summary. Tanks keeps the tank overview. A page loads when its tab is first shown. */
+    const EMBED = { voyage: 'voyage', fuel: 'rob', engine: 'engine' };
+    let currentPane = 'voyage';
+    function ensureEmbed(name) {
+      const kind = EMBED[name];
+      if (!kind || !hasVoyage) return;
+      const pane = root.querySelector('.home-pane[data-pane="' + name + '"]');
+      const host = pane && pane.querySelector('.home-pane-embed');
+      if (!host || host.querySelector('iframe')) return;
+      const f = document.createElement('iframe');
+      f.className = 'home-embed-frame';
+      f.title = name === 'fuel' ? 'Remaining on board' : name === 'engine' ? 'Engine' : 'Voyage summary';
+      f.setAttribute('allow', 'clipboard-read; clipboard-write');
+      f.src = ChengPro.voyageEmbedUrl({ page: kind === 'rob' ? 'rob' : 'summary' }) + '&homeview=' + kind;
+      f.scrolling = 'no';
+      /* Tall as the page inside: the tab (or the desktop page) scrolls, not a second scroller inside it. */
+      const fit = () => {
+        try {
+          const d = f.contentDocument;
+          const w = d && (d.querySelector('.wrap') || d.body);
+          if (!w) return;
+          const h = Math.ceil(w.getBoundingClientRect().height + 28);
+          if (h > 60 && Math.abs(h - (parseInt(f.style.height, 10) || 0)) > 2) f.style.height = h + 'px';
+        } catch (e) { /* the page is not ours */ }
+      };
+      f.addEventListener('load', () => {
+        fit();
+        try {
+          const d = f.contentDocument;
+          const w = d && (d.querySelector('.wrap') || d.body);
+          if (w && f.contentWindow.ResizeObserver) new f.contentWindow.ResizeObserver(fit).observe(w);
+        } catch (e) { /* ignore */ }
+      });
+      host.appendChild(f);
+      pane.classList.add('home-embedded');
+    }
     function markPane(name) {
+      currentPane = name;
+      ensureEmbed(name);
+      /* Windows shows one tab at a time too (the touch layout slides between them). */
+      root.querySelectorAll('.home-pane').forEach((pn) => pn.classList.toggle('is-active', pn.dataset.pane === name));
       root.querySelectorAll('#homePaneNav [data-pane]').forEach((b) => {
         b.classList.toggle('on', b.dataset.pane === name);
       });
@@ -111,7 +156,7 @@ window.ChengProModules.home = {
     root.querySelectorAll('#homePaneNav [data-pane]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const pane = root.querySelector('.home-pane[data-pane="' + btn.dataset.pane + '"]');
-        if (pane && homePanes) pane.scrollIntoView({ inline: 'start', block: 'nearest' });
+        if (pane && homePanes && document.documentElement.classList.contains('phone-panes')) pane.scrollIntoView({ inline: 'start', block: 'nearest' });
         markPane(btn.dataset.pane);
       });
     });
@@ -122,6 +167,10 @@ window.ChengProModules.home = {
         if (paneNames[idx]) markPane(paneNames[idx]);
       }, { passive: true });
     }
+    markPane('voyage');
+    if (root.__homeResize) window.removeEventListener('resize', root.__homeResize);
+    root.__homeResize = () => { ensureEmbed(currentPane); };
+    window.addEventListener('resize', root.__homeResize);
     root.querySelector('#goVoyageFromHome')?.addEventListener('click', () => ChengPro.openVoyage());
     root.querySelector('#goLogEntryFromHome')?.addEventListener('click', () => ChengPro.openVoyage({ page: 'entry' }));
     root.querySelector('#goRobFromHome')?.addEventListener('click', () => ChengPro.openVoyage({ page: 'rob' }));
