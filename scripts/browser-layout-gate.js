@@ -100,6 +100,7 @@ function measure() {
   const frames = [...document.querySelectorAll('iframe')].filter((x) => {
     const r = x.getBoundingClientRect();
     if (r.width < 100 || r.height < 50) return false;
+    if (x.classList.contains('home-embed-frame')) return false;   /* Home's tabs hold tall pages that scroll with the tab */
     for (let e = x; e && e !== document.documentElement; e = e.parentElement) {
       const s = getComputedStyle(e);
       if (s.display === 'none' || s.visibility === 'hidden' || e.hidden) return false;
