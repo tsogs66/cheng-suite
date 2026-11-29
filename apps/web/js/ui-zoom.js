@@ -32,6 +32,7 @@
         var fr = fs[i];
         if (fr.offsetParent === null) continue;
         var r = fr.getBoundingClientRect();
+        if (r.right <= 0 || r.left >= window.innerWidth) continue;   /* a Home tab that is off to the side */
         if (r.width > 100 && r.height > 50 && fr.contentWindow && fr.contentWindow.ChengUiZoom) return fr.contentWindow.ChengUiZoom;
       }
     } catch (e) { /* cross-origin frame: not ours */ }

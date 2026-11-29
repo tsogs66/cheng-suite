@@ -86,6 +86,8 @@
       if (aioEmbed && /[?&]page=spares\b/.test(qs)) document.documentElement.classList.add('spares-embed');
       if (aioEmbed && /[?&]page=eca\b/.test(qs)) document.documentElement.classList.add('eca-embed');
       if (aioEmbed && /[?&]page=data\b/.test(qs)) document.documentElement.classList.add('aio-data-embed');
+      var hv = (qs.match(/[?&]homeview=(voyage|engine|rob)\b/) || [])[1];
+      if (aioEmbed && hv) document.documentElement.classList.add('home-view', 'home-view-' + hv);
     } catch (_e3) {}
   }catch(_e){}
 })();
@@ -2685,6 +2687,14 @@
   html.spares-embed body { padding-bottom: 0 !important; }
   html.spares-embed .page:not(#page-spares) { display: none !important; }
   html.spares-embed #page-spares { display: block !important; }
+  /* ChEng AIO Home tabs (Voyage, Fuel, Engine) show this page inside the dashboard: no title bar or menus, and each tab
+     shows its own part of the page. Voyage = the Summary without the engine figures, Engine = only those, Fuel = the R.O.B. page. */
+  html.home-view .masthead, html.home-view #tabs, html.home-view .bottom-nav, html.home-view #bnMoreSheet,
+  html.home-view #bnMoreBackdrop, html.home-view .theme-fab { display:none !important; }
+  html.home-view body, html.home-view.tablet-rail body, html.home-view.tablet-rail.use-bottom-nav body { padding:0 10px 12px !important; }
+  html.home-view .wrap { margin-left:auto; margin-right:auto; max-width:none; }
+  html.home-view-voyage #page-summary [data-eng] { display:none !important; }
+  html.home-view-engine #page-summary > .panel:not([data-eng]) { display:none !important; }
   html.eca-embed .masthead,
   html.eca-embed #tabs,
   html.eca-embed .bottom-nav,
@@ -5142,7 +5152,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <div id="voyageProgressViz"></div>
       <div class="stat-strip cols3" id="voyageProgressStrip" style="margin-top:10px;"></div>
     </div>
-    <div class="panel">
+    <div class="panel" data-eng="1">
       <div class="panel-head" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
         <h2 style="margin:0;">Performance Averages</h2>
         <button class="primary small" id="btnRecalcSummaryPage" type="button" title="Rebuild voyage averages and totals from the log entries that exist now">Recalculate Averages</button>
@@ -5151,12 +5161,12 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <div class="stat-strip cols5" id="perfTotalsStrip"></div>
       <div class="hint" id="summaryRecalcHint">If these figures still look like an older voyage, tap Recalculate Averages. That rebuilds totals from the entries on file now (you can also clear frozen ME/GE/boiler overrides when prompted). <strong>Undo Recalculate</strong> restores the previous figures if that was a mistake.</div>
     </div>
-    <div class="panel">
+    <div class="panel" data-eng="1">
       <h2>Fuel Efficiency (SFOC)</h2>
       <div class="stat-strip cols5" id="sfocStrip"></div>
       <div class="hint">Reference SFOC uses SFOC₁₀₀ from Setup and SFOC(L) = SFOC₁₀₀ × (a + b × (L/100)²). <strong>Estimated kW uses the propeller law (RPM/MCR RPM)³ × MCR kW</strong> (not a shaft torque meter). When bunker LCV is set, ISO-corrected SFOC = measured × (LCV<sub>ref</sub> / LCV<sub>actual</sub>). A sustained +3% deviation from reference often warrants investigation.</div>
     </div>
-    <div class="panel">
+    <div class="panel" data-eng="1">
       <h2>Machinery Running Hours (voyage)</h2>
       <div class="stat-strip cols5" id="runningHoursStrip"></div>
       <div class="hint">Period totals from log / report hour-meters — useful for PMS planning. M/E hours = steaming periods with engine distance. Each A/E shows only that generator's own running hours (A/E #1, A/E #2, A/E #3) — not a combined total. Boiler / incinerator from supplementary / voyage-summary runtime.</div>
@@ -5176,7 +5186,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       </div>
       <div class="hint" id="bdnRetentionStatus" role="status" aria-live="polite"></div>
     </div>
-    <div class="panel" id="pmsPanel">
+    <div class="panel" id="pmsPanel" data-eng="1">
       <h2>Running Hours &amp; Maintenance</h2>
       <p class="hint">Counter readings per unit and what falls due against them. The counter on the machine is the authority — this records what it read and when, and offers the hours the log has accumulated since, so a reading is confirmed rather than guessed. The hours above are this voyage; these are the unit's life.</p>
       <div class="btn-row">
@@ -5232,7 +5242,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <div class="cii-strip" id="ciiStrip"></div>
       <div class="hint" id="ciiHint">Attained CII ≈ total CO₂ (g) ÷ (DWT × distance nm). Cf: HFO 3.114, LSFO 3.151, MDO/LSMGO 3.206. Required CII uses a simplified year reduction from a 2019-style reference when ship type + DWT are set, or your manual override. Rating A–E is indicative only — confirm against IMO G5 guidelines / SEEMP Part III.</div>
     </div>
-    <div class="panel">
+    <div class="panel" data-eng="1">
       <h2>Voyage Time Averages</h2>
       <div class="stat-strip cols5" id="voyageTimeAvgStrip"></div>
       <div class="hint">All averages are weighted by elapsed hours between log entries (not simple entry counts). Generator load % uses each alternator's max kW from Setup.</div>

@@ -105,3 +105,14 @@ html.phone-panes .main .home-pane { overflow-y: auto; -webkit-overflow-scrolling
 /* The tank schematic row scrolls sideways and had overscroll-behavior: contain, which also kept an up/down swipe that starts on a
    tank from reaching the pane around it. Sideways stays inside the row; up/down goes on to the page. */
 .tg-schematic { overscroll-behavior-x: contain; overscroll-behavior-y: auto; touch-action: pan-x pan-y; }
+
+/* Home, Voyage / Fuel / Engine: Voyage Chief's own pages inside the dashboard (see home.js). */
+.home-pane-embed { display: none; }
+.home-pane.home-embedded .home-pane-embed { display: block; }
+/* The frame is as tall as the page inside it (home.js), so the tab scrolls as one page and a swipe anywhere moves it. */
+.home-embed-frame { display: block; width: 100%; height: 60vh; border: 0; background: transparent; overflow: hidden; }
+.home-pane.home-embedded #voyageProgressViz,
+.home-pane.home-embedded #homeVoyageProgressStrip,
+.home-pane.home-embedded #fuelDualGauges,
+.home-pane.home-embedded #homeEngineStats,
+.home-pane.home-embedded .home-engine-note { display: none !important; }
