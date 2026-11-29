@@ -78,7 +78,8 @@ html.station .scroll-x {
   max-width: 100%;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
 }
 html.station table.data-table,
 html.station table.tank-table,
@@ -87,8 +88,7 @@ html.station table.calib-table,
 html.station table.leg-table,
 html.station .table-scroll > table:not(.fr-sheet),
 html.station .scroll-x > table:not(.fr-sheet) {
-  min-width: 720px;
-  width: max-content;
+  /* No forced width: the table is as wide as v1 made it (it fills its box and wraps its headers). */
   border-collapse: separate;
   border-spacing: 0;
 }
@@ -98,29 +98,10 @@ html.station table.fr-sheet {
   border-spacing: 0;
 }
 html.station .scroll-x > table.fr-sheet {
-  width: max-content;
-  min-width: max(100%, 1400px);
   border-collapse: separate;
   border-spacing: 0;
 }
-html.station .scroll-x > table.tank-table {
-  width: max-content;
-  min-width: 1180px;
-}
-html.station table.fr-sheet th,
-html.station table.fr-sheet td,
-html.station table.data-table th,
-html.station table.data-table td,
-html.station table.tank-table th,
-html.station table.tank-table td,
-html.station table.excel-table th,
-html.station table.excel-table td,
-html.station .table-scroll > table th,
-html.station .table-scroll > table td,
-html.station .scroll-x > table th,
-html.station .scroll-x > table td {
-  white-space: nowrap;
-}
+/* Cell wrapping is not set here: each table keeps the rule its own page gave it in v1. */
 html.station .scroll-x thead th,
 html.station .table-scroll thead th {
   position: sticky;
@@ -169,10 +150,12 @@ html.station .cp-overview th[colspan] {
   min-width: 0;
   box-shadow: none;
 }
-html.station table input,
+html.station table input:not([type=checkbox]):not([type=radio]),
 html.station table select {
   min-width: 72px;
 }
+html.station table input[type=checkbox],
+html.station table input[type=radio] { min-width: 0; width: auto; }
 html.station .scroll-x input,
 html.station .scroll-x select,
 html.station .scroll-x button,
@@ -390,7 +373,8 @@ html.station:has(.bk-nav) .table-scroll thead th {
     width: 100%;
     touch-action: pan-x pan-y;
     -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: auto;
   }
   /* Voyage Chief and the suite shell also carry class station, and they scroll
      the document. Only Tank Chief has .app-shell. Locking every station body

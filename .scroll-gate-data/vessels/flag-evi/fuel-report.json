@@ -1,0 +1,221 @@
+{
+  "header": {
+    "voyageNo": "67",
+    "date": "2026-11-28",
+    "time": "12:00",
+    "reportType": "Departure",
+    "port": "",
+    "draftFwd": 8.4,
+    "draftAft": 9.1,
+    "heel": 0.5,
+    "engineRoomTemp": 35,
+    "seaTemp": 25
+  },
+  "rows": {
+    "tk01": {
+      "fuelType": "hfo",
+      "reading": 297.6,
+      "method": "ullage",
+      "tempC": 45,
+      "unit": "den15",
+      "unitValue": 0.989,
+      "inUse": true,
+      "section": ""
+    },
+    "tk02": {
+      "fuelType": "lsfo",
+      "reading": 313.1,
+      "method": "ullage",
+      "tempC": 45,
+      "unit": "den15",
+      "unitValue": 0.942,
+      "inUse": true,
+      "section": ""
+    },
+    "tk03": {
+      "fuelType": "hfo",
+      "reading": 328.6,
+      "method": "ullage",
+      "tempC": 45,
+      "unit": "den15",
+      "unitValue": 0.989,
+      "inUse": true,
+      "section": ""
+    },
+    "tk04": {
+      "fuelType": "lsfo",
+      "reading": 344.1,
+      "method": "ullage",
+      "tempC": 45,
+      "unit": "den15",
+      "unitValue": 0.942,
+      "inUse": true,
+      "section": ""
+    },
+    "tk05": {
+      "fuelType": "hfo",
+      "reading": 359.6,
+      "method": "ullage",
+      "tempC": 45,
+      "unit": "den15",
+      "unitValue": 0.989,
+      "inUse": true,
+      "section": ""
+    },
+    "tk06": {
+      "fuelType": "lsfo",
+      "reading": 375.1,
+      "method": "ullage",
+      "tempC": 45,
+      "unit": "den15",
+      "unitValue": 0.942,
+      "inUse": true,
+      "section": ""
+    },
+    "tk07": {
+      "fuelType": "hfo",
+      "reading": 390.6,
+      "method": "ullage",
+      "tempC": 45,
+      "unit": "den15",
+      "unitValue": 0.989,
+      "inUse": true,
+      "section": ""
+    },
+    "tk08": {
+      "fuelType": "lsfo",
+      "reading": 406.1,
+      "method": "ullage",
+      "tempC": 45,
+      "unit": "den15",
+      "unitValue": 0.942,
+      "inUse": true,
+      "section": ""
+    },
+    "tk09": {
+      "fuelType": "hfo",
+      "reading": 421.6,
+      "method": "ullage",
+      "tempC": 45,
+      "unit": "den15",
+      "unitValue": 0.989,
+      "inUse": true,
+      "section": ""
+    },
+    "tk10": {
+      "fuelType": "lsfo",
+      "reading": 437.1,
+      "method": "ullage",
+      "tempC": 45,
+      "unit": "den15",
+      "unitValue": 0.942,
+      "inUse": true,
+      "section": ""
+    },
+    "tk11": {
+      "fuelType": "mdo",
+      "reading": 111.6,
+      "method": "ullage",
+      "tempC": 30,
+      "unit": "den15",
+      "unitValue": 0.871,
+      "inUse": true,
+      "section": ""
+    },
+    "tk12": {
+      "fuelType": "mdo",
+      "reading": 120.9,
+      "method": "ullage",
+      "tempC": 30,
+      "unit": "den15",
+      "unitValue": 0.871,
+      "inUse": true,
+      "section": ""
+    },
+    "tk13": {
+      "fuelType": "lsmgo",
+      "reading": 130.2,
+      "method": "ullage",
+      "tempC": 30,
+      "unit": "den15",
+      "unitValue": 0.871,
+      "inUse": true,
+      "section": ""
+    },
+    "tk14": {
+      "fuelType": "mdo",
+      "reading": 139.5,
+      "method": "ullage",
+      "tempC": 30,
+      "unit": "den15",
+      "unitValue": 0.871,
+      "inUse": true,
+      "section": ""
+    },
+    "tk15": {
+      "fuelType": "mdo",
+      "reading": 148.8,
+      "method": "ullage",
+      "tempC": 30,
+      "unit": "den15",
+      "unitValue": 0.871,
+      "inUse": true,
+      "section": ""
+    },
+    "tk16": {
+      "fuelType": "lsmgo",
+      "reading": 158.1,
+      "method": "ullage",
+      "tempC": 30,
+      "unit": "den15",
+      "unitValue": 0.871,
+      "inUse": true,
+      "section": ""
+    },
+    "tk17": {
+      "fuelType": "mdo",
+      "reading": 167.4,
+      "method": "ullage",
+      "tempC": 30,
+      "unit": "den15",
+      "unitValue": 0.871,
+      "inUse": true,
+      "section": ""
+    }
+  },
+  "logbook": {
+    "hfo": "",
+    "lsfo": "",
+    "mdo": "",
+    "lsmgo": ""
+  },
+  "lube": {
+    "cylHigh": "",
+    "cylLow": "",
+    "meSystem": "",
+    "dgSystem": ""
+  },
+  "received": {
+    "hfo": "",
+    "lsHfo": "",
+    "mdoMgo": "",
+    "water": ""
+  },
+  "consumption": {
+    "atSea": "",
+    "atAnchor": "",
+    "atPort": "",
+    "boilerSea": "",
+    "boilerAnchor": "",
+    "boilerPort": ""
+  },
+  "signature": {
+    "preparedBy": "",
+    "rank": "Chief Engineer"
+  },
+  "options": {
+    "capacityMtFactor": 0.96,
+    "lubeDensity": 0.882
+  },
+  "updatedAt": "2026-11-29T02:00:44.110Z"
+}

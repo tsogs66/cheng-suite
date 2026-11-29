@@ -1,0 +1,619 @@
+{
+  "fuel": [
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 520,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "storage",
+      "side": "port",
+      "tankNo": 1,
+      "fuelGrade": "hfo",
+      "name": "NO.1 H.F.O. TANK (P)",
+      "category": "fuel",
+      "updatedAt": "2026-11-29T02:03:58.549Z",
+      "id": "fuelmx1740yd"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 520,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "storage",
+      "side": "starboard",
+      "tankNo": 1,
+      "fuelGrade": "hfo",
+      "name": "NO.1 H.F.O. TANK (S)",
+      "category": "fuel",
+      "updatedAt": "2026-11-29T02:03:58.553Z",
+      "id": "fuelmx1740yh"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 480,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "storage",
+      "side": "port",
+      "tankNo": 2,
+      "fuelGrade": "hfo",
+      "name": "NO.2 H.F.O. TANK (P)",
+      "category": "fuel",
+      "updatedAt": "2026-11-29T02:03:58.557Z",
+      "id": "fuelmx1740yl"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 480,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "storage",
+      "side": "starboard",
+      "tankNo": 2,
+      "fuelGrade": "hfo",
+      "name": "NO.2 H.F.O. TANK (S)",
+      "category": "fuel",
+      "updatedAt": "2026-11-29T02:03:58.561Z",
+      "id": "fuelmx1740yp"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 80,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "settling",
+      "side": "center",
+      "tankNo": null,
+      "fuelGrade": "hfo",
+      "name": "H.F.O. SETTLING TANK",
+      "category": "fuel",
+      "updatedAt": "2026-11-29T02:03:58.566Z",
+      "id": "fuelmx1740yu"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 60,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "service",
+      "side": "center",
+      "tankNo": null,
+      "fuelGrade": "hfo",
+      "name": "H.F.O. SERVICE TANK",
+      "category": "fuel",
+      "updatedAt": "2026-11-29T02:03:58.569Z",
+      "id": "fuelmx1740yx"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 300,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "storage",
+      "side": "port",
+      "tankNo": null,
+      "fuelGrade": "lsfo",
+      "name": "L.S.F.O. STORAGE TANK (P)",
+      "category": "fuel",
+      "updatedAt": "2026-11-29T02:03:58.572Z",
+      "id": "fuelmx1740z0"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 300,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "storage",
+      "side": "starboard",
+      "tankNo": null,
+      "fuelGrade": "lsfo",
+      "name": "L.S.F.O. STORAGE TANK (S)",
+      "category": "fuel",
+      "updatedAt": "2026-11-29T02:03:58.576Z",
+      "id": "fuelmx1740z4"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 60,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "service",
+      "side": "center",
+      "tankNo": null,
+      "fuelGrade": "lsfo",
+      "name": "L.S.F.O. SERVICE TANK",
+      "category": "fuel",
+      "updatedAt": "2026-11-29T02:03:58.579Z",
+      "id": "fuelmx1740z7"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 120,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "storage",
+      "side": "center",
+      "tankNo": null,
+      "fuelGrade": "mgo",
+      "name": "M.G.O. STORAGE TANK",
+      "category": "fuel",
+      "updatedAt": "2026-11-29T02:03:58.582Z",
+      "id": "fuelmx1740za"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 25,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "service",
+      "side": "center",
+      "tankNo": null,
+      "fuelGrade": "mgo",
+      "name": "M.G.O. SERVICE TANK",
+      "category": "fuel",
+      "updatedAt": "2026-11-29T02:03:58.586Z",
+      "id": "fuelmx1740ze"
+    }
+  ],
+  "lube": [
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 25,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "storage",
+      "side": "center",
+      "tankNo": null,
+      "fuelGrade": "other",
+      "name": "M/E L.O. STORAGE TANK",
+      "category": "lube",
+      "updatedAt": "2026-11-29T02:03:58.589Z",
+      "id": "lubemx1740zh"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 12,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "storage",
+      "side": "center",
+      "tankNo": null,
+      "fuelGrade": "other",
+      "name": "G/E L.O. STORAGE TANK",
+      "category": "lube",
+      "updatedAt": "2026-11-29T02:03:58.593Z",
+      "id": "lubemx1740zl"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 20,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "storage",
+      "side": "center",
+      "tankNo": null,
+      "fuelGrade": "other",
+      "name": "CYL. OIL STORAGE TANK",
+      "category": "lube",
+      "updatedAt": "2026-11-29T02:03:58.596Z",
+      "id": "lubemx1740zo"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 30,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "other",
+      "side": "center",
+      "tankNo": null,
+      "fuelGrade": "other",
+      "name": "M/E L.O. SUMP TANK",
+      "category": "lube",
+      "updatedAt": "2026-11-29T02:03:58.599Z",
+      "id": "lubemx1740zr"
+    }
+  ],
+  "misc": [
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 25,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "other",
+      "side": "center",
+      "tankNo": null,
+      "fuelGrade": "other",
+      "name": "BILGE HOLDING TANK",
+      "category": "misc",
+      "updatedAt": "2026-11-29T02:03:58.602Z",
+      "id": "miscmx1740zu"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 20,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "other",
+      "side": "center",
+      "tankNo": null,
+      "fuelGrade": "other",
+      "name": "SLUDGE TANK",
+      "category": "misc",
+      "updatedAt": "2026-11-29T02:03:58.605Z",
+      "id": "miscmx1740zx"
+    }
+  ],
+  "water": [
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 160,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "other",
+      "side": "port",
+      "tankNo": null,
+      "fuelGrade": "other",
+      "name": "F.W. TANK (P)",
+      "category": "water",
+      "updatedAt": "2026-11-29T02:03:58.609Z",
+      "id": "watermx174101"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 160,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "other",
+      "side": "starboard",
+      "tankNo": null,
+      "fuelGrade": "other",
+      "name": "F.W. TANK (S)",
+      "category": "water",
+      "updatedAt": "2026-11-29T02:03:58.612Z",
+      "id": "watermx174104"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 60,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "other",
+      "side": "center",
+      "tankNo": null,
+      "fuelGrade": "other",
+      "name": "DISTILLED W. TANK",
+      "category": "water",
+      "updatedAt": "2026-11-29T02:03:58.616Z",
+      "id": "watermx174108"
+    },
+    {
+      "calcType": "gaugeDirect",
+      "correctionDivisor": 10,
+      "trimAxis": [],
+      "trimVals": [],
+      "trimGrid": [],
+      "listAxis": [],
+      "listVals": [],
+      "listGrid": [],
+      "volumeCurve": {
+        "x": [
+          0
+        ],
+        "v": [
+          0
+        ]
+      },
+      "capacity": 60,
+      "pipeHeight": 0,
+      "soundingMethod": "gaugeDirectM3",
+      "fuelRole": "other",
+      "side": "center",
+      "tankNo": null,
+      "fuelGrade": "other",
+      "name": "DRINKING W. TANK",
+      "category": "water",
+      "updatedAt": "2026-11-29T02:03:58.619Z",
+      "id": "watermx17410b"
+    }
+  ]
+}

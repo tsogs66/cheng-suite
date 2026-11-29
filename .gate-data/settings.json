@@ -1,0 +1,19 @@
+{
+  "syncUrl": "",
+  "syncApiToken": "",
+  "syncEnabled": false,
+  "autoSave": true,
+  "units": {
+    "volume": "m3",
+    "weight": "MT",
+    "density": "kg/L"
+  },
+  "defaultDensity": {
+    "hfo": 0.96,
+    "lsfo": 0.95,
+    "mdo": 0.89,
+    "mgo": 0.85
+  },
+  "offlineQueueFlushIntervalSec": 30,
+  "updatedAt": "2026-11-29T02:02:56.628Z"
+}
