@@ -66,7 +66,14 @@ const SUMMARY_LINE_EVENTS = SUMMARY_EVENTS.filter((e) => ['connect', 'pumpStart'
  * These fill the plan sequence with targets; nothing is written to the tanks
  * until the tanks are actually sounded on the after-bunkering report.
  */
+/** A tank taking new fuel that already holds this much (MT) is flagged: the two will mix. Fixed. */
+const TANK_MIX_WARN_MT = 5;
+/** A residual-fuel tank holding more than this (MT) is never suggested for a delivery. Fixed. */
+const RESIDUAL_SUGGEST_MAX_MT = 10;
+
 const DISTRIBUTION_MODES = [
+  { id: 'fill85', label: 'Fill to 85% first — emptiest tank first, the rest to the next' },
+  { id: 'equal-split', label: 'Equal split — the same volume in each chosen tank' },
   { id: 'level-storage', label: 'Smart — level up the emptiest first' },
   { id: 'equal-storage', label: 'Equal — all storage' },
   { id: 'port-storage', label: 'Port storage only' },
@@ -378,7 +385,7 @@ function emptyBunkerPlan(bundle, conversion) {
       elapsedPausedMs: 0,
       completedAt: null,
     })),
-    distributionMode: 'equal-storage',
+    distributionMode: 'fill85',
     status: 'planning',
     startedAt: null,
     pausedAt: null,
@@ -618,6 +625,8 @@ function computeBunkerPlan(bundle, form, conversion) {
       targetUllageMM: null,
       targetReadingMM: null,
       planAddMT: null,
+      targetVolumeMT: null,
+      targetSoundingMM: null,
       currentSoundingMM: num(slot.currentSoundingMM),
       currentVolumeM3: null,
       currentVolumePercent: null,
@@ -696,6 +705,11 @@ function computeBunkerPlan(bundle, form, conversion) {
       out.planAddMT = density15 != null
         ? round(mtFromVolume(Math.max(0, addVol), density15, tempC), 3)
         : null;
+      /* The plan table also shows the target as a weight (what the tank holds, MT) and as a dip: the ullage is read
+         off the top of the sounding pipe, so the dip is the pipe height less the ullage. */
+      out.targetVolumeMT = (out.startingRobMT != null && out.planAddMT != null) ? round(out.startingRobMT + out.planAddMT, 3) : null;
+      const top = scaleTop(tank);
+      out.targetSoundingMM = (out.targetUllageMM != null && top > 0) ? round(top - out.targetUllageMM, 1) : null;
     }
 
     if (out.currentSoundingMM != null) {
@@ -1239,41 +1253,164 @@ function shareByLevellingUp(rows, volume) {
   return share;
 }
 
+/** Is this grade a residual fuel (HFO / VLSFO) as against a distillate? */
+function isResidualGrade(fuelType) {
+  const t = (FuelReport.FUEL_TYPES || []).find((x) => x.id === fuelType);
+  return !t || t.group === 'residual';
+}
+
+/** Storage tanks that can take this delivery: any of the same family (residual or distillate), whatever grade they carry now —
+ *  a VLSFO delivery goes into tanks that held HFO. Settling and service tanks are never offered. */
+function storageTanksFor(bundle, fuelType, byTank) {
+  const residual = isResidualGrade(fuelType);
+  return fuelTanks(bundle).filter((t) => {
+    if (t.fuelRole !== 'storage') return false;
+    const row = byTank.get(t.id);
+    const grade = (row && row.fuelType) || FuelReport.defaultFuelType(t);
+    return isResidualGrade(grade) === residual;
+  });
+}
+
+/** The plan's view of one fuel tank before the delivery: what it holds and what room it has below 85%. */
+function fillRow(tank, byTank) {
+  const row = byTank.get(tank.id);
+  const startVol = row && row.measuredM3 != null ? row.measuredM3 : 0;
+  const startMT = row && row.weightAirMT != null ? row.weightAirMT : 0;
+  const capacity = num(tank.capacity, 0) || 0;
+  const limit = capacity * SAFE_FILL;
+  return {
+    tank,
+    startVol,
+    startMT,
+    capacity,
+    limit,
+    free: Math.max(0, limit - startVol),
+    startPercent: capacity > 0 ? (startVol / capacity) * 100 : 0,
+  };
+}
+
+/**
+ * The tanks the plan page offers for filling: the storage tanks of this grade (settling and service tanks are not
+ * bunkered into), each with what it holds. `mixWarn` marks 5 MT or more already in the tank; `notSuggested` marks a
+ * residual tank with more than 10 MT, which is never suggested (it can still be ticked by hand).
+ */
+function fillCandidates(bundle, fuelType, conversion = null) {
+  const { byTank } = robBeforeBunkering(bundle, conversion);
+  const residual = isResidualGrade(fuelType);
+  return storageTanksFor(bundle, fuelType, byTank).map((tank) => {
+    const r = fillRow(tank, byTank);
+    const g = byTank.get(tank.id);
+    return {
+      tankId: tank.id,
+      grade: (g && g.fuelType) || '',
+      name: tank.name,
+      side: tank.side || '',
+      capacityM3: round(r.capacity, 1),
+      robM3: round(r.startVol, 1),
+      robMT: round(r.startMT, 1),
+      percent: round(r.startPercent, 1),
+      freeM3: round(r.free, 1),
+      mixWarn: r.startMT >= TANK_MIX_WARN_MT,
+      notSuggested: residual && r.startMT > RESIDUAL_SUGGEST_MAX_MT,
+      full: r.free <= 0.01,
+    };
+  });
+}
+
+/**
+ * Which tanks to put the delivery in: the storage tanks of the grade, emptiest first, taking only as many as the
+ * parcel needs below the 85% limit. A residual tank holding more than 10 MT is skipped, and so is one with no room.
+ */
+function suggestFillTanks(bundle, { fuelType, quantityMT, density15, tempC }, conversion = null) {
+  const { byTank } = robBeforeBunkering(bundle, conversion);
+  const residual = isResidualGrade(fuelType);
+  const rows = storageTanksFor(bundle, fuelType, byTank).map((t) => fillRow(t, byTank));
+  const skipped = [];
+  const usable = rows.filter((r) => {
+    if (r.free <= 0.01) { skipped.push({ name: r.tank.name, reason: 'no room below the 85% limit' }); return false; }
+    if (residual && r.startMT > RESIDUAL_SUGGEST_MAX_MT) {
+      skipped.push({ name: r.tank.name, reason: `holds ${round(r.startMT, 1)} MT, more than ${RESIDUAL_SUGGEST_MAX_MT} MT` });
+      return false;
+    }
+    return true;
+  }).sort((a, b) => a.startVol - b.startVol);
+  const volume = volumeFromMT(num(quantityMT, 0) || 0, num(density15), num(tempC, 15) || 15) || 0;
+  const chosen = [];
+  let room = 0;
+  for (const r of usable) {
+    if (volume > 0 && room >= volume - 0.01) break;
+    chosen.push(r);
+    room += r.free;
+  }
+  return { tankIds: chosen.map((r) => r.tank.id), skipped, shortM3: Math.max(0, volume - room), roomM3: room };
+}
+
+/** Fill each tank to its 85% limit in turn, the emptiest first (rows come in that order), the rest to the next. */
+function shareSequentially(rows, volume) {
+  const share = new Map(rows.map((r) => [r.tank.id, 0]));
+  let left = volume;
+  for (const r of rows) {
+    if (left <= 0.001) break;
+    const take = Math.min(r.free, left);
+    share.set(r.tank.id, take);
+    left -= take;
+  }
+  return share;
+}
+
+/** The same volume in every chosen tank; a tank that cannot take its share is capped and the rest is handed on. */
+function shareEqually(rows, volume) {
+  const share = new Map(rows.map((r) => [r.tank.id, 0]));
+  let left = volume;
+  for (let pass = 0; pass < rows.length + 1 && left > 0.001; pass++) {
+    const open = rows.filter((r) => share.get(r.tank.id) < r.free - 0.001);
+    if (!open.length) break;
+    const each = left / open.length;
+    for (const r of open) {
+      const take = Math.min(each, r.free - share.get(r.tank.id));
+      share.set(r.tank.id, share.get(r.tank.id) + take);
+      left -= take;
+    }
+  }
+  return share;
+}
+
 function distributeToSequence(bundle, opts = {}, conversion = null) {
   const quantity = num(opts.quantityMT);
   const fuelType = opts.fuelType || 'lsfo';
-  const mode = opts.mode || 'equal-storage';
+  const mode = opts.mode || 'fill85';
   const tempC = num(opts.tempC, 15) || 15;
   const density15 = num(opts.density15);
   const warnings = [];
+  const smart = mode === 'fill85' || mode === 'equal-split';
 
   if (!(quantity > 0)) return { sequence: [], warnings: ['enter a bunker quantity first'] };
   if (!(density15 > 0)) return { sequence: [], warnings: ['enter the bunker density @15 °C first'] };
 
   const { byTank } = robBeforeBunkering(bundle, conversion);
-  const tanks = tanksForMode(bundle, mode, fuelType, byTank);
-  if (!tanks.length) return { sequence: [], warnings: [`no ${fuelType.toUpperCase()} tanks match "${mode}"`] };
+  /* Tanks ticked on the plan page are used as they are; with none ticked the two new modes suggest them (emptiest first,
+     no residual tank over 10 MT, storage tanks only) and the older modes pick by their own rule. */
+  const ticked = Array.isArray(opts.tankIds) ? opts.tankIds.map((id) => findTank(bundle, id)).filter(Boolean) : [];
+  let tanks;
+  if (ticked.length) {
+    tanks = ticked;
+  } else if (smart) {
+    const sug = suggestFillTanks(bundle, { fuelType, quantityMT: quantity, density15, tempC }, conversion);
+    tanks = sug.tankIds.map((id) => findTank(bundle, id)).filter(Boolean);
+    sug.skipped.forEach((k) => warnings.push(`${k.name} not suggested: ${k.reason}`));
+  } else {
+    tanks = tanksForMode(bundle, mode, fuelType, byTank);
+  }
+  if (!tanks.length) return { sequence: [], warnings: [...warnings, `no ${fuelType.toUpperCase()} tanks match "${mode}"`] };
 
   const levelUp = mode.startsWith('level');
-  const rows = tanks.map((tank) => {
-    const row = byTank.get(tank.id);
-    const startVol = row && row.measuredM3 != null ? row.measuredM3 : 0;
-    const capacity = num(tank.capacity, 0) || 0;
-    const limit = capacity * SAFE_FILL;
-    return {
-      tank,
-      startVol,
-      capacity,
-      limit,
-      free: Math.max(0, limit - startVol),
-      startPercent: capacity > 0 ? (startVol / capacity) * 100 : 0,
-    };
-  }).filter((r) => r.free > 0.01)
+  const rows = tanks.map((tank) => fillRow(tank, byTank))
+    .filter((r) => r.free > 0.01)
     // Emptiest first: that is the order the tanks are opened in, and for the
     // levelling allocator it is also the order they receive fuel.
-    .sort((a, b) => (levelUp ? a.startPercent - b.startPercent : b.free - a.free));
+    .sort((a, b) => ((levelUp ? a.startPercent - b.startPercent : (smart ? a.startVol - b.startVol : b.free - a.free))));
 
-  if (!rows.length) return { sequence: [], warnings: ['the matching tanks are already at the 85% limit'] };
+  if (!rows.length) return { sequence: [], warnings: [...warnings, 'the matching tanks are already at the 85% limit'] };
 
   const totalVolume = volumeFromMT(quantity, density15, tempC) || 0;
   const totalFree = rows.reduce((a, r) => a + r.free, 0);
@@ -1291,11 +1428,16 @@ function distributeToSequence(bundle, opts = {}, conversion = null) {
       warnings.push(`${r.tank.name} is already at ${round(r.startPercent, 1)}% `
         + `(${round(r.startVol, 1)} of ${round(r.capacity, 1)} m³) — above the 85% limit before bunkering`);
     }
+    if (r.startMT >= TANK_MIX_WARN_MT) {
+      warnings.push(`${r.tank.name} holds ${round(r.startMT, 1)} MT (${TANK_MIX_WARN_MT} MT or more) — the new fuel will mix with it`);
+    }
   }
 
-  const share = levelUp
-    ? shareByLevellingUp(rows, Math.min(totalVolume, totalFree))
-    : shareByFreeSpace(rows, Math.min(totalVolume, totalFree));
+  const volume = Math.min(totalVolume, totalFree);
+  const share = levelUp ? shareByLevellingUp(rows, volume)
+    : mode === 'fill85' ? shareSequentially(rows, volume)
+      : mode === 'equal-split' ? shareEqually(rows, volume)
+        : shareByFreeSpace(rows, volume);
 
   const sequence = rows
     .filter((r) => share.get(r.tank.id) > 0.001)
@@ -1850,6 +1992,10 @@ return {
   TANK_STATES,
   tankClock,
   DISTRIBUTION_MODES,
+  TANK_MIX_WARN_MT,
+  RESIDUAL_SUGGEST_MAX_MT,
+  fillCandidates,
+  suggestFillTanks,
   tanksForMode,
   distributeToSequence,
   pumpingClock,
