@@ -202,12 +202,15 @@ check('and the reason is written down',
 check('including the measurement that found it',
   /101px unreachable in\s+Android portrait/.test(CSS), true);
 
-/* The two modules with a file bar above the wrap. If a third grows one, this
-   list is how the next reader learns the rule applies to it. */
+/* The Bunker file bar (Plan / After survey / BDN summary / Voyage receipt / Stem) is gone: the Bunkering Plan's own steps
+   (Plan, Monitoring, After bunkering, Summary) are the sequence. The shell's parking rules for a bar stay, harmlessly. */
 for (const m of ['bunkerplan', 'bunkeringplan']) {
   const src = fs.readFileSync(path.join(ROOT, `apps/web/js/modules/${m}.js`), 'utf8');
-  check(`${m} still puts its file bar above the embed wrap`,
-    src.indexOf('bunker-file-bar') < src.indexOf('aio-embed-wrap'), true);
+  check(`${m} has no Bunker file bar`, /bunker-file-bar/.test(src), false);
+}
+for (const f of ['voyage_manager.html', 'index.html']) {
+  const src = fs.readFileSync(path.join(ROOT, 'modules/voyage/www', f), 'utf8');
+  check(`Voyage Chief ${f} has no bunker-file link row on Receipts`, /bunkerFileLinks/.test(src), false);
 }
 
 /* Every module that embeds another program relies on these rules, not just the
