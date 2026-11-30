@@ -3809,3 +3809,14 @@ html.chengaio-embed .app-shell { margin-left: 0 !important; }
 html.chengaio-embed.use-bottom-nav .main { padding-bottom: 12px !important; }
 
 /* Data tables keep their columns. The scroller is .table-scroll / .scroll-x. */
+
+/* Bunkering page: steps along the top and the delivery bar */
+.bk-steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.bk-step{display:inline-flex;align-items:center;gap:6px}
+.bk-step-n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(127,127,127,.25);font-size:.75rem;font-weight:700}
+.bk-step.is-done .bk-step-mark{color:#2e9e5b}
+.bk-step.is-doing .bk-step-mark{color:#d9892b}
+.bk-ops{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.bk-ops-label{font-size:.7rem;letter-spacing:.08em;opacity:.7}
+.bk-ops-name{margin-right:4px}
+.bk-ops-panel{margin:0 0 10px}

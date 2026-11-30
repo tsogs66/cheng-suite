@@ -6287,7 +6287,12 @@ async function boot() {
   try { if (window.TankNotes) TankNotes.promptOnOpen(); } catch (_) {}
   if (window.LoadingSplash) LoadingSplash.endBoot();
   if (isBunkerOpsEmbed()) {
-    navigate('bunker-plan');
+    let step = 'bunker-plan';
+    try {
+      const w = new URLSearchParams(location.search).get('bunkerStep');
+      if (['bunker-plan', 'bunker-after', 'bunker-summary'].includes(w)) step = w;
+    } catch { /* ignore */ }
+    navigate(step);
   } else {
     try {
       const wanted = bootPageFromQuery(location.search);
