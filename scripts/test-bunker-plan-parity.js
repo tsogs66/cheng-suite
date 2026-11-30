@@ -127,6 +127,8 @@ if (!chrome) {
   async function open(which) {
     const page = await browser.newPage({ viewport: { width: 800, height: 1280 }, hasTouch: true });
     page.on('pageerror', (e) => errs.push(which + ' ' + e.message));
+    /* the plan page is in four steps; this test drives all of it, so it shows every step at once */
+    await page.addInitScript(() => { new MutationObserver(() => { const m = document.getElementById('m'); if (m && !m.classList.contains('cps-all')) m.classList.add('cps-all'); }).observe(document, { childList: true, subtree: true }); });
     await page.goto('http://127.0.0.1:' + port + '/host.html?src=' + which);
     await page.evaluate(() => {
       window.__rob = { LSMGO: 110.757 };
@@ -242,6 +244,8 @@ if (!chrome) {
 
   const shown = await (async () => {
     const page = await browser.newPage({ viewport: { width: 800, height: 1280 } });
+    /* the plan page is in four steps; this test drives all of it, so it shows every step at once */
+    await page.addInitScript(() => { new MutationObserver(() => { const m = document.getElementById('m'); if (m && !m.classList.contains('cps-all')) m.classList.add('cps-all'); }).observe(document, { childList: true, subtree: true }); });
     await page.goto('http://127.0.0.1:' + port + '/host.html?src=cur');
     const text = await page.evaluate((saved) => {
       const host = document.getElementById('m');

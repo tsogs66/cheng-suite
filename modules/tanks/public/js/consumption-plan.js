@@ -1044,6 +1044,21 @@
     .cp-overview .cp-grade-row th { text-align: left; background: rgba(128,128,128,.14); font-weight: 700; }
     .cp-overview .cp-comb { font-weight: 700; border-left: 2px solid rgba(128,128,128,.4); }
     .cp-overview .cp-neg { color: #d9534f; }
+    /* The page as four steps: 1 Data, 2 Speed / Consumption, 3 Review / Preview, 4 Print and save. One live page: a step only hides
+       the blocks of the other steps, so what is typed in one step is what every other step shows. */
+    .cps-bar { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 12px; position: sticky; top: 0; z-index: 6; padding: 6px 0; background: var(--bg, transparent); }
+    .cps-btn { flex: 1 1 140px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--cp-line); border-radius: 8px; background: var(--panel, rgba(128,128,128,.12)); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+    .cps-btn .cps-n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(127,127,127,.28); font-size: 12px; }
+    .cps-btn.is-on { background: var(--accent, #c4842a); color: #101820; border-color: var(--accent, #c4842a); }
+    .cps-nav { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin: 14px 0; flex-wrap: wrap; }
+    .cps-nav .cps-hint { flex: 1 1 220px; text-align: center; font-size: 13px; opacity: .8; }
+    .cps-1:not(.cps-all) [data-cps]:not([data-cps~="1"]), .cps-2:not(.cps-all) [data-cps]:not([data-cps~="2"]),
+    .cps-3:not(.cps-all) [data-cps]:not([data-cps~="3"]), .cps-4:not(.cps-all) [data-cps]:not([data-cps~="4"]) { display: none !important; }
+    /* a host with the class cps-all shows every step at once (the parity test drives the whole page) */
+    /* step 1 shows the route lines without their speed, mode and fuel columns; step 2 shows them all */
+    .cps-1:not(.cps-all) .cp-route .bunker-table :is(th, td):nth-child(5),
+    .cps-1:not(.cps-all) .cp-route .bunker-table :is(th, td):nth-child(n+7):not(.col-del) { display: none !important; }
+    @media print { .cps-bar, .cps-nav { display: none !important; } [data-cps] { display: revert !important; } }
     .cp-overview .cp-title { display: block; font-weight: 400; font-size: .8em; opacity: .75; white-space: normal; max-width: 160px; margin-left: auto; }
   `;
 
@@ -2080,6 +2095,7 @@
       g.innerHTML = gridHtml();
       const so = $('[data-cp="seaopts"]'); if (so) so.innerHTML = seaOptsHtml();
       renderScen(true); renderPva();
+      if (typeof cpsRender === 'function' && host.querySelector('.cps-bar')) cpsRender();
       if (at) {
         let sel = null;
         const pre = `[data-sec="${at.sec}"] `;
@@ -2278,6 +2294,82 @@
       return { loaded, unmatched: entries.filter((e) => !e.used).map((e) => ({ grade: e.k, mt: e.mt })) };
     }
 
+    /* ---- the four steps ---- */
+    const CPS_STEPS = [
+      { n: 1, label: 'Data', hint: 'Vessel, voyage, route lines, distances and the fuel stock.' },
+      { n: 2, label: 'Speed / Consumption', hint: 'Speed and consumption profile, leg figures and the mode, speed and fuel of every line.' },
+      { n: 3, label: 'Review / Preview', hint: 'Results, stem advice, all legs, plan against actual and scenarios.' },
+      { n: 4, label: 'Print and save', hint: 'Remarks, then save, print or export.' },
+    ];
+    const CPS_KEY = 'chengConsPlanStep';
+    let cpsStep = 1;
+    try { const v = Number(localStorage.getItem(CPS_KEY)); if (v >= 1 && v <= 4) cpsStep = v; } catch (_) { /* storage blocked */ }
+    /** Mark the blocks with the steps they belong to (again after a redraw: the grid is rebuilt on every structural change). */
+    function cpsTag() {
+      const st = (el, v) => { if (el && !el.dataset.cps) el.dataset.cps = v; };
+      const q = (sel, root) => (root || host).querySelector(sel);
+      const qa = (sel, root) => [...(root || host).querySelectorAll(sel)];
+      st(q('.cp-ident'), '1');
+      st(q('[data-cp="seaopts"]'), '1');
+      st(q('[data-cp="profbox"]'), '2');
+      qa('.cp-acc[aria-label="Analysis"]').forEach((el) => st(el, '3'));
+      st(q('.cp-footer'), '4');
+      st(q('[data-cp="history"]'), '4');
+      st(q('.cp-ov-title'), '3');
+      st(q('[data-cp="overview"]'), '3');
+      qa('[data-sec]').forEach((sec) => {
+        st(q('[data-legfig]', sec), '2');
+        const route = q('.cp-route', sec);
+        st(route, '1 2');
+        if (route) {
+          qa('.cp-actions, .cp-warn[data-missing], .cp-seanote', route).forEach((el) => { if (!el.closest('[data-legfig]')) st(el, '1'); });
+          st(q('.cp-kpis[data-results="route"]', route), '2 3');
+        }
+        const cards = qa('.cp-card', sec).filter((c) => c !== route);
+        cards.forEach((card) => {
+          const kids = [...card.children];
+          const split = kids.findIndex((k) => k.classList.contains('cp-subh') && /Result/i.test(k.textContent));
+          kids.forEach((k, i) => st(k, split >= 0 && i >= split ? '3' : '1'));
+          st(kids[0], '1 3');
+        });
+      });
+    }
+    function cpsRender() {
+      cpsTag();
+      [1, 2, 3, 4].forEach((n) => host.classList.toggle('cps-' + n, n === cpsStep));
+      host.querySelectorAll('.cps-btn').forEach((b) => {
+        const on = Number(b.dataset.cpstep) === cpsStep;
+        b.classList.toggle('is-on', on);
+        if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+      const back = host.querySelector('.cps-back'), next = host.querySelector('.cps-next'), hint = host.querySelector('.cps-hint');
+      if (back) back.disabled = cpsStep <= 1;
+      if (next) next.hidden = cpsStep >= 4;
+      if (hint) hint.textContent = CPS_STEPS[cpsStep - 1].hint;
+    }
+    function cpsSet(n) {
+      cpsStep = Math.max(1, Math.min(4, Number(n) || 1));
+      try { localStorage.setItem(CPS_KEY, String(cpsStep)); } catch (_) { /* storage blocked */ }
+      cpsRender();
+      const bar = host.querySelector('.cps-bar'); if (bar && bar.scrollIntoView) bar.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    function cpsInit() {
+      const page = host.querySelector('.cp-page'); if (!page) return;
+      const title = page.querySelector('.bc-page-title');
+      const bar = document.createElement('nav');
+      bar.className = 'cps-bar no-print'; bar.setAttribute('aria-label', 'Plan steps');
+      bar.innerHTML = CPS_STEPS.map((x) => `<button type="button" class="cps-btn" data-cpstep="${x.n}" title="${esc(x.hint)}"><span class="cps-n">${x.n}</span>${esc(x.label)}</button>`).join('');
+      (title || page.firstChild).insertAdjacentElement(title ? 'afterend' : 'beforebegin', bar);
+      const nav = document.createElement('div');
+      nav.className = 'cps-nav no-print';
+      nav.innerHTML = '<button type="button" class="' + ui.btn + ' cps-back">‹ Back</button><span class="cps-hint"></span><button type="button" class="' + ui.primary + ' cps-next">Next ›</button>';
+      page.appendChild(nav);
+      bar.addEventListener('click', (e) => { const b = e.target.closest('.cps-btn'); if (b) cpsSet(Number(b.dataset.cpstep)); });
+      nav.querySelector('.cps-back').onclick = () => cpsSet(cpsStep - 1);
+      nav.querySelector('.cps-next').onclick = () => cpsSet(cpsStep + 1);
+      cpsRender();
+    }
+
     host.innerHTML = pageHtml();
     const set = (sel, v) => { const el = $(sel); if (el) el.value = v; };
     set('[data-cp="vessel"]', (A.vesselName && A.vesselName()) || '');
@@ -2286,6 +2378,7 @@
     set('[data-cp="remarks"]', ctx.plan.remarks || '');
     renderGrid();
     renderHistory();
+    cpsInit();
 
     /* ---- drag a line to another place (mouse, finger or pen), or move it with the arrow keys ---- */
     let dragState = null;
