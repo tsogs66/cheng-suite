@@ -29200,6 +29200,63 @@ document.getElementById('btnAddReceipt').addEventListener('click', async ()=>{
   render();
 });
 
+/* ---------------- receipts sent from Tank Chief's Bunker Summary ----------------
+   Tank Chief leaves each delivered tank's receipt in a shared inbox (same browser storage). They are logged here as if
+   typed on this page: the tank's blended figures are worked out, the entry is stored and synced. A receipt already logged for
+   the same BDN, tank and date is not logged twice. */
+const RECEIPT_INBOX_KEY = 'chengAioReceiptInbox';
+let receiptInboxBusy = false;
+async function importReceiptInbox(){
+  if (receiptInboxBusy || !state || !state.activeVesselId || !Array.isArray(state.receipts)) return;
+  let box = [];
+  try{ box = JSON.parse(localStorage.getItem(RECEIPT_INBOX_KEY) || '[]'); }catch(_){ return; }
+  if (!Array.isArray(box) || !box.length) return;
+  const keys = (typeof vesselIdentityKeys === 'function') ? vesselIdentityKeys(state.activeVesselId) : new Set([state.activeVesselId]);
+  const mine = box.filter(x => x && x.qty > 0 && keys.has(x.vesselId));
+  if (!mine.length) return;
+  receiptInboxBusy = true;
+  try{
+    let added = 0, skipped = 0; const notes = [];
+    for (const r of mine){
+      const date = String(r.date || '').slice(0, 10);
+      const dup = state.receipts.some(x => x && x.category === 'fuel' && String(x.tankId || '') === String(r.tankId || '')
+        && String(x.date || '').slice(0, 10) === date && String(x.bdnNo || '') === String(r.bdnNo || '')
+        && (r.bdnNo || Math.abs((x.qty || 0) - r.qty) < 0.01));
+      if (dup){ skipped++; continue; }
+      const receipt = {
+        id: uid(), date, category: 'fuel', type: r.type || r.tankId, tankId: r.tankId, qty: Number(r.qty),
+        vesselId: state.activeVesselId, bdnNo: r.bdnNo || '', company: r.company || '', location: r.location || '',
+        source: 'bunker-summary'
+      };
+      if (/^\d{2}:\d{2}$/.test(r.time || '')) receipt.time = r.time;
+      if (Number.isFinite(+r.density15) && +r.density15 > 0) receipt.density15 = +r.density15;
+      if (r.sulphur !== '' && r.sulphur != null && Number.isFinite(+r.sulphur) && +r.sulphur >= 0) receipt.sulphur = +r.sulphur;
+      if (typeof normLcv === 'function' && normLcv(+r.lcv) != null) receipt.lcv = normLcv(+r.lcv);
+      if (Number.isFinite(+r.viscosity) && +r.viscosity > 0) receipt.viscosity = +r.viscosity;
+      let note = '';
+      try{ note = applyReceiptToTankFuel(receipt); }catch(_e){}
+      if (note) notes.push(note);
+      state.receipts.push(receipt);
+      await dbPut('receipts', receipt);
+      added++;
+    }
+    const left = box.filter(x => !mine.includes(x));
+    try{ if (left.length) localStorage.setItem(RECEIPT_INBOX_KEY, JSON.stringify(left)); else localStorage.removeItem(RECEIPT_INBOX_KEY); }catch(_){}
+    if (added){
+      try{ await saveSetup(); renderTankFuelPanel(); renderFuelInUse(); }catch(_e){}
+      markPendingSync();
+      try{ showToast(`${added} bunker receipt${added === 1 ? '' : 's'} added from the Bunker Summary` + (skipped ? ` · ${skipped} already logged` : '')); }catch(_e){}
+      render();
+    } else if (skipped){
+      try{ showToast(`Bunker receipts already logged (${skipped})`); }catch(_e){}
+    }
+  } finally { receiptInboxBusy = false; }
+}
+window.addEventListener('storage', (e)=>{ if (e.key === RECEIPT_INBOX_KEY) importReceiptInbox().catch(()=>{}); });
+document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) importReceiptInbox().catch(()=>{}); });
+window.addEventListener('focus', ()=>{ importReceiptInbox().catch(()=>{}); });
+setInterval(()=>{ importReceiptInbox().catch(()=>{}); }, 4000);
+
 /* ---------------- server sync ---------------- */
 function ensureSyncConfig(){
   if (!state.setup.sync) state.setup.sync = {};

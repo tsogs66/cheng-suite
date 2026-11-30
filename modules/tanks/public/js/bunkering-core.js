@@ -1607,7 +1607,9 @@ function emptySummary(bundle) {
     samplesGiven: false,
     remarks: '',
     lubes: { cylHigh: '', cylLow: '', meSystem: '', dgSystem: '' },
-    bdn: { fuelType: 'lsfo', quantityMT: '', sulphurPercent: '', density15: '', lcv: '' },
+    bdn: { fuelType: 'lsfo', quantityMT: '', sulphurPercent: '', density15: '', lcv: '', viscosity: '' },
+    autoReceipts: false,
+    receiptsSentAt: null,
     bdnPhoto: null,
     updatedAt: null,
   };
@@ -1632,11 +1634,47 @@ function normalizeSummary(bundle, form) {
     lubes: { ...base.lubes, ...(src.lubes || {}) },
     bdn: { ...base.bdn, ...(src.bdn || {}) },
     /* A delivery through two hoses has a second delivery note, for the distillate. */
-    bdn2: src.bdn2 ? { fuelType: 'mdo', quantityMT: '', sulphurPercent: '', density15: '', lcv: '', number: '', ...src.bdn2 } : null,
+    bdn2: src.bdn2 ? { fuelType: 'mdo', quantityMT: '', sulphurPercent: '', density15: '', lcv: '', viscosity: '', number: '', ...src.bdn2 } : null,
     /* Any further delivery notes of the same delivery: another grade, or the same grade on a second note. */
     extraBdns: (Array.isArray(src.extraBdns) ? src.extraBdns : []).map((e) =>
-      ({ fuelType: 'lsfo', quantityMT: '', sulphurPercent: '', density15: '', lcv: '', number: '', ...(e || {}) })),
+      ({ fuelType: 'lsfo', quantityMT: '', sulphurPercent: '', density15: '', lcv: '', viscosity: '', number: '', ...(e || {}) })),
   };
+}
+
+/**
+ * The Voyage Chief receipts a delivery gives rise to: one per tank that took fuel, worked from the after-bunkering report
+ * (tank basis: what the tank held after less what it held before), with the figures of the delivery note of the same grade.
+ * `problems` lists what could not be filled, so it can be said before anything is sent.
+ */
+function bunkerReceiptsFromSummary(bundle, summaryForm, afterComputed) {
+  const s = normalizeSummary(bundle, summaryForm);
+  const notes = [{ ...s.bdn, number: s.bdnNumber || '' }];
+  if (s.bdn2) notes.push(s.bdn2);
+  (s.extraBdns || []).forEach((e) => notes.push(e));
+  const ev = s.events || {};
+  const stop = (ev.pumpStop && ev.pumpStop.date) ? ev.pumpStop : (ev.pumpStart || {});
+  const date = stop.date || s.date || '';
+  const time = stop.time || '';
+  const receipts = []; const problems = [];
+  for (const t of tankLoadsFromAfter(afterComputed)) {
+    if (t.beforeMt == null) { problems.push(`${t.tankName}: the ROB before bunkering is not known`); continue; }
+    const qty = round(t.afterMt - t.beforeMt, 3);
+    if (!(qty > 0.05)) continue;
+    const note = notes.find((x) => x.fuelType === t.grade) || null;
+    if (!note) problems.push(`${t.tankName}: no delivery note for ${t.grade}`);
+    else if (!String(note.number || '').trim()) problems.push(`${t.tankName}: the delivery note has no B.D.N. number`);
+    receipts.push({
+      tankId: t.tankId, type: t.tankName, grade: t.grade, qty, date, time,
+      bdnNo: note ? String(note.number || '').trim() : '',
+      company: s.supplier || '', location: s.port || '',
+      density15: note && num(note.density15) != null ? num(note.density15) * (num(note.density15) < 5 ? 1000 : 1) : '',
+      sulphur: note && num(note.sulphurPercent) != null ? num(note.sulphurPercent) : '',
+      lcv: note ? lcvNum(note.lcv) : null,
+      viscosity: note && num(note.viscosity) != null ? num(note.viscosity) : '',
+    });
+  }
+  if (!date) problems.push('No pumping date: set the pump start or stop time');
+  return { receipts, problems };
 }
 
 /** Minutes between two date+time pairs on the summary sheet. */
@@ -2029,6 +2067,7 @@ return {
   filterReportToTankIds,
   priorRobFromFuelReport,
   preSoundingSource,
+  bunkerReceiptsFromSummary,
   priorTankFromFuelReport,
   tankLoadsFromAfter,
   emptyBunkerPlan,

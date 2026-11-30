@@ -620,6 +620,69 @@ const BunkerReports = (() => {
     refreshPre();
   }
 
+  /* ---------- Summary → Voyage Chief receipts ----------
+     One receipt per tank that took fuel, with the delivery note's figures. They are left in a shared inbox that Voyage Chief
+     reads (same browser storage) and logs; a receipt already logged for the same BDN, tank and date is not logged twice. */
+  const RECEIPT_INBOX_KEY = 'chengAioReceiptInbox';
+  function receiptPlan() {
+    const b = bundle();
+    const after = Core.computeAfterBunkering(b, b.bunkerAfter, view.conversion);
+    return Core.bunkerReceiptsFromSummary(b, view.summary, after);
+  }
+  function receiptsPanelHtml() {
+    const { receipts, problems } = receiptPlan();
+    const sent = view.summary && view.summary.receiptsSentAt;
+    const rows = receipts.length ? `<div class="scroll-x"><table class="data-table"><thead><tr><th>Tank</th><th>Qty (MT)</th><th>BDN</th><th>Supplier</th><th>Port</th><th>Date</th>
+      <th>Dens.</th><th>S %</th><th>LCV</th><th>Visc.</th></tr></thead><tbody>${receipts.map((r) => `<tr><td>${esc(r.type)}</td><td>${n(r.qty, 3)}</td><td>${esc(r.bdnNo || '—')}</td>
+      <td>${esc(r.company || '—')}</td><td>${esc(r.location || '—')}</td><td>${esc(r.date || '—')} ${esc(r.time || '')}</td><td>${esc(r.density15 === '' ? '—' : r.density15)}</td>
+      <td>${esc(r.sulphur === '' ? '—' : r.sulphur)}</td><td>${esc(r.lcv == null ? '—' : r.lcv)}</td><td>${esc(r.viscosity === '' ? '—' : r.viscosity)}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="hint">No tank has taken fuel yet: save the After-bunkering report first, then the receipts are listed here.</div>';
+    return `<div class="section-title" style="margin-top:0">Voyage receipts</div>
+      <p class="hint">One receipt for each tank that took fuel, filled from this summary. They are logged in Voyage Chief &gt; Receipts.</p>
+      ${rows}
+      ${problems.length ? `<div class="hint" style="color:var(--warn,#d9892b)">${problems.map(esc).join('<br>')}</div>` : ''}
+      <div class="btn-row" style="align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px">
+        <button type="button" class="btn small primary" id="bs-send-receipts"${receipts.length ? '' : ' disabled'}>Add to Voyage Receipts</button>
+        <label class="fr-check"><input type="checkbox" id="bs-auto-receipts"${view.summary && view.summary.autoReceipts ? ' checked' : ''}> Add them automatically when the summary is saved</label>
+      </div>
+      <div class="hint" id="bs-receipts-state">${sent ? 'Sent to Voyage Receipts ' + esc(String(sent).replace('T', ' ').slice(0, 16)) + '.' : 'Not sent yet.'}</div>`;
+  }
+  function sendReceipts(auto) {
+    const inAio = typeof isAioEmbedded === 'function' && isAioEmbedded();
+    if (!inAio) { if (!auto) showToast('Open Bunkering inside ChEng AIO to add receipts to Voyage Chief'); return false; }
+    const { receipts, problems } = receiptPlan();
+    if (!receipts.length) { if (!auto) showToast('No tank has taken fuel yet'); return false; }
+    if (auto && problems.length) return false;
+    if (!auto && problems.length && !confirm('Some figures are missing:\n\n' + problems.join('\n') + '\n\nAdd the receipts anyway?')) return false;
+    let box = [];
+    try { box = JSON.parse(localStorage.getItem(RECEIPT_INBOX_KEY) || '[]'); if (!Array.isArray(box)) box = []; } catch (_) { box = []; }
+    for (const r of receipts) box.push({ ...r, vesselId: STATE.activeVesselId, sentAt: new Date().toISOString() });
+    try { localStorage.setItem(RECEIPT_INBOX_KEY, JSON.stringify(box)); } catch (_) { showToast('Could not hand the receipts to Voyage Chief'); return false; }
+    view.summary.receiptsSentAt = new Date().toISOString();
+    const st = document.getElementById('bs-receipts-state');
+    if (st) st.textContent = 'Sent to Voyage Receipts ' + view.summary.receiptsSentAt.replace('T', ' ').slice(0, 16) + '.';
+    showToast(`${receipts.length} receipt${receipts.length === 1 ? '' : 's'} sent to Voyage Chief`);
+    return true;
+  }
+  function bindReceipts(wrap) {
+    const box = wrap.querySelector('#bs-receipts');
+    if (!box) return;
+    let t = null;
+    const paint = () => {
+      box.innerHTML = receiptsPanelHtml();
+      const send = box.querySelector('#bs-send-receipts');
+      if (send) send.onclick = () => { if (sendReceipts(false)) saveChainPart('bunker-summary', 'bunkerSummary', { ...view.summary, updatedAt: view.summary.updatedAt || null }, { draft: true, quiet: true }).catch(() => {}); };
+      const auto = box.querySelector('#bs-auto-receipts');
+      if (auto) auto.onchange = () => { view.summary.autoReceipts = auto.checked; };
+    };
+    paint();
+    wrap.addEventListener('input', (e) => {
+      if (box.contains(e.target)) return;
+      clearTimeout(t);
+      t = setTimeout(paint, 500);
+    });
+  }
+
   /* Kept apart from BunkerReports: the print-parity test reads the end of this file. */
   window.BunkerOps = {
     planViewNow: () => bpViewNow(),
@@ -628,6 +691,8 @@ const BunkerReports = (() => {
     operationAction,
     operations: operationsList,
     renderPre,
+    bindReceipts,
+    sendReceipts,
     flushPre: () => (preTimer ? savePre({ draft: true, quiet: true }) : null),
     opName: () => view.opName || '',
   };
@@ -3294,6 +3359,7 @@ const BunkerReports = (() => {
     main.appendChild(wrap);
 
     bindSummaryEvents(wrap);
+    window.BunkerOps.bindReceipts(wrap);
     UI.bindBunkerNav(main);
     hookDraft(wrap, 'bunker-summary');
     refreshSummary();
@@ -3393,6 +3459,8 @@ const BunkerReports = (() => {
           <input type="number" step="any" data-bdn2="density15" value="${esc(f.bdn2.density15)}"></label>
         <label class="fr-field"><span>LCV / net specific energy (kJ/kg or MJ/kg)</span>
           <input type="number" step="any" data-bdn2="lcv" value="${esc(f.bdn2.lcv)}" placeholder="e.g. 40500 or 40.5"></label>
+        <label class="fr-field"><span>VISCOSITY (cSt)</span>
+          <input type="number" step="any" data-bdn2="viscosity" value="${esc(f.bdn2.viscosity)}"></label>
       </div>
       <div class="bs-quantities">
         <div class="bp-monitor-box"><span>BDN QUANTITY</span><b data-bs2="bdnQuantityMT"></b></div>
@@ -3420,6 +3488,8 @@ const BunkerReports = (() => {
           <input type="number" step="any" data-xbdn="${i}.density15" value="${esc(e.density15)}"></label>
         <label class="fr-field"><span>LCV / net specific energy (kJ/kg or MJ/kg)</span>
           <input type="number" step="any" data-xbdn="${i}.lcv" value="${esc(e.lcv)}" placeholder="e.g. 40500 or 40.5"></label>
+        <label class="fr-field"><span>VISCOSITY (cSt)</span>
+          <input type="number" step="any" data-xbdn="${i}.viscosity" value="${esc(e.viscosity)}"></label>
       </div>
       <div class="bs-quantities">
         <div class="bp-monitor-box"><span>BDN QUANTITY</span><b data-bsx="${i}.bdnQuantityMT"></b></div>
@@ -3484,6 +3554,8 @@ const BunkerReports = (() => {
               <input type="number" step="any" data-bdn="density15" value="${esc(f.bdn.density15)}"></label>
             <label class="fr-field"><span>LCV / net specific energy (kJ/kg or MJ/kg)</span>
               <input type="number" step="any" data-bdn="lcv" value="${esc(f.bdn.lcv)}" placeholder="e.g. 40500 or 40.5"></label>
+            <label class="fr-field"><span>VISCOSITY (cSt)</span>
+              <input type="number" step="any" data-bdn="viscosity" value="${esc(f.bdn.viscosity)}"></label>
           </div>
           <div class="bs-quantities">
             <div class="bp-monitor-box"><span>BDN QUANTITY</span><b data-bs="bdnQuantityMT"></b></div>
@@ -3493,6 +3565,7 @@ const BunkerReports = (() => {
           <div class="hint" data-bs="difference-note"></div>
           ${bdn2PanelHtml(f)}
           ${extraBdnPanelsHtml(f)}
+          <div class="form-panel no-print" id="bs-receipts"></div>
           <div class="section-title">BDN document / photo</div>
           <div class="btn-row" style="flex-wrap:wrap; gap:8px; align-items:center;">
             <input type="file" id="bs-bdn-photo-file" accept="image/*,application/pdf,.pdf" style="max-width:240px;">
@@ -3752,6 +3825,7 @@ const BunkerReports = (() => {
       try {
         await saveChainPart('bunker-summary', 'bunkerSummary',
           withTankLoads({ ...view.summary, updatedAt: new Date().toISOString() }), { snapshot: true, deferServer: true });
+        if (view.summary.autoReceipts) window.BunkerOps.sendReceipts(true);
         UI.printHtml(summaryPrintPages(recomputeSummary()));
       } catch (err) {
         Branding.endPrintHold();
@@ -3759,7 +3833,8 @@ const BunkerReports = (() => {
       }
     };
     document.getElementById('bs-save').onclick = () => saveChainPart('bunker-summary', 'bunkerSummary',
-      withTankLoads({ ...view.summary, updatedAt: new Date().toISOString() }), { snapshot: true });
+      withTankLoads({ ...view.summary, updatedAt: new Date().toISOString() }), { snapshot: true })
+      .then((r) => { if (view.summary.autoReceipts) window.BunkerOps.sendReceipts(true); return r; });
     document.getElementById('bs-print-only').onclick = () =>
       UI.printHtml(summaryPrintPages(recomputeSummary()));
     const bsMenu = document.getElementById('bs-menu');
