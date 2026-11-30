@@ -1,0 +1,14 @@
+{
+  "id": "new-vessel",
+  "name": "New Vessel",
+  "imo": "",
+  "callSign": "",
+  "flag": "",
+  "company": "",
+  "owner": "",
+  "type": "",
+  "dwt": "",
+  "notes": "",
+  "createdAt": "2026-11-30T01:45:56.581Z",
+  "updatedAt": "2026-11-30T01:47:04.942Z"
+}

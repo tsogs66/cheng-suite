@@ -606,9 +606,8 @@ const BunkerReports = (() => {
       try { if (window.FuelReport && FuelReport.flushIfDirty) await FuelReport.flushIfDirty(); } catch (_) { /* offline */ }
       const mon = bundle().fuelReport;
       if (!mon) { showToast('Monitoring has no soundings yet'); return; }
-      if (taken || fromPending) {
-        if (!confirm('Replace the soundings here with the daily soundings from Monitoring?')) return;
-      }
+      const warn = (taken || fromPending) ? '\n\nThe soundings entered here are replaced.' : '';
+      if (!confirm('Copy the daily soundings from Monitoring into the Pre-bunkering Sounding?' + warn)) return;
       prePending = preFormFrom(bundle(), JSON.parse(JSON.stringify(mon)));
       prePending.header = { ...prePending.header, reportType: 'Pre-Bunkering' };
       navigate('bunker-pre');
@@ -652,8 +651,13 @@ const BunkerReports = (() => {
     if (!inAio) { if (!auto) showToast('Open Bunkering inside ChEng AIO to add receipts to Voyage Chief'); return false; }
     const { receipts, problems } = receiptPlan();
     if (!receipts.length) { if (!auto) showToast('No tank has taken fuel yet'); return false; }
-    if (auto && problems.length) return false;
-    if (!auto && problems.length && !confirm('Some figures are missing:\n\n' + problems.join('\n') + '\n\nAdd the receipts anyway?')) return false;
+    if (auto && problems.length) { showToast('Receipts not added automatically: ' + problems[0]); return false; }
+    if (!auto) {
+      const list = receipts.map((r) => `${r.type}: ${n(r.qty, 3)} MT${r.bdnNo ? ' · BDN ' + r.bdnNo : ''}`).join('\n');
+      const miss = problems.length ? '\n\nFigures missing:\n' + problems.join('\n') : '';
+      const again = view.summary && view.summary.receiptsSentAt ? '\n\nThese were sent before; a receipt already logged for the same BDN, tank and date is not logged twice.' : '';
+      if (!confirm(`Add ${receipts.length} receipt${receipts.length === 1 ? '' : 's'} to Voyage Chief > Receipts?\n\n${list}${miss}${again}`)) return false;
+    }
     let box = [];
     try { box = JSON.parse(localStorage.getItem(RECEIPT_INBOX_KEY) || '[]'); if (!Array.isArray(box)) box = []; } catch (_) { box = []; }
     for (const r of receipts) box.push({ ...r, vesselId: STATE.activeVesselId, sentAt: new Date().toISOString() });
@@ -673,7 +677,7 @@ const BunkerReports = (() => {
       const send = box.querySelector('#bs-send-receipts');
       if (send) send.onclick = () => { if (sendReceipts(false)) saveChainPart('bunker-summary', 'bunkerSummary', { ...view.summary, updatedAt: view.summary.updatedAt || null }, { draft: true, quiet: true }).catch(() => {}); };
       const auto = box.querySelector('#bs-auto-receipts');
-      if (auto) auto.onchange = () => { view.summary.autoReceipts = auto.checked; };
+      if (auto) auto.onchange = () => { view.summary.autoReceipts = auto.checked; showToast(auto.checked ? 'Receipts will be added to Voyage Chief each time the summary is saved' : 'Receipts will not be added automatically'); };
     };
     paint();
     wrap.addEventListener('input', (e) => {
