@@ -201,14 +201,54 @@ const FuelReport = (() => {
   function bunkerPlanReachable() {
     try { return isBunkerOpsEmbed() || bunkerPlanNavAllowed() || aioBunkeringPlanLink(); } catch (_) { return false; }
   }
+  /* Inside ChEng AIO the Bunkering page is one frame with its steps along the top: Plan, Pumping, After bunkering,
+     Summary. One delivery is open at a time; it can be saved whole under a name or code, opened again, or replaced by a new one. */
+  const BUNKER_STEPS = [
+    { page: 'bunker-plan', view: 'plan', label: 'Plan', hint: 'Choose the tanks and set the targets' },
+    { page: 'bunker-plan', view: 'pump', label: 'Pumping', hint: 'Start pumping: soundings, received and the time left' },
+    { page: 'bunker-after', label: 'After bunkering', hint: 'Tank condition after bunkering' },
+    { page: 'bunker-summary', label: 'Summary', hint: 'Bunkering report summary' },
+  ];
+  /** done / doing / '' for each step, from what has been saved. */
+  function bunkerStepState(step, b) {
+    const plan = b && b.bunkerPlan;
+    const seq = (plan && plan.sequence) || [];
+    if (step.page === 'bunker-plan' && step.view === 'plan') return seq.some((x) => x && x.tankId) ? 'done' : '';
+    if (step.page === 'bunker-plan') return plan && plan.completedAt ? 'done' : (plan && plan.startedAt ? 'doing' : '');
+    if (step.page === 'bunker-after') return b && b.bunkerAfter && b.bunkerAfter.updatedAt ? 'done' : '';
+    return b && b.bunkerSummary && b.bunkerSummary.updatedAt ? 'done' : '';
+  }
+  function bunkerStepsHtml(active) {
+    const b = currentBundle();
+    const planView = window.BunkerOps ? BunkerOps.planViewNow() : 'plan';
+    const html = BUNKER_STEPS.map((i, n) => {
+      const on = i.page === active && (!i.view || i.view === planView);
+      const st = bunkerStepState(i, b);
+      return `<button type="button" class="btn bk-step${on ? ' primary' : ''}${st ? ' is-' + st : ''}" data-bk-nav="${i.page}"${i.view ? ` data-bk-view="${i.view}"` : ''} title="${esc(i.hint)}"${on ? ' aria-current="step"' : ''}>`
+        + `<span class="bk-step-n">${n + 1}</span>${esc(i.label)}${st === 'done' ? ' <span class="bk-step-mark" aria-label="done">✓</span>' : st === 'doing' ? ' <span class="bk-step-mark" aria-label="in progress">●</span>' : ''}</button>`;
+    }).join('');
+    const code = (window.BunkerOps && BunkerOps.opName && BunkerOps.opName()) || '';
+    return '<nav class="bk-nav bk-steps no-print" aria-label="Bunkering steps">' + html + '</nav>'
+      + '<div class="bk-ops no-print">'
+      + `<span class="bk-ops-label">DELIVERY</span><b class="bk-ops-name">${esc(code || 'not saved yet')}</b>`
+      + '<button type="button" class="btn small" data-bk-op="save" title="Save this whole delivery (plan, soundings, summary) under a name or code">Save delivery</button>'
+      + '<button type="button" class="btn small" data-bk-op="open" title="Open a delivery saved earlier">Saved deliveries</button>'
+      + '<button type="button" class="btn small ghost" data-bk-op="new" title="Clear the plan, soundings and summary and start the next delivery">New delivery</button>'
+      + '</div><div class="bk-ops-panel no-print" id="bk-ops-panel" hidden></div>';
+  }
   function bunkerNavHtml(active) {
+    const inAio = typeof isAioEmbedded === 'function' && isAioEmbedded();
+    const ops = typeof isBunkerOpsEmbed === 'function' && isBunkerOpsEmbed();
+    if (ops) return bunkerStepsHtml(active);
+    /* Inside ChEng AIO the other Tank Chief pages are not part of a delivery: no bunkering bar on Monitoring. */
+    if (inAio) return '';
     return '<nav class="bk-nav no-print" aria-label="Bunkering pages">'
       + BUNKER_NAV.filter((i) => i.page !== 'bunker-plan' || bunkerPlanReachable()).map((i) =>
         `<button type="button" class="btn${i.page === active ? ' primary' : ''}" data-bk-nav="${i.page}" title="${esc(i.hint)}"${i.page === active ? ' aria-current="page"' : ''}>${esc(i.label)}</button>`).join('')
       + '</nav>';
   }
   /** Go to another bunkering page; whatever is being typed here is kept as the current draft first. */
-  async function bunkerGo(page) {
+  async function bunkerGo(page, planView) {
     try {
       await Promise.all([
         window.BunkerReports && BunkerReports.flushDrafts ? BunkerReports.flushDrafts() : null,
@@ -217,21 +257,28 @@ const FuelReport = (() => {
     } catch (_) { /* the draft copy is already on the device */ }
     const ops = typeof isBunkerOpsEmbed === 'function' && isBunkerOpsEmbed();
     if (page === 'bunker-plan') {
+      if (window.BunkerOps && BunkerOps.prefillPlanView) BunkerOps.prefillPlanView(planView);
       if (ops || (typeof bunkerPlanNavAllowed === 'function' && bunkerPlanNavAllowed())) { navigate('bunker-plan'); return; }
       if (typeof openInAioShell === 'function' && openInAioShell('bunkeringplan')) return;
       showToast('Open Bunkering Plan from the ChEng AIO menu');
       return;
     }
-    /* the plan's own frame inside ChEng AIO hands the other pages to the shell, which opens them in Tank Chief */
-    if (ops && window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: 'chengaio-navigate', module: 'tanks', page }, '*');
-      return;
-    }
+    /* The Bunkering frame holds all the steps: they open here, not in another frame. */
     navigate(page);
   }
   function bindBunkerNav(root) {
     root.querySelectorAll('[data-bk-nav]').forEach((btn) => {
-      btn.onclick = () => { if (!btn.hasAttribute('aria-current')) bunkerGo(btn.dataset.bkNav); };
+      btn.onclick = () => {
+        /* Plan and Pumping are two views of the page already open: switch the view, do not reload it. */
+        if (btn.dataset.bkView && document.getElementById('bp-save') && window.BunkerOps && BunkerOps.setPlanView) {
+          BunkerOps.setPlanView(btn.dataset.bkView, true);
+          return;
+        }
+        if (!btn.hasAttribute('aria-current')) bunkerGo(btn.dataset.bkNav, btn.dataset.bkView);
+      };
+    });
+    root.querySelectorAll('[data-bk-op]').forEach((btn) => {
+      btn.onclick = () => { if (window.BunkerOps && BunkerOps.operationAction) BunkerOps.operationAction(btn.dataset.bkOp, root); };
     });
   }
 

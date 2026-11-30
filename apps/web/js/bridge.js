@@ -154,6 +154,7 @@
       const q = new URLSearchParams({ chengaio: '1' });
       if (opts && opts.page) q.set('page', String(opts.page));
       if (opts && opts.bunkerEmbed) q.set('bunkerEmbed', String(opts.bunkerEmbed));
+      if (opts && opts.bunkerStep) q.set('bunkerStep', String(opts.bunkerStep));
       if (opts && opts.robOnly) q.set('robOnly', String(opts.robOnly));
       return url + (url.includes('?') ? '&' : '?') + q.toString();
     },

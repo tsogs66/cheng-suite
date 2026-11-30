@@ -381,6 +381,13 @@
     /* A vessel load owns the page until its records are open. */
     if (vesselLoadDepth > 0 && !(opts && opts.allowDuringLoad)) return;
     let next = module || 'home';
+    /* The Bunkering Plan, After bunkering and Summary pages are steps of the one Bunkering page now. An old link to one of
+       them (Home, a saved shortcut) opens Bunkering on that step. */
+    if (next === 'tanks' && opts && ['bunker-plan', 'bunker-after', 'bunker-summary'].includes(String(opts.page || ''))) {
+      try { sessionStorage.setItem('chengAioPendingBunkerStep', String(opts.page)); } catch { /* ignore */ }
+      next = 'bunkeringplan';
+      opts = Object.assign({}, opts, { page: '' });
+    }
     const force = !!(opts && opts.force);
     if (window.ChengLicense && next !== 'license') {
       try {

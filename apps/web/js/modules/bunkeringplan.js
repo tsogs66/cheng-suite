@@ -33,7 +33,7 @@ function bunkeringProgramAllowed() {
  * Tank Chief bunkering ops (fill sequence / monitoring) — not the consumption calc.
  */
 window.ChengProModules.bunkeringplan = {
-  title: 'Bunkering Plan',
+  title: 'Bunkering',
   async render(root) {
     if (!bunkeringProgramAllowed()) {
       root.innerHTML = bunkeringLicenseNeededPanel(
@@ -44,17 +44,23 @@ window.ChengProModules.bunkeringplan = {
       return;
     }
     /* Keep an existing bunkering iframe — remounting reset Start pumping. */
+    let step = '';
+    try {
+      step = sessionStorage.getItem('chengAioPendingBunkerStep') || '';
+      sessionStorage.removeItem('chengAioPendingBunkerStep');
+    } catch { /* ignore */ }
     const existing = root.querySelector('#bunkeringEmbedWrap iframe.aio-embed-frame');
     if (existing && existing.getAttribute('src')) {
+      if (step && existing.contentWindow) existing.contentWindow.postMessage({ type: 'chengaio-show-page', page: step }, '*');
       return;
     }
-    const src = ChengPro.tankEmbedUrl({ page: 'bunker-plan', bunkerEmbed: '1' });
+    const src = ChengPro.tankEmbedUrl({ page: 'bunker-plan', bunkerEmbed: '1', bunkerStep: step });
     root.innerHTML = `
       <div class="ce-banner-slot"></div>
       <div class="aio-embed-wrap" id="bunkeringEmbedWrap">
         <iframe
           class="aio-embed-frame"
-          title="Bunkering Plan"
+          title="Bunkering"
           src="${src}"
           allow="clipboard-read; clipboard-write"
         ></iframe>

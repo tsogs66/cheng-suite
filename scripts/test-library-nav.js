@@ -20,7 +20,7 @@ const primary = [
 ];
 assert.deepStrictEqual(mods.slice(0, primary.length), primary);
 const voyagePages = ['summary', 'entry', 'rob', 'consumption', 'voyageabstract', 'rangetotals', 'trends', 'receipts', 'reports', 'reference', 'guide', 'shipsetup', 'voyagesetup', 'setup'];
-const tankPages = ['dashboard', 'fuel-report', 'fuel', 'lube', 'misc', 'water', 'add-tank', 'calibration', 'bunker-after', 'bunker-summary', 'sounding-card', 'report', 'vcf-wcf', 'iso8217', 'settings', 'about'];
+const tankPages = ['dashboard', 'fuel-report', 'fuel', 'lube', 'misc', 'water', 'add-tank', 'calibration', 'sounding-card', 'report', 'vcf-wcf', 'iso8217', 'settings', 'about'];
 for (const page of voyagePages) assert.ok(nav.includes('data-module="voyage" data-page="' + page + '"'), 'sidebar voyage ' + page);
 for (const page of tankPages) assert.ok(nav.includes('data-module="tanks" data-page="' + page + '"'), 'sidebar tanks ' + page);
 assert.ok(mods.indexOf('notes') === mods.indexOf('vessel') - 1, 'Notes sits above Vessel Setup');

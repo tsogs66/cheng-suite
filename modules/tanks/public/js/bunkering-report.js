@@ -100,12 +100,15 @@ const BunkerReports = (() => {
    *  closes and before Push to peer runs. The server keeps this same id. */
   /* What the engineer called the plan being saved right now (see askPlanName). */
   let pendingPlanName = null;
+  /* Set while a whole delivery is being filed: the plan snapshot then carries the soundings and the summary with it. */
+  let pendingOperation = null;
 
   function localSnapshot(path, form) {
     const b = bundle();
     if (path === 'bunker-plan') {
       const snap = Core.planSnapshots(Core.computeBunkerPlans(b, form, view.conversion));
       if (pendingPlanName != null) snap.name = pendingPlanName;
+      if (pendingOperation) { snap.isOperation = true; snap.operation = pendingOperation; }
       return snap;
     }
     if (path === 'bunker-after') return Core.afterSnapshot(Core.computeAfterBunkering(b, form, view.conversion));
@@ -237,7 +240,7 @@ const BunkerReports = (() => {
         };
         let sameForm = false;
         try {
-          sameForm = !!(prev && prev.form && snapshotEntry.form
+          sameForm = !pendingOperation && !!(prev && prev.form && snapshotEntry.form
             && JSON.stringify(stripStamp(prev.form)) === JSON.stringify(stripStamp(snapshotEntry.form)));
         } catch (_) { sameForm = false; }
         if (sameForm) {
@@ -413,6 +416,112 @@ const BunkerReports = (() => {
 
   /* ================================================================ plan ==== */
 
+  /* ---------- one delivery at a time, saved whole under a name or code ----------
+     A saved delivery is a plan entry in the saved plans, marked isOperation, that also carries the after-bunkering report and
+     the summary as they were. Opening it puts all three back as the current delivery. */
+  function operationsList() { return (bunkerHistory().plans || []).filter((e) => e && e.isOperation); }
+  async function saveOperation() {
+    const name = typeof askText === 'function'
+      ? await askText({
+        title: 'Save this delivery',
+        message: 'The plan, the soundings and the summary are saved together under this name or code, so the whole delivery can be opened again.',
+        label: 'Name or code',
+        placeholder: 'e.g. FJR-2026-11 VLSFO + MGO',
+        value: view.opName || '',
+        okLabel: 'Save',
+      })
+      : window.prompt('Name or code for this delivery', view.opName || '');
+    if (name == null) return;
+    const code = String(name).trim();
+    if (!code) { showToast('Give the delivery a name or code first'); return; }
+    try { await flushDrafts(); } catch (_) { /* the draft copies are already on the device */ }
+    const b = bundle();
+    const planForm = (document.getElementById('bp-save') && view.plan) ? fullPlan(true) : b.bunkerPlan;
+    if (!planForm) { showToast('Start with the Plan: there is nothing to save yet'); return; }
+    view.opName = code;
+    pendingPlanName = code;
+    pendingOperation = { code, savedAt: new Date().toISOString(), after: b.bunkerAfter || null, summary: b.bunkerSummary || null };
+    try {
+      await saveChainPart('bunker-plan', 'bunkerPlan', planForm, { snapshot: true });
+      showToast(`Delivery saved as ${code}`);
+      const nm = document.querySelector('.bk-ops-name');
+      if (nm) nm.textContent = code;
+    } catch (err) {
+      showToast(err.message || 'Could not save the delivery');
+    } finally { pendingOperation = null; pendingPlanName = null; }
+  }
+  async function openOperation(id) {
+    const e = operationsList().find((x) => x.id === id);
+    if (!e || !e.form) return;
+    if (!confirm(`Open "${e.name || (e.operation && e.operation.code) || 'this delivery'}"? The delivery on screen is replaced; save it first if you need it.`)) return;
+    const op = e.operation || {};
+    await saveChainPart('bunker-plan', 'bunkerPlan', e.form, { draft: true, quiet: true });
+    if (op.after) await saveChainPart('bunker-after', 'bunkerAfter', op.after, { draft: true, quiet: true });
+    if (op.summary) await saveChainPart('bunker-summary', 'bunkerSummary', op.summary, { draft: true, quiet: true });
+    view.opName = op.code || e.name || '';
+    view.pendingPlan = e.form;
+    view.bpView = null; view.bpViewUser = false; view.pickedTanks = null;
+    navigate('bunker-plan');
+    showToast(`Delivery ${view.opName} opened`);
+  }
+  async function deleteOperation(id) {
+    if (!confirm('Delete this saved delivery?')) return;
+    try {
+      const res = await Api.request(`/api/vessels/${STATE.activeVesselId}/bunker-history/plans/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (res.history) heldBundle().bunkerHistory = res.history;
+      showToast('Deleted');
+    } catch (err) { showToast(err.message || 'Could not delete'); }
+  }
+  async function newDelivery() {
+    if (!confirm('Start the next delivery? The plan, the after-bunkering soundings and the summary on screen are cleared. Save the delivery first if you need it.')) return;
+    const b = bundle();
+    const conv = view.conversion;
+    const fresh = Core.normalizePlan(b, Core.emptyBunkerPlan(b, conv), conv);
+    await saveChainPart('bunker-plan', 'bunkerPlan', fresh, { draft: true, quiet: true });
+    await saveChainPart('bunker-after', 'bunkerAfter', { ...Core.emptyAfterReport(b, conv), updatedAt: null }, { draft: true, quiet: true });
+    await saveChainPart('bunker-summary', 'bunkerSummary', { ...Core.emptySummary(b), updatedAt: null }, { draft: true, quiet: true });
+    view.opName = '';
+    view.pendingPlan = fresh;
+    view.bpView = null; view.bpViewUser = false; view.pickedTanks = null;
+    navigate('bunker-plan');
+    showToast('New delivery: start with the Plan');
+  }
+  function operationsPanelHtml() {
+    const list = operationsList();
+    if (!list.length) return '<div class="hint">No delivery has been saved yet. Use <b>Save delivery</b> to file this one under a name or code.</div>';
+    return `<div class="scroll-x"><table class="data-table"><thead><tr><th>Name / code</th><th>Saved</th><th>Port</th><th>Steps filed</th><th></th></tr></thead><tbody>`
+      + list.map((e) => `<tr><td><b>${esc(e.name || (e.operation && e.operation.code) || '')}</b></td>
+        <td>${esc(String(e.savedAt || '').replace('T', ' ').slice(0, 16))}</td><td>${esc(e.port || '')}</td>
+        <td>Plan${e.operation && e.operation.after ? ' · After' : ''}${e.operation && e.operation.summary ? ' · Summary' : ''}</td>
+        <td class="btn-row"><button class="btn small" data-op-open="${esc(e.id)}">Open</button>
+        <button class="btn small danger" data-op-del="${esc(e.id)}">Delete</button></td></tr>`).join('')
+      + '</tbody></table></div>';
+  }
+  function operationAction(action, root) {
+    if (action === 'save') { saveOperation(); return; }
+    if (action === 'new') { newDelivery(); return; }
+    if (action !== 'open') return;
+    const panel = (root || document).querySelector('#bk-ops-panel') || document.getElementById('bk-ops-panel');
+    if (!panel) return;
+    if (!panel.hidden) { panel.hidden = true; return; }
+    panel.innerHTML = operationsPanelHtml();
+    panel.hidden = false;
+    panel.querySelectorAll('[data-op-open]').forEach((btn) => { btn.onclick = () => openOperation(btn.dataset.opOpen); });
+    panel.querySelectorAll('[data-op-del]').forEach((btn) => {
+      btn.onclick = async () => { await deleteOperation(btn.dataset.opDel); panel.innerHTML = operationsPanelHtml(); operationAction('noop'); panel.querySelectorAll('[data-op-open]').forEach((x) => { x.onclick = () => openOperation(x.dataset.opOpen); }); panel.querySelectorAll('[data-op-del]').forEach((x) => { x.onclick = btn.onclick; }); };
+    });
+  }
+
+  /* Kept apart from BunkerReports: the print-parity test reads the end of this file. */
+  window.BunkerOps = {
+    planViewNow: () => bpViewNow(),
+    setPlanView: (v, user) => setBpView(v, user),
+    prefillPlanView: (v) => { if (v) { view.bpView = v; view.bpViewUser = true; } },
+    operationAction,
+    operations: operationsList,
+    opName: () => view.opName || '',
+  };
+
   /* Tanks to fill: the storage tanks of this grade with what each holds. Settling and service tanks are not listed.
      5 MT or more already in a tank is flagged (the new fuel will mix with it); a residual tank over 10 MT is never
      suggested, but can still be ticked. */
@@ -458,6 +567,11 @@ const BunkerReports = (() => {
     const t = document.querySelector('table.bp-sheet');
     if (t) { t.classList.toggle('bp-view-plan', v === 'plan'); t.classList.toggle('bp-view-pump', v === 'pump'); }
     document.querySelectorAll('[data-bp-view]').forEach((b) => b.classList.toggle('primary', b.dataset.bpView === v));
+    document.querySelectorAll('.bk-step[data-bk-view]').forEach((b) => {
+      const on = b.dataset.bkView === v;
+      b.classList.toggle('primary', on);
+      if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
   }
 
   const PLAN_COLUMNS = [
@@ -2203,6 +2317,7 @@ const BunkerReports = (() => {
 
     document.getElementById('bp-blend-toggle').onclick = (e) => {
       const box = document.getElementById('bp-blend');
+      if (!box) return;
       box.hidden = !box.hidden;
       e.target.textContent = box.hidden ? 'Show' : 'Hide';
     };

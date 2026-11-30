@@ -13,8 +13,8 @@ const check = (n, ok) => { checks++; if (!ok) { fails++; console.log('  FAIL ' +
 
 check('each of the four pages shows the same navigation bar', ['bunker-plan', 'fuel-report', 'bunker-after', 'bunker-summary']
   .every((p) => new RegExp("bunkerNavHtml\\('" + p + "'\\)").test(br + fr)));
-check('the bar goes to the other pages, and from the plan\'s frame inside ChEng AIO asks the shell', /async function bunkerGo\(page\)/.test(fr)
-  && /chengaio-navigate', module: 'tanks', page/.test(fr) && /openInAioShell\('bunkeringplan'\)/.test(fr));
+check('the bar goes to the other pages; inside ChEng AIO the Bunkering frame holds the steps and the delivery bar', /async function bunkerGo\(page, planView\)/.test(fr)
+  && /function bunkerStepsHtml/.test(fr) && /data-bk-op="save"/.test(fr) && /data-bk-op="new"/.test(fr));
 check('the bar is styled, sticky and left out of prints', /\.bk-nav \{[\s\S]*position: sticky/.test(css) && /@media print \{ \.bk-nav/.test(css));
 check('Plan, After and Summary save every edit as a draft after a moment, and keep a copy on the device at once',
   /const DRAFT_DELAY_MS = 700/.test(br) && /localStorage\.setItem\(draftMirrorKey\(path\)/.test(br)

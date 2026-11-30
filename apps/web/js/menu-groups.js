@@ -21,7 +21,7 @@
       'tanks:dashboard', 'tanks:fuel-report', 'tanks:fuel', 'tanks:lube', 'tanks:misc', 'tanks:water',
       'tanks:sounding-card', 'tanks:report'] },
     { id: 'bunkering', label: 'Bunkering & planning', keys: [
-      'bunkerplan', 'bunkeringplan', 'tanks:bunker-after', 'tanks:bunker-summary'] },
+      'bunkerplan', 'bunkeringplan'] },
     { id: 'compliance', label: 'Compliance', keys: [
       'ce-rob', 'ce-alerts', 'ce-summary', 'ce-inspect', 'eorb', 'eca'] },
     { id: 'engine', label: 'Engine & ship', keys: ['performance', 'spares', 'notes'] },
