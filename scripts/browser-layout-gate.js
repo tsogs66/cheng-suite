@@ -177,6 +177,20 @@ function measure() {
         if (pg.module !== 'home' && m.hasFrame) check(tag + ' no dead band under the page', m.gap == null || m.gap <= 6, m.gap + 'px gap above the bottom bar');
         check(tag + ' header parts do not overlap', m.overlaps.length === 0, m.overlaps.join(', '));
         check(tag + ' no sideways scroll', m.sideways <= 1, m.sideways + 'px');
+        if (pg.module === 'home' && v.touch) {
+          /* Zoomed out, the page is scaled: the shell has to stay as tall as the screen, or wallpaper shows under it. */
+          const z = await page.evaluate(() => {
+            document.documentElement.style.zoom = '0.9'; document.documentElement.classList.add('cheng-zoomed');
+            return new Promise((res) => setTimeout(() => {
+              const nav = document.querySelector('.bottom-nav'); const pane = document.querySelector('.home-pane');
+              const out = nav && pane && nav.getBoundingClientRect().height > 0
+                ? Math.round(nav.getBoundingClientRect().top - pane.getBoundingClientRect().bottom) : null;
+              document.documentElement.style.zoom = ''; document.documentElement.classList.remove('cheng-zoomed');
+              res(out);
+            }, 700));
+          });
+          if (z != null) check(tag + ' reaches the bottom bar when zoomed out', z <= 4, z + 'px of wallpaper above the bar');
+        }
         check(tag + ' home panes can scroll', m.panesScroll);
         const traps = [];
         const wides = [];
