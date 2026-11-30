@@ -1153,18 +1153,18 @@ html.bright .tg-schematic-empty {
   padding: 0;
   display: flex;
   flex-direction: column;
-  min-height: calc(var(--app-h, 100dvh) - var(--topbar-h) - var(--bottom-h) - var(--safe-top) - var(--safe-bottom));
+  min-height: calc(var(--app-h, 100dvh) - var(--chrome-h, calc(var(--topbar-h) + var(--safe-top))) - var(--bottom-h) - var(--safe-bottom));
   padding-bottom: 0;
 }
 @media (max-width: 900px) {
   .main:has(.aio-embed-wrap),
   .main:has(.eorb-embed-wrap) {
     padding-bottom: var(--bottom-h);
-    min-height: calc(var(--app-h, 100dvh) - var(--topbar-h) - var(--safe-top));
+    min-height: calc(var(--app-h, 100dvh) - var(--chrome-h, calc(var(--topbar-h) + var(--safe-top))));
   }
   .aio-embed-frame,
   .eorb-embed-frame {
-    min-height: calc(var(--app-h, 100dvh) - var(--topbar-h) - var(--bottom-h) - var(--safe-top) - 8px);
+    min-height: calc(var(--app-h, 100dvh) - var(--chrome-h, calc(var(--topbar-h) + var(--safe-top))) - var(--bottom-h) - 8px);
   }
 }
 .aio-embed-wrap,
@@ -1179,7 +1179,7 @@ html.bright .tg-schematic-empty {
 .eorb-embed-frame {
   flex: 1;
   width: 100%;
-  min-height: calc(var(--app-h, 100dvh) - var(--topbar-h) - var(--bottom-h) - 8px);
+  min-height: calc(var(--app-h, 100dvh) - var(--chrome-h, var(--topbar-h)) - var(--bottom-h) - 8px);
   border: 0;
   background: var(--ink);
 }
@@ -2471,7 +2471,7 @@ html.phone-panes .main {
   flex-direction: column;
   overflow: hidden;
   min-height: 0;
-  height: calc(var(--app-h, 100dvh) - var(--topbar-h) - var(--bottom-h));
+  height: calc(var(--app-h, 100dvh) - var(--chrome-h, var(--topbar-h)) - var(--bottom-h));
   padding-bottom: 8px;
 }
 html.phone-panes .home-pane-nav {

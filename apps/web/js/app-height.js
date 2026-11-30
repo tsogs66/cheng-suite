@@ -30,9 +30,35 @@
     last = v;
     root.style.setProperty('--app-h', v + 'px');
   }
-  apply();
-  window.addEventListener('resize', apply);
-  window.addEventListener('orientationchange', function () { setTimeout(apply, 60); setTimeout(apply, 400); });
+  /* Everything above the page (top bar, status strip) is taller than the 72 px the stylesheet assumes whenever the strip
+     wraps or the bar grows a second row, so a page sized "screen minus 72 px minus the bottom bar" ran under the bottom
+     bar and its last lines could not be reached. --chrome-h is the real height, measured. */
+  function chrome() {
+    var m = document.querySelector('.main');
+    if (!m) return;
+    var r = m.getBoundingClientRect();
+    if (!r || !isFinite(r.top)) return;
+    var z = zoomOf();
+    var v = Math.max(0, Math.round(r.top / z));
+    if (v === lastChrome) return;
+    lastChrome = v;
+    root.style.setProperty('--chrome-h', v + 'px');
+  }
+  var lastChrome = -1;
+  function applyAll() { apply(); chrome(); }
+  applyAll();
+  window.addEventListener('resize', applyAll);
+  document.addEventListener('DOMContentLoaded', function () {
+    applyAll();
+    try {
+      var ro = new ResizeObserver(chrome);
+      ['.topbar', '#statusStrip', '.status-strip', '.watch-strip'].forEach(function (q) { var e = document.querySelector(q); if (e) ro.observe(e); });
+      new MutationObserver(function () { setTimeout(chrome, 30); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+    } catch (e) { /* the timer below still re-measures */ }
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(applyAll);
+
+  window.addEventListener('orientationchange', function () { setTimeout(applyAll, 60); setTimeout(applyAll, 400); });
   window.addEventListener('pageshow', apply);
   window.addEventListener('focus', apply);
   document.addEventListener('visibilitychange', apply);
@@ -41,5 +67,5 @@
   try { new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['style'] }); } catch (e) { /* no observer */ }
   /* a toolbar that slides away does not always send an event */
   var n = 0;
-  var t = setInterval(function () { apply(); if (++n > 40) clearInterval(t); }, 250);
+  var t = setInterval(function () { applyAll(); if (++n > 40) clearInterval(t); }, 250);
 })();

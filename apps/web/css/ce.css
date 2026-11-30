@@ -108,7 +108,7 @@ html.use-bottom-nav .ce-draft { bottom: 76px; }
   html.station table.ce-cards tr.ce-empty td { grid-column: 1 / -1; }
   html.phone-panes .main:has(.ce-page) {
     overflow-y: auto;
-    max-height: calc(var(--app-h, 100dvh) - var(--topbar-h, 56px) - var(--bottom-h, 64px));
+    max-height: calc(var(--app-h, 100dvh) - var(--chrome-h, var(--topbar-h, 56px)) - var(--bottom-h, 64px));
   }
   html.phone-panes .main > .ce-page {
     overflow: visible;
