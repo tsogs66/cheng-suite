@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="/css/station-pages.css">
   <link rel="stylesheet" href="/css/ce.css">
   <link rel="stylesheet" href="/css/fit.css">
+  <script src="/js/app-height.js"></script>
   <script src="/js/station-boot.js"></script>
   <script src="/js/nav-mode.js"></script>
   <link rel="stylesheet" href="/css/hud-effects.css">
@@ -116,23 +117,23 @@
         <nav class="nav" id="mainNav">
           <button type="button" class="nav-item active" data-module="home"><img class="illu" alt="" src="/icons/emoji/home.svg">Home</button>
           <button type="button" class="nav-item" data-module="voyage" data-page="summary"><img class="illu" alt="" src="/icons/emoji/compass.svg">Voyage</button>
-          <button type="button" class="nav-item" data-module="tanks" data-page="dashboard"><img class="illu" alt="" src="/icons/emoji/drum.svg">Tanks</button>
+          <button type="button" class="nav-item" data-module="tanks" data-page="dashboard"><img class="illu" alt="" src="/icons/emoji/tank.svg">Tanks</button>
           <button type="button" class="nav-item" data-module="bunkerplan"><img class="illu" alt="" src="/icons/emoji/chartup.svg">Consumption Plan</button>
           <button type="button" class="nav-item" data-module="bunkeringplan"><img class="illu" alt="" src="/icons/emoji/inbox.svg">Bunkering</button>
           <button type="button" class="nav-item" data-module="eca"><img class="illu" alt="" src="/icons/emoji/wave.svg">ECA</button>
           <button type="button" class="nav-item" data-module="eorb"><img class="illu" alt="" src="/icons/emoji/book.svg">e-ORB</button>
-          <button type="button" class="nav-item" data-module="performance"><span class="lively-text">Performance</span></button>
+          <button type="button" class="nav-item" data-module="performance"><img class="illu" alt="" src="/icons/emoji/gauge.svg">Performance</button>
           <button type="button" class="nav-item" data-module="spares"><img class="illu" alt="" src="/icons/emoji/bolt.svg">Spares</button>
-          <button type="button" class="nav-item" data-module="notes"><img class="illu" alt="" src="/icons/emoji/memo.svg">Notes</button>
+          <button type="button" class="nav-item" data-module="notes"><img class="illu" alt="" src="/icons/emoji/notepad.svg">Notes</button>
           <button type="button" class="nav-item" data-module="vessel"><img class="illu" alt="" src="/icons/emoji/ship.svg">Vessel Setup</button>
-          <button type="button" class="nav-item" data-module="backup"><span class="lively-text">Backup &amp; Sync</span></button>
-          <button type="button" class="nav-item" data-module="license"><span class="lively-text">License</span></button>
+          <button type="button" class="nav-item" data-module="backup"><img class="illu" alt="" src="/icons/emoji/sync.svg">Backup &amp; Sync</button>
+          <button type="button" class="nav-item" data-module="license"><img class="illu" alt="" src="/icons/emoji/key.svg">License</button>
           <button type="button" class="nav-item" data-module="about"><img class="illu" alt="" src="/icons/emoji/info.svg">About</button>
           <div class="nav-label">Voyage</div>
-          <button type="button" class="nav-item" data-module="ce-rob"><span class="lively-text">ROB reconciliation</span></button>
-          <button type="button" class="nav-item" data-module="ce-alerts"><span class="lively-text">Limit alerts</span></button>
-          <button type="button" class="nav-item" data-module="ce-summary"><span class="lively-text">Voyage summary</span></button>
-          <button type="button" class="nav-item" data-module="ce-inspect"><span class="lively-text">Pre-inspection</span></button>
+          <button type="button" class="nav-item" data-module="ce-rob"><img class="illu" alt="" src="/icons/emoji/scales.svg">ROB reconciliation</button>
+          <button type="button" class="nav-item" data-module="ce-alerts"><img class="illu" alt="" src="/icons/emoji/bell.svg">Limit alerts</button>
+          <button type="button" class="nav-item" data-module="ce-summary"><img class="illu" alt="" src="/icons/emoji/docheck.svg">Voyage summary</button>
+          <button type="button" class="nav-item" data-module="ce-inspect"><img class="illu" alt="" src="/icons/emoji/inspect.svg">Pre-inspection</button>
           <button type="button" class="nav-item" data-module="voyage" data-page="entry"><img class="illu" alt="" src="/icons/emoji/memo.svg">Log Entry</button>
           <button type="button" class="nav-item" data-module="voyage" data-page="rob"><img class="illu" alt="" src="/icons/emoji/pump.svg">ROB</button>
           <button type="button" class="nav-item" data-module="voyage" data-page="consumption"><img class="illu" alt="" src="/icons/emoji/watch.svg">Consumption</button>
@@ -142,24 +143,24 @@
           <button type="button" class="nav-item" data-module="voyage" data-page="receipts"><img class="illu" alt="" src="/icons/emoji/receipt.svg">Receipts</button>
           <button type="button" class="nav-item" data-module="voyage" data-page="reports"><img class="illu" alt="" src="/icons/emoji/page.svg">Reports</button>
           <button type="button" class="nav-item" data-module="voyage" data-page="reference"><img class="illu" alt="" src="/icons/emoji/openbook.svg">Reference</button>
-          <button type="button" class="nav-item" data-module="voyage" data-page="guide"><img class="illu" alt="" src="/icons/emoji/info.svg">Voyage guide</button>
+          <button type="button" class="nav-item" data-module="voyage" data-page="guide"><img class="illu" alt="" src="/icons/emoji/lifebuoy.svg">Voyage guide</button>
           <button type="button" class="nav-item" data-module="voyage" data-page="shipsetup"><img class="illu" alt="" src="/icons/emoji/gear.svg">Setup</button>
-          <button type="button" class="nav-item" data-module="voyage" data-page="voyagesetup"><img class="illu" alt="" src="/icons/emoji/ship.svg">Voyage Setup</button>
+          <button type="button" class="nav-item" data-module="voyage" data-page="voyagesetup"><img class="illu" alt="" src="/icons/emoji/anchor.svg">Voyage Setup</button>
           <button type="button" class="nav-item" data-module="voyage" data-page="setup"><img class="illu" alt="" src="/icons/emoji/cabinet.svg">Vessel Data</button>
           <div class="nav-label">Tanks</div>
-          <button type="button" class="nav-item" data-module="tanks" data-page="fuel-report"><img class="illu" alt="" src="/icons/emoji/pump.svg">Daily Soundings</button>
-          <button type="button" class="nav-item" data-module="tanks" data-page="fuel"><img class="illu" alt="" src="/icons/emoji/pump.svg">Fuel Oil</button>
-          <button type="button" class="nav-item" data-module="tanks" data-page="lube"><img class="illu" alt="" src="/icons/emoji/drum.svg">Lube Oil</button>
+          <button type="button" class="nav-item" data-module="tanks" data-page="fuel-report"><img class="illu" alt="" src="/icons/emoji/sounding.svg">Daily Soundings</button>
+          <button type="button" class="nav-item" data-module="tanks" data-page="fuel"><img class="illu" alt="" src="/icons/emoji/fuelcan.svg">Fuel Oil</button>
+          <button type="button" class="nav-item" data-module="tanks" data-page="lube"><img class="illu" alt="" src="/icons/emoji/lube.svg">Lube Oil</button>
           <button type="button" class="nav-item" data-module="tanks" data-page="misc"><img class="illu" alt="" src="/icons/emoji/wrench.svg">Misc / Bilge</button>
           <button type="button" class="nav-item" data-module="tanks" data-page="water"><img class="illu" alt="" src="/icons/emoji/drop.svg">Fresh Water</button>
-          <button type="button" class="nav-item" data-module="tanks" data-page="add-tank"><span class="v1-mark" aria-hidden="true">+</span>Add Tank</button>
-          <button type="button" class="nav-item" data-module="tanks" data-page="calibration"><span class="v1-mark" aria-hidden="true">☰</span>Calibration</button>
+          <button type="button" class="nav-item" data-module="tanks" data-page="add-tank"><img class="illu" alt="" src="/icons/emoji/tankplus.svg">Add Tank</button>
+          <button type="button" class="nav-item" data-module="tanks" data-page="calibration"><img class="illu" alt="" src="/icons/emoji/dipstick.svg">Calibration</button>
           <button type="button" class="nav-item" data-module="tanks" data-page="sounding-card"><img class="illu" alt="" src="/icons/emoji/cards.svg">Sounding Card</button>
-          <button type="button" class="nav-item" data-module="tanks" data-page="report"><img class="illu" alt="" src="/icons/emoji/clipboard.svg">Voyage Report</button>
-          <button type="button" class="nav-item" data-module="tanks" data-page="vcf-wcf"><span class="v1-mark" aria-hidden="true">Σ</span>VCF / WCF</button>
-          <button type="button" class="nav-item" data-module="tanks" data-page="iso8217"><span class="v1-mark" aria-hidden="true">▤</span>ISO 8217</button>
-          <button type="button" class="nav-item" data-module="tanks" data-page="settings"><span class="v1-mark" aria-hidden="true">⇅</span>Tank backup</button>
-          <button type="button" class="nav-item" data-module="tanks" data-page="about"><img class="illu" alt="" src="/icons/emoji/info.svg">Tank Chief</button>
+          <button type="button" class="nav-item" data-module="tanks" data-page="report"><img class="illu" alt="" src="/icons/emoji/bars.svg">Voyage Report</button>
+          <button type="button" class="nav-item" data-module="tanks" data-page="vcf-wcf"><img class="illu" alt="" src="/icons/emoji/thermo.svg">VCF / WCF</button>
+          <button type="button" class="nav-item" data-module="tanks" data-page="iso8217"><img class="illu" alt="" src="/icons/emoji/flask.svg">ISO 8217</button>
+          <button type="button" class="nav-item" data-module="tanks" data-page="settings"><img class="illu" alt="" src="/icons/emoji/disk.svg">Tank backup</button>
+          <button type="button" class="nav-item" data-module="tanks" data-page="about"><img class="illu" alt="" src="/icons/emoji/drum.svg">Tank Chief</button>
         </nav>
         <div class="sidebar-meta" id="sidebarFooter">
           <button type="button" class="nav-collapse" id="navCollapse" aria-expanded="true" title="Collapse menu"><span class="lively-text">Collapse menu</span></button>
@@ -207,15 +208,15 @@
           <button type="button" class="bn-more-item" data-module="home" data-touch="home"><img class="illu" alt="" src="/icons/emoji/home.svg"><span>Home</span></button>
           <button type="button" class="bn-more-item" data-module="voyage" data-page="entry" data-touch="noon"><img class="illu" alt="" src="/icons/emoji/memo.svg"><span>Noon report</span></button>
           <button type="button" class="bn-more-item" data-module="spares"><img class="illu" alt="" src="/icons/emoji/bolt.svg"><span>Spares</span></button>
-          <button type="button" class="bn-more-item" data-module="notes"><img class="illu" alt="" src="/icons/emoji/memo.svg"><span>Notes</span></button>
+          <button type="button" class="bn-more-item" data-module="notes"><img class="illu" alt="" src="/icons/emoji/notepad.svg"><span>Notes</span></button>
           <div class="bn-more-label">Voyage</div>
-          <button type="button" class="bn-more-item" data-module="ce-rob"><span class="lively-text">ROB reconciliation</span></button>
-          <button type="button" class="bn-more-item" data-module="ce-alerts"><span class="lively-text">Limit alerts</span></button>
-          <button type="button" class="bn-more-item" data-module="ce-summary"><span class="lively-text">Voyage summary</span></button>
+          <button type="button" class="bn-more-item" data-module="ce-rob"><img class="illu" alt="" src="/icons/emoji/scales.svg"><span>ROB reconciliation</span></button>
+          <button type="button" class="bn-more-item" data-module="ce-alerts"><img class="illu" alt="" src="/icons/emoji/bell.svg"><span>Limit alerts</span></button>
+          <button type="button" class="bn-more-item" data-module="ce-summary"><img class="illu" alt="" src="/icons/emoji/docheck.svg"><span>Voyage summary</span></button>
           <button type="button" class="bn-more-item" data-module="voyage" data-page="summary"><img class="illu" alt="" src="/icons/emoji/compass.svg"><span>Voyage</span></button>
           <button type="button" class="bn-more-item" data-module="bunkerplan"><img class="illu" alt="" src="/icons/emoji/chartup.svg"><span>Consumption Plan</span></button>
           <button type="button" class="bn-more-item" data-module="eca"><img class="illu" alt="" src="/icons/emoji/wave.svg"><span>ECA</span></button>
-          <button type="button" class="bn-more-item" data-module="performance"><span class="lively-text">Performance</span></button>
+          <button type="button" class="bn-more-item" data-module="performance"><img class="illu" alt="" src="/icons/emoji/gauge.svg"><span>Performance</span></button>
           <button type="button" class="bn-more-item" data-module="eorb" data-touch="eorb"><img class="illu" alt="" src="/icons/emoji/book.svg"><span>e-ORB</span></button>
           <button type="button" class="bn-more-item" data-module="voyage" data-page="rob"><img class="illu" alt="" src="/icons/emoji/pump.svg"><span>ROB</span></button>
           <button type="button" class="bn-more-item" data-module="voyage" data-page="consumption"><img class="illu" alt="" src="/icons/emoji/watch.svg"><span>Consumption</span></button>
@@ -225,31 +226,31 @@
           <button type="button" class="bn-more-item" data-module="voyage" data-page="receipts"><img class="illu" alt="" src="/icons/emoji/receipt.svg"><span>Receipts</span></button>
           <button type="button" class="bn-more-item" data-module="voyage" data-page="reports"><img class="illu" alt="" src="/icons/emoji/page.svg"><span>Reports</span></button>
           <button type="button" class="bn-more-item" data-module="voyage" data-page="reference"><img class="illu" alt="" src="/icons/emoji/openbook.svg"><span>Reference</span></button>
-          <button type="button" class="bn-more-item" data-module="voyage" data-page="guide"><img class="illu" alt="" src="/icons/emoji/info.svg"><span>Voyage guide</span></button>
+          <button type="button" class="bn-more-item" data-module="voyage" data-page="guide"><img class="illu" alt="" src="/icons/emoji/lifebuoy.svg"><span>Voyage guide</span></button>
           <button type="button" class="bn-more-item" data-module="voyage" data-page="shipsetup"><img class="illu" alt="" src="/icons/emoji/gear.svg"><span>Setup</span></button>
-          <button type="button" class="bn-more-item" data-module="voyage" data-page="voyagesetup"><img class="illu" alt="" src="/icons/emoji/ship.svg"><span>Voyage Setup</span></button>
+          <button type="button" class="bn-more-item" data-module="voyage" data-page="voyagesetup"><img class="illu" alt="" src="/icons/emoji/anchor.svg"><span>Voyage Setup</span></button>
           <button type="button" class="bn-more-item" data-module="voyage" data-page="setup"><img class="illu" alt="" src="/icons/emoji/cabinet.svg"><span>Vessel Data</span></button>
           <div class="bn-more-label">Tanks</div>
-          <button type="button" class="bn-more-item" data-module="tanks" data-page="dashboard"><img class="illu" alt="" src="/icons/emoji/drum.svg"><span>Tanks</span></button>
-          <button type="button" class="bn-more-item" data-module="tanks" data-page="fuel-report" data-touch="soundings"><img class="illu" alt="" src="/icons/emoji/pump.svg"><span>Daily Soundings</span></button>
+          <button type="button" class="bn-more-item" data-module="tanks" data-page="dashboard"><img class="illu" alt="" src="/icons/emoji/tank.svg"><span>Tanks</span></button>
+          <button type="button" class="bn-more-item" data-module="tanks" data-page="fuel-report" data-touch="soundings"><img class="illu" alt="" src="/icons/emoji/sounding.svg"><span>Daily Soundings</span></button>
           <button type="button" class="bn-more-item" data-module="bunkeringplan"><img class="illu" alt="" src="/icons/emoji/inbox.svg"><span>Bunkering</span></button>
-          <button type="button" class="bn-more-item" data-module="tanks" data-page="fuel"><img class="illu" alt="" src="/icons/emoji/pump.svg"><span>Fuel Oil</span></button>
-          <button type="button" class="bn-more-item" data-module="tanks" data-page="lube"><img class="illu" alt="" src="/icons/emoji/drum.svg"><span>Lube Oil</span></button>
+          <button type="button" class="bn-more-item" data-module="tanks" data-page="fuel"><img class="illu" alt="" src="/icons/emoji/fuelcan.svg"><span>Fuel Oil</span></button>
+          <button type="button" class="bn-more-item" data-module="tanks" data-page="lube"><img class="illu" alt="" src="/icons/emoji/lube.svg"><span>Lube Oil</span></button>
           <button type="button" class="bn-more-item" data-module="tanks" data-page="misc"><img class="illu" alt="" src="/icons/emoji/wrench.svg"><span>Misc / Bilge</span></button>
           <button type="button" class="bn-more-item" data-module="tanks" data-page="water"><img class="illu" alt="" src="/icons/emoji/drop.svg"><span>Fresh Water</span></button>
-          <button type="button" class="bn-more-item" data-module="tanks" data-page="add-tank"><span class="v1-mark" aria-hidden="true">+</span><span>Add Tank</span></button>
-          <button type="button" class="bn-more-item" data-module="tanks" data-page="calibration"><span class="v1-mark" aria-hidden="true">☰</span><span>Calibration</span></button>
+          <button type="button" class="bn-more-item" data-module="tanks" data-page="add-tank"><img class="illu" alt="" src="/icons/emoji/tankplus.svg"><span>Add Tank</span></button>
+          <button type="button" class="bn-more-item" data-module="tanks" data-page="calibration"><img class="illu" alt="" src="/icons/emoji/dipstick.svg"><span>Calibration</span></button>
           <button type="button" class="bn-more-item" data-module="tanks" data-page="sounding-card"><img class="illu" alt="" src="/icons/emoji/cards.svg"><span>Sounding Card</span></button>
-          <button type="button" class="bn-more-item" data-module="tanks" data-page="report"><img class="illu" alt="" src="/icons/emoji/clipboard.svg"><span>Voyage Report</span></button>
-          <button type="button" class="bn-more-item" data-module="tanks" data-page="vcf-wcf"><span class="v1-mark" aria-hidden="true">Σ</span><span>VCF / WCF</span></button>
-          <button type="button" class="bn-more-item" data-module="tanks" data-page="iso8217"><span class="v1-mark" aria-hidden="true">▤</span><span>ISO 8217</span></button>
-          <button type="button" class="bn-more-item" data-module="tanks" data-page="settings"><span class="v1-mark" aria-hidden="true">⇅</span><span>Tank backup</span></button>
-          <button type="button" class="bn-more-item" data-module="tanks" data-page="about"><img class="illu" alt="" src="/icons/emoji/info.svg"><span>Tank Chief</span></button>
+          <button type="button" class="bn-more-item" data-module="tanks" data-page="report"><img class="illu" alt="" src="/icons/emoji/bars.svg"><span>Voyage Report</span></button>
+          <button type="button" class="bn-more-item" data-module="tanks" data-page="vcf-wcf"><img class="illu" alt="" src="/icons/emoji/thermo.svg"><span>VCF / WCF</span></button>
+          <button type="button" class="bn-more-item" data-module="tanks" data-page="iso8217"><img class="illu" alt="" src="/icons/emoji/flask.svg"><span>ISO 8217</span></button>
+          <button type="button" class="bn-more-item" data-module="tanks" data-page="settings"><img class="illu" alt="" src="/icons/emoji/disk.svg"><span>Tank backup</span></button>
+          <button type="button" class="bn-more-item" data-module="tanks" data-page="about"><img class="illu" alt="" src="/icons/emoji/drum.svg"><span>Tank Chief</span></button>
           <div class="bn-more-label">Ship</div>
-          <button type="button" class="bn-more-item" data-module="ce-inspect"><span class="lively-text">Pre-inspection</span></button>
+          <button type="button" class="bn-more-item" data-module="ce-inspect"><img class="illu" alt="" src="/icons/emoji/inspect.svg"><span>Pre-inspection</span></button>
           <button type="button" class="bn-more-item" data-module="vessel"><img class="illu" alt="" src="/icons/emoji/ship.svg"><span>Vessel Setup</span></button>
-          <button type="button" class="bn-more-item" data-module="backup"><span class="lively-text">Backup &amp; Sync</span></button>
-          <button type="button" class="bn-more-item" data-module="license"><span class="lively-text">License</span></button>
+          <button type="button" class="bn-more-item" data-module="backup"><img class="illu" alt="" src="/icons/emoji/sync.svg"><span>Backup &amp; Sync</span></button>
+          <button type="button" class="bn-more-item" data-module="license"><img class="illu" alt="" src="/icons/emoji/key.svg"><span>License</span></button>
           <button type="button" class="bn-more-item" data-module="about"><img class="illu" alt="" src="/icons/emoji/info.svg"><span>About</span></button>
         </div>
         <button type="button" class="theme-toggle bn-more-theme" data-theme-toggle aria-pressed="false" title="Colour theme">Bright</button>

@@ -107,7 +107,7 @@ const fsBlock = CSS.slice(CSS.indexOf('html.aio-fullscreen-embed,'),
 check('full screen hides the window overflow',
   /html\.aio-fullscreen-embed,\s*\n\s*html\.aio-fullscreen-embed body\s*\{[^}]*overflow:\s*hidden/.test(CSS), true);
 check('and caps it to the viewport',
-  /html\.aio-fullscreen-embed,\s*\n\s*html\.aio-fullscreen-embed body\s*\{[^}]*max-height:\s*100dvh/.test(CSS), true);
+  /html\.aio-fullscreen-embed,\s*\n\s*html\.aio-fullscreen-embed body\s*\{[^}]*max-height:\s*var\(--app-h, 100dvh\)/.test(CSS), true);
 check('the fullscreen rules are not gated on nav mode',
   /html\.aio-fullscreen-embed:not\(\.use-bottom-nav\)/.test(CSS), false);
 check('the pane scrolls itself in full screen',
@@ -182,7 +182,7 @@ check('the pane is a flex column, so a sibling bar is accounted for',
 check('the wrap takes the remaining space rather than a whole viewport',
   /html\.aio-fullscreen-embed \.aio-embed-wrap,\s*\nhtml\.aio-fullscreen-embed \.eorb-embed-wrap \{[^}]*flex:\s*1 1 auto/.test(fsEmbed), true);
 check('and no longer hard-sets itself to 100dvh',
-  /html\.aio-fullscreen-embed \.aio-embed-wrap,\s*\nhtml\.aio-fullscreen-embed \.eorb-embed-wrap \{[^}]*(min-)?height:\s*100dvh/.test(fsEmbed), false);
+  /html\.aio-fullscreen-embed \.aio-embed-wrap,\s*\nhtml\.aio-fullscreen-embed \.eorb-embed-wrap \{[^}]*(min-)?height:\s*var\(--app-h, 100dvh\)/.test(fsEmbed), false);
 
 check('the frame takes the remaining space too',
   /html\.aio-fullscreen-embed \.aio-embed-frame,[\s\S]{0,400}?flex:\s*1 1 auto/.test(fsEmbed), true);
@@ -192,7 +192,7 @@ check('the frame no longer carries the strip as a margin',
 check('its margin-top is explicitly zeroed, so a base rule cannot reintroduce it',
   /html\.aio-fullscreen-embed \.aio-embed-frame,[\s\S]{0,400}?margin-top:\s*0;/.test(fsEmbed), true);
 check('and it no longer caps itself to a computed viewport height',
-  /html\.aio-fullscreen-embed \.aio-embed-frame,[\s\S]{0,500}?max-height:\s*calc\(100dvh/.test(fsEmbed), false);
+  /html\.aio-fullscreen-embed \.aio-embed-frame,[\s\S]{0,500}?max-height:\s*calc\(var\(--app-h, 100dvh\)/.test(fsEmbed), false);
 check('the file bar keeps its own height and only the frame gives way',
   /html\.aio-fullscreen-embed \.main > \.bunker-file-bar \{\s*\n\s*flex:\s*0 0 auto;/.test(CSS), true);
 /* The comment wraps, so match with whitespace flexible rather than editing
