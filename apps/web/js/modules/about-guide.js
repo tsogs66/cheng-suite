@@ -1033,7 +1033,7 @@ window.ChengProAboutGuide = (function () {
       q: "How do I run a bunkering plan and the pumping clock?",
       purpose: "Bnk Plan opens Tank Chief's bunkering plan: fill sequence, target ullage, delivery rate and the pumping clock with a valve warning.",
       steps: [
-        "Open Bnk Plan. The bunker file bar has Stem, Plan, After survey, BDN summary and Voyage receipt.",
+        "Open Bnk Plan. The steps along the top follow the delivery: Plan, Monitoring, After bunkering, Summary.",
         "In Plan enter the header (date, voyage, port, drafts, heel, fuel, density @15, delivery rate, quantity).",
         "Press Fill sequence, then Target all to 85% if every tank should fill to 85%.",
         "Press Start pumping when the hose is on and type the current sounding of each tank as it fills.",
@@ -1165,7 +1165,7 @@ window.ChengProAboutGuide = (function () {
         "Voyage — the log, reports, ROB and totals.",
         "Tanks — soundings, monitoring and reports.",
         "Cons Plan — the voyage consumption plan.",
-        "Bnk Plan — the bunkering plan and bunker file.",
+        "Bnk Plan — the bunkering plan, with the steps of a delivery along the top.",
         "E-ORB — the Oil Record Book.",
         "Perf — performance.",
         "More — Notes, Home, Spares, Setup, ECA, Backup & Sync, License, About, the colour button and Full screen.",
