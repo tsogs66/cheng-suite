@@ -177,12 +177,21 @@ function measure() {
         if (pg.module !== 'home' && m.hasFrame) check(tag + ' no dead band under the page', m.gap == null || m.gap <= 6, m.gap + 'px gap above the bottom bar');
         check(tag + ' header parts do not overlap', m.overlaps.length === 0, m.overlaps.join(', '));
         check(tag + ' no sideways scroll', m.sideways <= 1, m.sideways + 'px');
+        if (v.touch) {
+          const under = await page.evaluate(() => {
+            const nav = document.querySelector('.bottom-nav'); const main = document.querySelector('.main');
+            if (!nav || !main || nav.getBoundingClientRect().height < 20 || getComputedStyle(nav).position !== 'fixed') return null;
+            const nt = nav.getBoundingClientRect().top; if (nt < innerHeight / 2) return null;
+            return Math.round(main.getBoundingClientRect().bottom - nt);
+          });
+          if (under != null && pg.module === 'home') check(tag + ' page does not run under the bottom bar', under <= 2, under + 'px under the bar');
+        }
         if (pg.module === 'home' && v.touch) {
           /* Zoomed out, the page is scaled: the shell has to stay as tall as the screen, or wallpaper shows under it. */
           const z = await page.evaluate(() => {
             document.documentElement.style.zoom = '0.9'; document.documentElement.classList.add('cheng-zoomed');
             return new Promise((res) => setTimeout(() => {
-              const nav = document.querySelector('.bottom-nav'); const pane = document.querySelector('.home-pane');
+              const nav = document.querySelector('.bottom-nav'); const pane = document.querySelector('.main');
               const out = nav && pane && nav.getBoundingClientRect().height > 0
                 ? Math.round(nav.getBoundingClientRect().top - pane.getBoundingClientRect().bottom) : null;
               document.documentElement.style.zoom = ''; document.documentElement.classList.remove('cheng-zoomed');
