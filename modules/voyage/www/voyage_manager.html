@@ -5063,11 +5063,6 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
   <div class="page" id="page-receipts">
     <div class="panel">
       <h2>Bunker / Lube / Fresh Water Receipts</h2>
-      <div class="btn-row" id="bunkerFileLinks" hidden>
-        <button type="button" class="ghost small" data-aio-mod="bunkeringplan">Bunkering plan</button>
-        <button type="button" class="ghost small" data-aio-mod="tanks" data-aio-page="bunker-after">After survey</button>
-        <button type="button" class="ghost small" data-aio-mod="tanks" data-aio-page="bunker-summary">BDN summary</button>
-      </div>
       <div class="receipts-list" id="receiptsList"></div>
       <div class="hint">The date and time a receipt is logged decide which log entry it first goes into: it joins R.O.B. with the first report at or after that time. A receipt with a date only counts from the first report of that day.</div>
       <div class="form-grid cols3">
@@ -18275,22 +18270,6 @@ async function saveRequisitionFromForm(){
   clearReqForm();
   renderRequisitions();
   showToast('Requisition saved');
-}
-function bindBunkerFileLinks(){
-  const row = document.getElementById('bunkerFileLinks');
-  if (!row) return;
-  row.hidden = !isChengAioEmbedded();
-  row.querySelectorAll('[data-aio-mod]').forEach(function(btn){
-    btn.onclick = function(){
-      try {
-        window.parent.postMessage({
-          type: 'chengaio-navigate',
-          module: btn.dataset.aioMod,
-          page: btn.dataset.aioPage || ''
-        }, '*');
-      } catch (_) {}
-    };
-  });
 }
 /* ---------- Consumption trends page ---------- */
 const TRENDS = { hidden: {} };
@@ -40515,7 +40494,6 @@ document.getElementById('btnFoCopyPassword')?.addEventListener('click', copyFoPa
     try { if (!isChengAioEmbedded() && window.VoyageNotes) VoyageNotes.promptOnOpen(); } catch (_) {}
     _programReady = true;
     try { publishShipClock(); } catch (_) {}
-    try { bindBunkerFileLinks(); } catch (_) {}
     endActivity('boot');
     if (typeof LoadingSplash !== 'undefined' && LoadingSplash) LoadingSplash.endBoot();
     document.getElementById('dbStatus').textContent = '● local database ready';
