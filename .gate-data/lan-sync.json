@@ -1,0 +1,17 @@
+{
+  "deviceId": "a5d63d35-c1cf-4f08-920f-bda213153565",
+  "deviceName": "",
+  "enabled": true,
+  "scope": "active",
+  "mode": "ask",
+  "liveBunkering": true,
+  "intervalSec": 20,
+  "userScope": {
+    "email": null,
+    "master": false,
+    "actAs": null
+  },
+  "license": null,
+  "paired": [],
+  "peers": []
+}

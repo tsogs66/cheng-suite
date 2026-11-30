@@ -203,7 +203,8 @@ if (!chrome) {
   if (!(overflow > 16)) fails.push('route table does not overflow at 800px');
   await both('Load Voyage ROB', async (p) => { await p.click('[data-btn="load-log-rob"]'); });
   await both('Suggest MT/day from log', async (p) => { await p.click('[data-btn="suggest-daily"]'); });
-  await both('Load Tank ROB', async (p) => { await p.click('[data-btn="load-tank-rob"]'); });
+  /* the tank figure arrives from a bridge a moment after the tap; let both copies settle before the next step reads them */
+  await both('Load Tank ROB', async (p) => { await p.click('[data-btn="load-tank-rob"]'); await p.waitForTimeout(700); });
   check('ROB is the tank figure', (await snap(cur)).stocks.LSMGO.currentRob, 80);
   await both('edit then undo', async (p) => {
     await p.fill('[data-cp="voyageNo"]', '99');
