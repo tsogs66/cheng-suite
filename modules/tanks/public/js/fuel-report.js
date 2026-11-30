@@ -195,6 +195,7 @@ const FuelReport = (() => {
   const BUNKER_NAV = [
     { page: 'bunker-plan', label: 'Plan', hint: 'Bunkering plan' },
     { page: 'fuel-report', label: 'Monitoring', hint: 'Tank monitoring' },
+    { page: 'bunker-pre', label: 'Pre-bunkering', hint: 'Tank soundings before the delivery' },
     { page: 'bunker-after', label: 'After bunkering', hint: 'Tank condition after bunkering' },
     { page: 'bunker-summary', label: 'Summary', hint: 'Bunkering report summary' },
   ];
@@ -205,6 +206,7 @@ const FuelReport = (() => {
      Summary. One delivery is open at a time; it can be saved whole under a name or code, opened again, or replaced by a new one. */
   const BUNKER_STEPS = [
     { page: 'bunker-plan', view: 'plan', label: 'Plan', hint: 'Choose the tanks and set the targets' },
+    { page: 'bunker-pre', label: 'Pre-bunkering', hint: 'Sound the tanks before the first hose is connected' },
     { page: 'bunker-plan', view: 'pump', label: 'Pumping', hint: 'Start pumping: soundings, received and the time left' },
     { page: 'bunker-after', label: 'After bunkering', hint: 'Tank condition after bunkering' },
     { page: 'bunker-summary', label: 'Summary', hint: 'Bunkering report summary' },
@@ -215,6 +217,7 @@ const FuelReport = (() => {
     const seq = (plan && plan.sequence) || [];
     if (step.page === 'bunker-plan' && step.view === 'plan') return seq.some((x) => x && x.tankId) ? 'done' : '';
     if (step.page === 'bunker-plan') return plan && plan.completedAt ? 'done' : (plan && plan.startedAt ? 'doing' : '');
+    if (step.page === 'bunker-pre') return plan && plan.preSounding && plan.preSounding.updatedAt ? 'done' : '';
     if (step.page === 'bunker-after') return b && b.bunkerAfter && b.bunkerAfter.updatedAt ? 'done' : '';
     return b && b.bunkerSummary && b.bunkerSummary.updatedAt ? 'done' : '';
   }
@@ -305,12 +308,13 @@ const FuelReport = (() => {
     const aioHead = typeof isAioEmbedded === 'function' && isAioEmbedded();
     main.innerHTML += `${bunkerNavHtml('fuel-report')}<div class="page-head no-print">
       <div>
-        <h1>${aioHead ? 'Soundings' : 'Fuel Oil Report'}</h1>
+        <h1>${aioHead ? 'Daily Soundings' : 'Fuel Oil Report'}</h1>
         <div class="desc">${aioHead ? 'Fuel oil report · Monitoring · weight in air · ASTM 54B / 56' : 'Tank condition sheet — soundings, VCF/WCF and weight in air per fuel tank'}</div>
       </div>
       <div class="btn-row">
         <button class="btn primary" id="fr-print-save">PRINT &amp; SAVE</button>
         <button class="btn" id="fr-save">Save only</button>
+        <button class="btn" id="fr-get-after" title="Start from the soundings of the last After-bunkering report">Get from last After-bunkering</button>
         <button class="btn" id="fr-print-only">Print only</button>
         ${(typeof isAioEmbedded === 'function' && isAioEmbedded()) ? '' : '<button class="btn" id="fr-main-menu">MAIN MENU</button>'}
       </div>
@@ -1016,6 +1020,17 @@ const FuelReport = (() => {
 
     document.getElementById('fr-print-save').onclick = () => saveReport({ snapshot: true, print: true });
     document.getElementById('fr-save').onclick = () => saveReport({ snapshot: true, print: false });
+    document.getElementById('fr-get-after').onclick = () => {
+      const after = (currentBundle() || {}).bunkerAfter;
+      if (!after || !after.rows || !after.updatedAt) { showToast('No After-bunkering report has been saved yet'); return; }
+      if (!confirm('Replace the soundings on this page with the last After-bunkering report?\nNothing is saved until you press Save only.')) return;
+      const keepType = view.form && view.form.header ? view.form.header.reportType : undefined;
+      const copy = JSON.parse(JSON.stringify(after));
+      copy.header = { ...copy.header, ...(keepType ? { reportType: keepType } : {}) };
+      view.pendingForm = Core.normalizeForm(currentBundle(), copy);
+      navigate('fuel-report');
+      showToast('Soundings copied from the last After-bunkering report');
+    };
     const frMenu = document.getElementById('fr-main-menu');
     if (frMenu) frMenu.onclick = () => navigate('dashboard');
     document.getElementById('fr-print-only').onclick = () => printReport(recompute());
