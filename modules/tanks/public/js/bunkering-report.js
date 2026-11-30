@@ -413,6 +413,53 @@ const BunkerReports = (() => {
 
   /* ================================================================ plan ==== */
 
+  /* Tanks to fill: the storage tanks of this grade with what each holds. Settling and service tanks are not listed.
+     5 MT or more already in a tank is flagged (the new fuel will mix with it); a residual tank over 10 MT is never
+     suggested, but can still be ticked. */
+  function pickedSet(c) {
+    if (!view.pickedTanks) view.pickedTanks = new Set((view.plan.sequence || []).map((sl) => sl && sl.tankId).filter(Boolean));
+    return view.pickedTanks;
+  }
+  function tankPickerHtml(c) {
+    const picked = pickedSet(c);
+    let list = [];
+    try { list = Core.fillCandidates(bundle(), c.header.fuelType, view.conversion); } catch (err) { list = []; }
+    if (!list.length) {
+      return `<div class="bp-pick-panel"><div class="hint">No storage tanks of this grade in the vessel setup.</div></div>`;
+    }
+    const rowsHtml = list.map((t) => {
+      const flags = [];
+      if (t.mixWarn) flags.push(`<span class="bp-pick-warn">holds ${n(t.robMT, 1)} MT (${Core.TANK_MIX_WARN_MT} MT or more) — the new fuel will mix with it</span>`);
+      if (t.notSuggested) flags.push(`<span class="bp-pick-note">over ${Core.RESIDUAL_SUGGEST_MAX_MT} MT — not suggested</span>`);
+      if (t.full) flags.push('<span class="bp-pick-note">no room below 85%</span>');
+      return `<label class="bp-pick ${t.mixWarn ? 'is-warn' : ''}">
+        <input type="checkbox" data-pick="${esc(t.tankId)}" ${picked.has(t.tankId) ? 'checked' : ''}>
+        <span class="bp-pick-name">${esc(t.name)}</span>
+        <span class="bp-pick-fig">${t.grade ? esc((FRCore.FUEL_TYPES.find((g) => g.id === t.grade) || {}).label || t.grade) + ' · ' : ''}${n(t.robM3, 1)} m³ · ${n(t.robMT, 1)} MT · ${n(t.percent, 1)}% · free ${n(t.freeM3, 1)} m³</span>
+        ${flags.join(' ')}</label>`;
+    }).join('');
+    return `<div class="bp-pick-panel">
+      <div class="bp-pick-head"><b>TANKS TO FILL</b>
+        <button type="button" class="btn small" id="bp-suggest" title="The emptiest storage tanks first, as many as the parcel needs. A residual tank holding more than ${Core.RESIDUAL_SUGGEST_MAX_MT} MT is left out.">Suggest tanks</button>
+        <button type="button" class="btn small ghost" id="bp-pick-clear">Clear</button></div>
+      <div class="bp-pick-list">${rowsHtml}</div>
+      <div class="hint">Tick the tanks that will take this delivery, then <b>Fill sequence</b>. With none ticked the first two ways below suggest the tanks.</div>
+    </div>`;
+  }
+  /* Two views of the one table: the tank plan before pumping, the pumping table during it. */
+  function bpViewNow() {
+    if (view.bpView) return view.bpView;
+    const clock = Core.pumpingClock(view.plan, 0, null);
+    return clock && clock.started ? 'pump' : 'plan';
+  }
+  function setBpView(v, byUser) {
+    view.bpView = v;
+    if (byUser) view.bpViewUser = true;
+    const t = document.querySelector('table.bp-sheet');
+    if (t) { t.classList.toggle('bp-view-plan', v === 'plan'); t.classList.toggle('bp-view-pump', v === 'pump'); }
+    document.querySelectorAll('[data-bp-view]').forEach((b) => b.classList.toggle('primary', b.dataset.bpView === v));
+  }
+
   const PLAN_COLUMNS = [
     { field: 'capacity100M3', label: 'CAPACITY 100% M3', d: 1 },
     { field: 'capacity85M3', label: 'CAPACITY 85% M3', d: 2 },
@@ -422,6 +469,9 @@ const BunkerReports = (() => {
     { field: 'targetVolumePercent', label: 'TARGET VOL. %', d: 'pct' },
     { field: 'targetUllageMM', label: 'TARGET ULLAGE (CM)', d: 1 },
     { field: 'planAddMT', label: 'PLAN ADD (MT)', d: 3 },
+    { field: 'targetVolumeMT', label: 'TARGET (MT)', d: 3 },
+    { field: 'targetSoundingMM', label: 'TARGET SOUND. (CM)', d: 1 },
+    { field: 'remainingToTargetM3', label: 'TO GO (M3)', d: 3 },
     { field: 'currentVolumePercent', label: 'CURRENT VOL.(%)', d: 'pct' },
     { field: 'currentVolumeM3', label: 'CURRENT VOL.(M3)', d: 3 },
     { field: 'quantityAddMT', label: 'QUANTITY ADD (MT)', d: 3 },
@@ -431,7 +481,7 @@ const BunkerReports = (() => {
   function planCell(field, value) {
     const col = PLAN_COLUMNS.find((c) => c.field === field);
     if (!col) return n(value, 2);
-    if (field === 'startingUllageMM' || field === 'targetUllageMM') {
+    if (field === 'startingUllageMM' || field === 'targetUllageMM' || field === 'targetSoundingMM') {
       return n(FRCore.mmToCm(value), 1);
     }
     return col.d === 'pct' ? pct(value) : n(value, col.d);
@@ -991,9 +1041,10 @@ const BunkerReports = (() => {
       const opts = '<option value="">— select tank —</option>'
         + group('HFO / VLSFO', keep(heavy, showHeavy))
         + group('MDO / MGO / LSMGO', keep(distillate, showDo));
-      const cell = (field) => `<td class="fr-calc" data-bp-cell="${i}.${field}"></td>`;
+      /* g = which view the column belongs to: the tank plan (before pumping) or the pumping table (during it). */
+      const cell = (field, g = 'plan') => `<td class="fr-calc bp-g-${g}" data-bp-cell="${i}.${field}"></td>`;
       /* An ullage the program works out, or — for a manual-interpolation tank — one the chief types. */
-      const ullageCell = (slotIdx, field, slot) => `<td class="fr-calc"><span data-bp-cell="${slotIdx}.${field}"></span>`
+      const ullageCell = (slotIdx, field, slot) => `<td class="fr-calc bp-g-plan"><span data-bp-cell="${slotIdx}.${field}"></span>`
         + `<input type="number" step="any" class="bp-ull-input" style="width:5.5em" hidden data-slot="${slotIdx}" data-field="${field}" data-bp-ull="${slotIdx}.${field}"`
         + ` value="${esc(slot[field] === '' || slot[field] == null ? '' : FRCore.mmToCm(slot[field]))}" title="This tank is worked by manual interpolation, so type the ullage yourself (cm)."></td>`;
       const tk = tanks.find((t) => t.id === row.tankId);
@@ -1005,15 +1056,15 @@ const BunkerReports = (() => {
         <th class="fr-tank-name"><span class="bp-tank-pick"><span class="bp-seq">${i + 1}.</span><select data-slot="${i}" data-field="tankId">${opts}</select></span></th>
         ${cell('capacity100M3')}${cell('capacity85M3')}${ullageCell(i, 'startingUllageMM', f)}
         ${cell('startingRobM3')}${cell('freeM3At85')}
-        <td class="bp-entry"><input type="number" step="any" data-slot="${i}" data-field="targetVolumeM3" value="${esc(f.targetVolumeM3)}"></td>
-        ${cell('targetVolumePercent')}${ullageCell(i, 'targetUllageMM', f)}${cell('planAddMT')}
+        <td class="bp-entry bp-g-plan"><input type="number" step="any" data-slot="${i}" data-field="targetVolumeM3" value="${esc(f.targetVolumeM3)}"></td>
+        ${cell('targetVolumeMT')}${cell('targetVolumePercent')}${ullageCell(i, 'targetUllageMM', f)}${cell('targetSoundingMM')}${cell('planAddMT')}
         <td class="bp-valve" data-bp-valve="${i}"></td>
-        <td class="bp-entry bp-sound"><input type="number" step="any" data-slot="${i}" data-field="currentSoundingMM" value="${esc(soundDisplay)}">
+        <td class="bp-entry bp-sound bp-g-pump"><input type="number" step="any" data-slot="${i}" data-field="currentSoundingMM" value="${esc(soundDisplay)}">
           <span class="bp-method" data-bp-method="${i}"></span>
           <button type="button" class="btn ghost small bp-dim-btn" hidden data-bp-dim="${i}" title="Work the volume out by double interpolation">Interp.</button></td>
-        ${cell('currentVolumePercent')}${cell('currentVolumeM3')}${cell('quantityAddMT')}
-        ${cell('remainingToTargetMT')}
-        <td class="fr-calc" data-bp-cell="${i}.etaLabel"></td>
+        ${cell('currentVolumePercent', 'pump')}${cell('currentVolumeM3', 'pump')}${cell('quantityAddMT', 'pump')}
+        ${cell('remainingToTargetMT', 'pump')}${cell('remainingToTargetM3', 'pump')}
+        <td class="fr-calc bp-g-pump" data-bp-cell="${i}.etaLabel"></td>
       </tr>`;
     }).join('');
 
@@ -1022,12 +1073,13 @@ const BunkerReports = (() => {
 
     return `<div class="form-panel no-print" style="margin-top:16px">
       <div class="section-title" style="margin-top:0">Sequence${view.full && view.full.distillate ? (view.line === 'B' ? ' — distillate line' : ' — residual line') : ''}</div>
+      ${tankPickerHtml(c)}
       <div class="bp-distribute">
         <label class="fr-field"><span>DISTRIBUTE THE QUANTITY</span>
           <select id="bp-mode">${modeOpts}</select></label>
         <button class="btn" id="bp-distribute">Fill sequence</button>
-        <span class="hint" id="bp-distribute-note">Spreads the bunker quantity over the matching tanks,
-          weighted by the space each has below the 85% limit. Targets only — nothing is written to a tank
+        <span class="hint" id="bp-distribute-note">Spreads the bunker quantity over the ticked tanks (or the tanks the way
+          chosen picks), never above the 85% limit. Targets only — nothing is written to a tank
           until it is sounded on <b>After Bunkering</b>.</span>
       </div>
       <div class="bp-distribute">
@@ -1041,34 +1093,41 @@ const BunkerReports = (() => {
         volume into a level. For those tanks enter the observed volume in <b>m³</b> in the current column
         (the <b>Interp.</b> button opens the double interpolation window) and type the starting and target ullage yourself.
         The volumes, quantities to go and times are worked from the m³ as for any other tank.</div>
+      <div class="bp-viewbar">
+        <button type="button" class="btn small ${bpViewNow() === 'plan' ? 'primary' : ''}" data-bp-view="plan">Tank plan</button>
+        <button type="button" class="btn small ${bpViewNow() === 'pump' ? 'primary' : ''}" data-bp-view="pump">Pumping</button>
+        <span class="hint">Tank plan: where the fuel goes and the targets. Pumping: the soundings, what has been received and the time left.</span>
+      </div>
       <div class="bp-layout">
         <div class="scroll-x">
-          <table class="fr-sheet bp-sheet">
+          <table class="fr-sheet bp-sheet bp-view-${bpViewNow()}">
             <thead><tr>
               <th>SEQUENCE / TANK NAME</th>
-              <th>CAPACITY<br>100% M3</th><th>CAPACITY<br>85% M3</th><th>STARTING<br>ULL. (CM)</th>
-              <th>STARTING<br>ROB (M3)</th><th>FREE (M3)<br>@85% CAP</th>
-              <th>TARGET<br>VOL. (M3)</th><th>TARGET<br>VOL. %</th><th>TARGET<br>ULL. (CM)</th><th>PLAN ADD<br>(MT)</th>
+              <th class="bp-g-plan">CAPACITY<br>100% M3</th><th class="bp-g-plan">CAPACITY<br>85% M3</th><th class="bp-g-plan">STARTING<br>ULL. (CM)</th>
+              <th class="bp-g-plan">STARTING<br>ROB (M3)</th><th class="bp-g-plan">FREE (M3)<br>@85% CAP</th>
+              <th class="bp-g-plan">TARGET<br>VOL. (M3)</th><th class="bp-g-plan">TARGET<br>(MT)</th><th class="bp-g-plan">TARGET<br>VOL. %</th>
+              <th class="bp-g-plan">TARGET<br>ULL. (CM)</th><th class="bp-g-plan">TARGET<br>SOUND. (CM)</th><th class="bp-g-plan">PLAN ADD<br>(MT)</th>
               <th>VALVE /<br>STATUS</th>
-              <th>CURRENT<br>${soundLabel(view.plan.soundingEntry)} (CM)</th><th>CURRENT<br>VOL.(%)</th><th>CURRENT<br>VOL.(M3)</th><th>QUANTITY<br>ADD (MT)</th>
-              <th>TO GO<br>(MT)</th><th>ETA</th>
+              <th class="bp-g-pump">CURRENT<br>${soundLabel(view.plan.soundingEntry)} (CM)</th><th class="bp-g-pump">CURRENT<br>VOL.(%)</th><th class="bp-g-pump">CURRENT<br>VOL.(M3)</th><th class="bp-g-pump">RECEIVED<br>(MT)</th>
+              <th class="bp-g-pump">TO GO<br>(MT)</th><th class="bp-g-pump">TO GO<br>(M3)</th><th class="bp-g-pump">TIME<br>REMAINING</th>
             </tr></thead>
             <tbody>${rows}</tbody>
             <tfoot><tr>
               <th>TOTAL</th>
-              <td class="fr-calc" data-bp-total="capacity100M3"></td>
-              <td class="fr-calc" data-bp-total="capacity85M3"></td>
+              <td class="fr-calc bp-g-plan" data-bp-total="capacity100M3"></td>
+              <td class="fr-calc bp-g-plan" data-bp-total="capacity85M3"></td>
+              <td class="bp-g-plan"></td>
+              <td class="fr-calc bp-g-plan" data-bp-total="startingRobM3"></td>
+              <td class="fr-calc bp-g-plan" data-bp-total="freeM3At85"></td>
+              <td class="fr-calc bp-g-plan" data-bp-total="targetVolumeM3"></td>
+              <td class="bp-g-plan"></td><td class="bp-g-plan"></td><td class="bp-g-plan"></td><td class="bp-g-plan"></td>
+              <td class="fr-calc bp-g-plan" data-bp-total="plannedAddMT"></td>
               <td></td>
-              <td class="fr-calc" data-bp-total="startingRobM3"></td>
-              <td class="fr-calc" data-bp-total="freeM3At85"></td>
-              <td class="fr-calc" data-bp-total="targetVolumeM3"></td>
-              <td></td><td></td>
-              <td class="fr-calc" data-bp-total="plannedAddMT"></td>
-              <td></td><td></td><td></td>
-              <td class="fr-calc" data-bp-total="currentVolumeM3"></td>
-              <td class="fr-calc" data-bp-total="receivedMT"></td>
-              <td class="fr-calc" data-bp-total="remainingToTargetMT"></td>
-              <td></td>
+              <td class="bp-g-pump"></td><td class="bp-g-pump"></td>
+              <td class="fr-calc bp-g-pump" data-bp-total="currentVolumeM3"></td>
+              <td class="fr-calc bp-g-pump" data-bp-total="receivedMT"></td>
+              <td class="fr-calc bp-g-pump" data-bp-total="remainingToTargetMT"></td>
+              <td class="bp-g-pump"></td><td class="bp-g-pump"></td>
             </tr></tfoot>
           </table>
         </div>
@@ -1641,6 +1700,7 @@ const BunkerReports = (() => {
 
     const clock = c.monitoring.clock;
     set('[data-bp-mon="elapsedLabel"]', clock.elapsedLabelLive || clock.elapsedLabel);
+    if (!view.bpViewUser && clock.started && view.bpView !== 'pump') setBpView('pump', false);
     const mon = c.monitoring;
     // Say which rate the finishing time is built on. A number worked out from
     // what has actually come aboard is worth more than the one agreed ashore,
@@ -1902,6 +1962,7 @@ const BunkerReports = (() => {
       if (!confirm('Start a new plan? The current sequence and targets are cleared.')) return;
       /* A new plan clears both lines; the distillate line stays if there is one. */
       const fresh = Core.normalizePlan(bundle(), Core.emptyBunkerPlan(bundle(), view.conversion), view.conversion);
+      view.bpView = null; view.bpViewUser = false; view.pickedTanks = null;
       view.pendingPlan = view.full && view.full.distillate ? Core.addDistillateLine(bundle(), fresh, view.conversion) : fresh;
       navigate('bunker-plan');
     };
@@ -1914,6 +1975,30 @@ const BunkerReports = (() => {
     });
 
     document.getElementById('bp-mode').onchange = (e) => { view.plan.distributionMode = e.target.value; };
+    wrap.querySelectorAll('[data-bp-view]').forEach((b) => { b.onclick = () => setBpView(b.dataset.bpView, true); });
+    wrap.querySelectorAll('[data-pick]').forEach((box) => {
+      box.onchange = () => {
+        const set = pickedSet(null);
+        if (box.checked) set.add(box.dataset.pick); else set.delete(box.dataset.pick);
+      };
+    });
+    const sug = document.getElementById('bp-suggest');
+    if (sug) {
+      sug.onclick = () => {
+        const c = recomputePlan();
+        const res = Core.suggestFillTanks(bundle(), {
+          fuelType: c.header.fuelType, quantityMT: c.header.bunkerQuantityMT, density15: c.header.density15, tempC: c.header.tempC,
+        }, view.conversion);
+        view.pickedTanks = new Set(res.tankIds);
+        wrap.querySelectorAll('[data-pick]').forEach((box) => { box.checked = view.pickedTanks.has(box.dataset.pick); });
+        const skipped = res.skipped.length ? ` Left out: ${res.skipped.map((k) => `${k.name} (${k.reason})`).join('; ')}.` : '';
+        showToast(res.tankIds.length
+          ? `${res.tankIds.length} tank(s) suggested, emptiest first.${skipped}${res.shortM3 > 0.5 ? ` Still ${n(res.shortM3, 1)} m³ short.` : ''}`
+          : `No tank can be suggested.${skipped}`);
+      };
+    }
+    const pc = document.getElementById('bp-pick-clear');
+    if (pc) pc.onclick = () => { view.pickedTanks = new Set(); wrap.querySelectorAll('[data-pick]').forEach((box) => { box.checked = false; }); };
     /* Dip or ullage for the current soundings. The readings already typed are converted to the new way, tank by
        tank (dip = pipe height − ullage), so the level in every tank stays what was measured. */
     document.getElementById('bp-entry-mode').onchange = (e) => {
@@ -1938,6 +2023,7 @@ const BunkerReports = (() => {
       const c = recomputePlan();
       const res = Core.distributeToSequence(bundle(), {
         mode: view.plan.distributionMode,
+        tankIds: [...pickedSet(c)],
         fuelType: c.header.fuelType,
         quantityMT: c.header.bunkerQuantityMT,
         density15: c.header.density15,
@@ -1947,6 +2033,7 @@ const BunkerReports = (() => {
         showToast(res.warnings[0] || 'Nothing to distribute');
         return;
       }
+      view.pickedTanks = new Set(res.sequence.map((sl) => sl.tankId));
       const kept = view.plan.sequence.map((s) => s.currentSoundingMM);
       view.plan.sequence = view.plan.sequence.map((slot, i) => (
         res.sequence[i] ? { ...res.sequence[i], currentSoundingMM: kept[i] || '' }
