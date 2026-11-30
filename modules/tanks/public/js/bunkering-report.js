@@ -3380,10 +3380,7 @@ const BunkerReports = (() => {
     wrap.innerHTML = `
       ${summaryDetailsPanel(c)}
       ${summaryQuantitiesPanel(c)}
-      <div class="form-panel no-print" style="margin-top:16px">
-        <div class="section-title" style="margin-top:0">Tanks after bunkering</div>
-        ${readOnlyTankTable(c.after)}
-      </div>
+      <div class="form-panel no-print" id="bs-receipts"></div>
       <div class="form-panel no-print">
         <details class="saved-reports-fold">
           <summary class="section-title" style="margin-top:0; cursor:pointer;">Saved summaries</summary>
@@ -3423,13 +3420,12 @@ const BunkerReports = (() => {
     const conditions = Core.SHIP_CONDITIONS.map((s) => `
       <label class="bs-check"><input type="radio" name="bs-condition" value="${s.id}"
         ${f.shipCondition === s.id ? 'checked' : ''}> ${esc(s.label)}</label>`).join('');
-    const grades = Core.COMMON_FUEL_GRADES.map((g) => `<option value="${esc(g)}"></option>`).join('');
 
-    return `<div class="form-panel no-print">
-      <div class="bs-grid">
+    return `<div class="form-panel no-print bs-panel">
+      <div class="bs-grid bs-grid2">
         <div>
           <div class="section-title" style="margin-top:0">Vessel &amp; call</div>
-          <div class="fr-quant">
+          <div class="fr-quant bs-onecol">
             <label class="fr-field"><span>VESSEL</span>
               <output class="fr-out">${esc(c.vessel.name)}</output></label>
             <label class="fr-field"><span>VOYAGE NO.</span>
@@ -3439,6 +3435,8 @@ const BunkerReports = (() => {
             <label class="fr-field fr-field-wide"><span>PORT / PLACE</span>
               <input data-sum="port" value="${esc(f.port)}"></label>
           </div>
+        </div>
+        <div>
           <div class="section-title">Times</div>
           <div class="bs-events">${eventRows}</div>
           <div class="hint" data-bs="timing"></div>
@@ -3446,19 +3444,8 @@ const BunkerReports = (() => {
           <div class="bs-events">${eventRows2}</div>
           <div class="hint" data-bs="timing2"></div>` : ''}
         </div>
-        <div>
-          <div class="section-title" style="margin-top:0">Delivery</div>
-          <div class="fr-quant">
-            <label class="fr-field"><span>BARGE NAME</span>
-              <input data-sum="bargeName" value="${esc(f.bargeName)}"></label>
-            <label class="fr-field"><span>SUPPLIER</span>
-              <input data-sum="supplier" value="${esc(f.supplier)}"></label>
-            <label class="fr-field"><span>FUEL GRADE</span>
-              <input list="bs-grades" data-sum="fuelGrade" value="${esc(f.fuelGrade)}">
-              <datalist id="bs-grades">${grades}</datalist></label>
-            <label class="fr-field"><span>B.D.N. / B.D.R.</span>
-              <input data-sum="bdnNumber" value="${esc(f.bdnNumber)}"></label>
-          </div>
+      </div>
+      <div class="bs-below">
           <div class="section-title">Condition &amp; samples</div>
           <div class="bs-checks">
             <div class="bs-check-group"><span>SHIP'S CONDITION</span>${conditions}</div>
@@ -3469,7 +3456,6 @@ const BunkerReports = (() => {
           </div>
           <label class="fr-field" style="margin-top:10px"><span>REMARKS</span>
             <textarea data-sum="remarks" rows="3">${esc(f.remarks)}</textarea></label>
-        </div>
       </div>
     </div>`;
   }
@@ -3569,21 +3555,27 @@ const BunkerReports = (() => {
     const bdnGrades = FRCore.FUEL_TYPES.map((t) =>
       `<option value="${t.id}" ${f.bdn.fuelType === t.id ? 'selected' : ''}>${esc(t.label)}</option>`).join('');
 
-    return `<div class="form-panel no-print" style="margin-top:16px">
-      <div class="bs-grid">
+    const grades = Core.COMMON_FUEL_GRADES.map((g) => `<option value="${esc(g)}"></option>`).join('');
+    return `<div class="form-panel no-print bs-panel" style="margin-top:16px">
+      <div class="section-title" style="margin-top:0">Delivery details</div>
+      <div class="bs-grid bs-grid2">
         <div>
-          <div class="section-title" style="margin-top:0">Fuel remaining onboard (MT)</div>
-          <div class="scroll-x"><table class="fr-sheet">
-            <thead><tr><th>GRADE</th><th>PREVIOUS</th><th>RECEIVED</th><th>PRESENT</th></tr></thead>
-            <tbody>${fuelRows}</tbody>
-          </table></div>
-          <p class="hint">Straight from the after-bunkering report — previous is the ROB prior to bunkering.</p>
-          <div class="section-title">Lubes remaining onboard</div>
-          <div class="fr-quant">${lubes}</div>
+          <div class="section-title" style="margin-top:0">Delivery</div>
+          <div class="fr-quant bs-onecol">
+            <label class="fr-field"><span>BARGE NAME</span>
+              <input data-sum="bargeName" value="${esc(f.bargeName)}"></label>
+            <label class="fr-field"><span>SUPPLIER</span>
+              <input data-sum="supplier" value="${esc(f.supplier)}"></label>
+            <label class="fr-field"><span>FUEL GRADE</span>
+              <input list="bs-grades" data-sum="fuelGrade" value="${esc(f.fuelGrade)}">
+              <datalist id="bs-grades">${grades}</datalist></label>
+            <label class="fr-field"><span>B.D.N. / B.D.R.</span>
+              <input data-sum="bdnNumber" value="${esc(f.bdnNumber)}"></label>
+          </div>
         </div>
         <div>
           <div class="section-title" style="margin-top:0">Bunker details (BDN)</div>
-          <div class="fr-quant">
+          <div class="fr-quant bs-onecol">
             <label class="fr-field"><span>GRADE</span>
               <select data-bdn="fuelType">${bdnGrades}</select></label>
             <label class="fr-field"><span>QUANTITY (MT)</span>
@@ -3605,7 +3597,6 @@ const BunkerReports = (() => {
           <div class="hint" data-bs="difference-note"></div>
           ${bdn2PanelHtml(f)}
           ${extraBdnPanelsHtml(f)}
-          <div class="form-panel no-print" id="bs-receipts"></div>
           <div class="section-title">BDN document / photo</div>
           <div class="btn-row" style="flex-wrap:wrap; gap:8px; align-items:center;">
             <input type="file" id="bs-bdn-photo-file" accept="image/*,application/pdf,.pdf" style="max-width:240px;">
@@ -3615,6 +3606,24 @@ const BunkerReports = (() => {
           <div id="bs-bdn-photo-preview" class="hint" style="margin-top:8px;">No BDN photo attached.</div>
           <div class="hint">Photograph the BDN on Android or a Windows webcam, or choose a PDF/image. Signature and vessel stamp stay on Setup — this is paperwork only.</div>
         </div>
+      </div>
+      <div class="bs-grid bs-grid2 bs-below">
+        <div>
+          <div class="section-title" style="margin-top:0">Fuel remaining onboard (MT)</div>
+          <div class="scroll-x"><table class="fr-sheet">
+            <thead><tr><th>GRADE</th><th>PREVIOUS</th><th>RECEIVED</th><th>PRESENT</th></tr></thead>
+            <tbody>${fuelRows}</tbody>
+          </table></div>
+          <p class="hint">Straight from the after-bunkering report — previous is the ROB prior to bunkering.</p>
+        </div>
+        <div>
+          <div class="section-title" style="margin-top:0">Lubes remaining onboard</div>
+          <div class="fr-quant">${lubes}</div>
+        </div>
+      </div>
+      <div class="bs-below">
+        <div class="section-title" style="margin-top:0">Tanks after bunkering</div>
+        ${readOnlyTankTable(c.after)}
       </div>
     </div>`;
   }

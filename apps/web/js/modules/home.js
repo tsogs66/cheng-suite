@@ -43,22 +43,24 @@ window.ChengProModules.home = {
           ${hasConsPlan ? '<button type="button" class="home-action" id="goConsPlanFromHome" title="Open Consumption Plan"><img class="illu" alt="" src="/icons/emoji/chartup.svg">Consumption Plan</button>' : ''}
         </div>
         <div id="voyageProgressViz"></div>
-        <div class="home-voyage-strip" id="homeVoyageProgressStrip" hidden></div>` : `
+        <div class="home-voyage-strip" id="homeVoyageProgressStrip" hidden></div>
+        <div id="ceHomeBand"></div>
+        <!-- the Calculated ROB gauges are drawn by Voyage Chief's own Summary panel below; this copy only feeds the other screens -->
+        <div class="gauge-grid" id="fuelDualGauges" hidden></div>` : `
         <p class="home-warn">Voyage Chief is not on this license — ask the office to include it on your ChEng AIO key.</p>`}
         <div class="home-pane-embed" data-embed="voyage"></div>
       </section>
 
       <section class="panel home-pane" id="homeGaugesPanel" data-pane="fuel">
         <div class="section-head">
-          <h2>Calculated ROB</h2>
-          <div class="sub">Opening vs Present from Voyage log</div>
+          <h2>Fuel</h2>
+          <div class="sub">Remaining on board, bunkers, consumption</div>
         </div>
         <div class="toggle-row" style="margin-bottom:8px">
           <button type="button" class="home-action" id="goRobFromHome" title="Open Voyage Chief ROB"><img class="illu" alt="" src="/icons/emoji/pump.svg">ROB</button>
         </div>
-        <div class="gauge-grid" id="fuelDualGauges"></div>
-        <div id="ceHomeBand"></div>
         <div class="home-pane-embed" data-embed="fuel"></div>
+        <div class="home-pane-embed" data-embed="fuel2"></div>
       </section>
 
       <section class="panel home-pane" id="homeTanksPanel" data-pane="tanks">
@@ -106,17 +108,24 @@ window.ChengProModules.home = {
     /* Voyage, Fuel and Engine show Voyage Chief's own pages, so the figures, buttons and prints are v1's:
          Voyage = the Summary without the engine figures, Fuel = the R.O.B. page (with its print buttons),
          Engine = the engine figures of the Summary. Tanks keeps the tank overview. A page loads when its tab is first shown. */
-    const EMBED = { voyage: 'voyage', fuel: 'rob', engine: 'engine' };
+    const EMBED = { voyage: ['voyage'], fuel: ['rob', 'fuel'], engine: ['engine'] };
     let currentPane = 'voyage';
     function ensureEmbed(name) {
-      const kind = EMBED[name];
-      if (!kind || !hasVoyage) return;
+      const kinds = EMBED[name];
+      if (!kinds || !hasVoyage) return;
       const pane = root.querySelector('.home-pane[data-pane="' + name + '"]');
-      const host = pane && pane.querySelector('.home-pane-embed');
-      if (!host || host.querySelector('iframe')) return;
+      if (!pane) return;
+      const hosts = pane.querySelectorAll('.home-pane-embed');
+      kinds.forEach((kind, n) => {
+        const host = hosts[n];
+        if (!host || host.querySelector('iframe')) return;
+        mountEmbed(pane, host, name, kind);
+      });
+    }
+    function mountEmbed(pane, host, name, kind) {
       const f = document.createElement('iframe');
       f.className = 'home-embed-frame';
-      f.title = name === 'fuel' ? 'Remaining on board' : name === 'engine' ? 'Engine' : 'Voyage summary';
+      f.title = kind === 'rob' ? 'Remaining on board' : kind === 'fuel' ? 'Fuel summary' : kind === 'engine' ? 'Engine' : 'Voyage summary';
       f.setAttribute('allow', 'clipboard-read; clipboard-write');
       f.src = ChengPro.voyageEmbedUrl({ page: kind === 'rob' ? 'rob' : 'summary' }) + '&homeview=' + kind;
       f.scrolling = 'no';

@@ -148,9 +148,9 @@ html, body {
 html.bright body {
   background: linear-gradient(180deg, #efebe3 0%, #f7f5ef 40%, #ffffff 100%);
 }
-body { min-height: 100dvh; }
+body { min-height: var(--app-h, 100dvh); }
 button, input, select, textarea { font: inherit; color: inherit; }
-.app { min-height: 100dvh; display: flex; flex-direction: column; }
+.app { min-height: var(--app-h, 100dvh); display: flex; flex-direction: column; }
 .topbar {
   position: sticky; top: 0; z-index: 40;
   display: grid; grid-template-columns: auto minmax(0,1fr) auto;
@@ -348,12 +348,12 @@ html.bright .sidebar { background: rgba(255,255,255,0.7); }
   html:not(.aio-android-nav):not(.use-bottom-nav):not(.aio-fullscreen-embed),
   html:not(.aio-android-nav):not(.use-bottom-nav):not(.aio-fullscreen-embed) body {
     height: 100%;
-    max-height: 100dvh;
+    max-height: var(--app-h, 100dvh);
     overflow: hidden;
   }
   html:not(.aio-android-nav):not(.use-bottom-nav):not(.aio-fullscreen-embed) .app {
-    height: 100dvh;
-    max-height: 100dvh;
+    height: var(--app-h, 100dvh);
+    max-height: var(--app-h, 100dvh);
     overflow: hidden;
   }
   html:not(.aio-android-nav):not(.use-bottom-nav):not(.aio-fullscreen-embed) .body {
@@ -1153,18 +1153,18 @@ html.bright .tg-schematic-empty {
   padding: 0;
   display: flex;
   flex-direction: column;
-  min-height: calc(100dvh - var(--topbar-h) - var(--bottom-h) - var(--safe-top) - var(--safe-bottom));
+  min-height: calc(var(--app-h, 100dvh) - var(--topbar-h) - var(--bottom-h) - var(--safe-top) - var(--safe-bottom));
   padding-bottom: 0;
 }
 @media (max-width: 900px) {
   .main:has(.aio-embed-wrap),
   .main:has(.eorb-embed-wrap) {
     padding-bottom: var(--bottom-h);
-    min-height: calc(100dvh - var(--topbar-h) - var(--safe-top));
+    min-height: calc(var(--app-h, 100dvh) - var(--topbar-h) - var(--safe-top));
   }
   .aio-embed-frame,
   .eorb-embed-frame {
-    min-height: calc(100dvh - var(--topbar-h) - var(--bottom-h) - var(--safe-top) - 8px);
+    min-height: calc(var(--app-h, 100dvh) - var(--topbar-h) - var(--bottom-h) - var(--safe-top) - 8px);
   }
 }
 .aio-embed-wrap,
@@ -1179,7 +1179,7 @@ html.bright .tg-schematic-empty {
 .eorb-embed-frame {
   flex: 1;
   width: 100%;
-  min-height: calc(100dvh - var(--topbar-h) - var(--bottom-h) - 8px);
+  min-height: calc(var(--app-h, 100dvh) - var(--topbar-h) - var(--bottom-h) - 8px);
   border: 0;
   background: var(--ink);
 }
@@ -1294,13 +1294,13 @@ html.aio-fullscreen-embed {
 html.aio-fullscreen-embed,
 html.aio-fullscreen-embed body {
   height: 100%;
-  max-height: 100dvh;
+  max-height: var(--app-h, 100dvh);
   overflow: hidden;
   overscroll-behavior: none;
 }
 html.aio-fullscreen-embed .app {
-  height: 100dvh;
-  max-height: 100dvh;
+  height: var(--app-h, 100dvh);
+  max-height: var(--app-h, 100dvh);
   overflow: hidden;
 }
 html.aio-fullscreen-embed .body {
@@ -1323,20 +1323,20 @@ html.aio-fullscreen-embed .main:has(.eorb-embed-wrap) {
   overflow: hidden;
 }
 html.aio-fullscreen-embed .app {
-  min-height: 100dvh;
+  min-height: var(--app-h, 100dvh);
 }
 html.aio-fullscreen-embed .body {
   grid-template-columns: 1fr;
-  min-height: 100dvh;
-  height: 100dvh;
+  min-height: var(--app-h, 100dvh);
+  height: var(--app-h, 100dvh);
 }
 /* The pane owns the viewport; everything inside it takes what is left.
  
-   This used to size the pane, the wrap AND the frame each to 100dvh, with the
+   This used to size the pane, the wrap AND the frame each to var(--app-h, 100dvh), with the
    embed strip given back by a margin on the frame. That works only while the
    frame is the pane's one and only child. Consumption Plan and Bunkering Plan
    put a .bunker-file-bar above the wrap -- 101px in portrait, 55px in
-   landscape -- so a 100dvh wrap started that far down a 100dvh pane and its
+   landscape -- so a var(--app-h, 100dvh) wrap started that far down a var(--app-h, 100dvh) pane and its
    bottom fell outside. The pane is overflow:hidden, by design, so the module's
    own footer could not be scrolled to: measured at 101px unreachable in
    Android portrait and 55px in every landscape case, on both pages, while the
@@ -1354,9 +1354,9 @@ html.aio-fullscreen-embed .main:has(.eorb-embed-wrap) {
   flex-direction: column;
   padding: calc(var(--embed-bar-h) + env(safe-area-inset-top, 0px)) 0
            env(safe-area-inset-bottom, 0px) !important;
-  min-height: 100dvh !important;
-  height: 100dvh;
-  max-height: 100dvh;
+  min-height: var(--app-h, 100dvh) !important;
+  height: var(--app-h, 100dvh);
+  max-height: var(--app-h, 100dvh);
 }
 html.aio-fullscreen-embed .aio-embed-wrap,
 html.aio-fullscreen-embed .eorb-embed-wrap {
@@ -2388,7 +2388,7 @@ html.tablet-rail.use-bottom-nav .bn-more-panel {
   width: min(640px, calc(100% - 24px));
   padding: 12px 12px 14px;
   border: 1px solid var(--line); border-radius: 14px;
-  max-height: calc(100dvh - 24px);
+  max-height: calc(var(--app-h, 100dvh) - 24px);
 }
 
 /* any control a page forgot to style takes the theme instead of the browser's white box (zero specificity: every real rule still wins) */
@@ -2471,7 +2471,7 @@ html.phone-panes .main {
   flex-direction: column;
   overflow: hidden;
   min-height: 0;
-  height: calc(100dvh - var(--topbar-h) - var(--bottom-h));
+  height: calc(var(--app-h, 100dvh) - var(--topbar-h) - var(--bottom-h));
   padding-bottom: 8px;
 }
 html.phone-panes .home-pane-nav {
@@ -2546,8 +2546,8 @@ html.use-bottom-nav .bn-more-label {
 html.aio-fullscreen-embed.aio-shell-nav:not(.use-bottom-nav) .app {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
-  max-height: 100dvh;
+  height: var(--app-h, 100dvh);
+  max-height: var(--app-h, 100dvh);
   overflow: hidden;
 }
 html.aio-fullscreen-embed.aio-shell-nav:not(.use-bottom-nav) .body {
@@ -2621,8 +2621,8 @@ html.aio-fullscreen-embed.aio-shell-nav.tablet-rail.nav-expanded.use-bottom-nav 
   position: fixed;
   inset: 0 auto 0 0;
   width: 260px;
-  height: 100dvh;
-  max-height: 100dvh;
+  height: var(--app-h, 100dvh);
+  max-height: var(--app-h, 100dvh);
   transform: none !important;
   z-index: 45;
   overflow: hidden;

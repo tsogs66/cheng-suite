@@ -1,14 +1,14 @@
 /* Fit. The window is the header, the status strip and the page. Loaded last so it wins over the layers above it.
-   Before: .body and .main were kept at 100dvh (a rule for a full-screen embed without a header), so with the suite's header
+   Before: .body and .main were kept at var(--app-h, 100dvh) (a rule for a full-screen embed without a header), so with the suite's header
    and strip on screen the embedded page ended below the window and the shell clipped it: 121 to 169 px of every page
    (the last rows of a table, the Save buttons) could not be reached. And on a short landscape screen the chip row was
    fixed over the status strip. Now the pieces stack and the page takes what is left. */
 html.aio-fullscreen-embed.aio-shell-nav .app {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  height: var(--app-h, 100dvh);
   min-height: 0;
-  max-height: 100dvh;
+  max-height: var(--app-h, 100dvh);
   overflow: hidden;
 }
 html.aio-fullscreen-embed.aio-shell-nav .body {
@@ -21,7 +21,7 @@ html.aio-fullscreen-embed.aio-shell-nav .body {
 html.aio-fullscreen-embed.aio-shell-nav .main,
 html.aio-fullscreen-embed.aio-shell-nav .main:has(.aio-embed-wrap),
 html.aio-fullscreen-embed.aio-shell-nav .main:has(.eorb-embed-wrap) {
-  min-height: 0 !important;   /* the older rule says 100dvh !important: right for a pane with no header, wrong under one */
+  min-height: 0 !important;   /* the older rule says var(--app-h, 100dvh) !important: right for a pane with no header, wrong under one */
   max-height: none;
   height: 100%;
   box-sizing: border-box;

@@ -1523,6 +1523,12 @@ tr.bp-row-done td.fr-calc, tr.bp-row-done th.fr-tank-name { opacity: .72; }
 .bp-progress > div { height: 100%; width: 0; background: var(--accent); transition: width .35s ease; }
 
 .bs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+.bs-grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .bs-grid2 { grid-template-columns: minmax(0, 1fr); } }
+.bs-onecol { grid-template-columns: minmax(0, 1fr); }
+.bs-onecol > .fr-field-wide { grid-column: auto; }
+.bs-below { margin-top: 18px; }
+.bs-panel .section-title:not(:first-child) { margin-top: 14px; }
 .bs-events { display: flex; flex-direction: column; gap: 6px; }
 .bs-event { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 8px; align-items: center; }
 .bs-event > span {
