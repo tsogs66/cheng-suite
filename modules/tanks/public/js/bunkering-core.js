@@ -240,8 +240,18 @@ function hmsLabel(hours) {
  * ROB before bunkering, taken from the saved fuel report — the "initial data"
  * the plan and the after-report both start from.
  */
+/**
+ * The soundings every bunkering step starts from: the Pre-bunkering Sounding of the delivery when one has been taken,
+ * otherwise the ship's daily soundings (Monitoring), so a delivery without a Pre-bunkering page still works.
+ */
+function preSoundingSource(bundle) {
+  const plan = bundle && bundle.bunkerPlan;
+  if (plan && plan.preSounding && plan.preSounding.rows) return plan.preSounding;
+  return (bundle && bundle.fuelReport) || null;
+}
+
 function robBeforeBunkering(bundle, conversion) {
-  const report = FuelReport.computeFuelReport(bundle, bundle && bundle.fuelReport, conversion);
+  const report = FuelReport.computeFuelReport(bundle, preSoundingSource(bundle), conversion);
   const byTank = new Map();
   for (const section of report.sections) {
     for (const row of section.rows) byTank.set(row.tankId, row);
@@ -442,6 +452,7 @@ function normalizePlan(bundle, form, conversion) {
   if (!RESIDUAL_FUEL_TYPES.includes(out.header.fuelType) && !src.header) out.header.fuelType = 'lsfo';
   out.distillate = src.distillate ? normalizeLineForm(emptyDistillateLine(bundle, conversion), src.distillate) : null;
   if (out.distillate && src.distillate.addedAt) out.distillate.addedAt = String(src.distillate.addedAt);
+  out.preSounding = src.preSounding && src.preSounding.rows ? src.preSounding : null;
   out.distillateRemovedAt = src.distillateRemovedAt ? String(src.distillateRemovedAt) : null;
   if (out.distillate && !DISTILLATE_FUEL_TYPES.includes(out.distillate.header.fuelType)) out.distillate.header.fuelType = 'mdo';
   /* The shared particulars are the residual line's; the distillate line keeps none of its own, so its stored copy never drifts. */
@@ -1466,7 +1477,7 @@ function distributeToSequence(bundle, opts = {}, conversion = null) {
 function emptyAfterReport(bundle, conversion) {
   const form = FuelReport.emptyFuelReport(bundle);
   // Start from the pre-bunkering soundings so only what changed has to be typed.
-  const src = (bundle && bundle.fuelReport) || null;
+  const src = preSoundingSource(bundle);
   const merged = src ? FuelReport.normalizeForm(bundle, src) : form;
   /* Loading a large quantity trims the ship: when the plan says where she is expected to float afterwards, start from
      those drafts (they are then replaced with the real ones read off the marks). */
@@ -1487,7 +1498,7 @@ function emptyAfterReport(bundle, conversion) {
 /** ROB of each fuel tank in the saved fuel report: { tankId: { mt, grade } }. */
 function priorTankFromFuelReport(bundle, conversion) {
   const out = {};
-  const report = FuelReport.computeFuelReport(bundle, bundle && bundle.fuelReport, conversion);
+  const report = FuelReport.computeFuelReport(bundle, preSoundingSource(bundle), conversion);
   for (const section of report.sections) {
     for (const row of section.rows) {
       if (row.weightAirMT != null) out[row.tankId] = { mt: row.weightAirMT, grade: row.fuelType, name: row.name };
@@ -1498,7 +1509,7 @@ function priorTankFromFuelReport(bundle, conversion) {
 
 /** Per-grade totals of the saved fuel report — the ROB prior to bunkering. */
 function priorRobFromFuelReport(bundle, conversion) {
-  const report = FuelReport.computeFuelReport(bundle, bundle && bundle.fuelReport, conversion);
+  const report = FuelReport.computeFuelReport(bundle, preSoundingSource(bundle), conversion);
   const out = {};
   for (const grade of report.grades) out[grade.id] = grade.actualMT;
   return out;
@@ -1648,7 +1659,7 @@ function computeBunkerSummary(bundle, form, after, conversion) {
      Tank Condition sheet on the summary pack. */
   let before = null;
   try {
-    const beforeForm = (bundle && bundle.fuelReport)
+    const beforeForm = preSoundingSource(bundle)
       || (bundle && bundle.bunkerPlan && bundle.bunkerPlan.beforeForm)
       || null;
     if (beforeForm && FuelReport && FuelReport.computeFuelReport) {
@@ -2017,6 +2028,7 @@ return {
   sequenceTankIds,
   filterReportToTankIds,
   priorRobFromFuelReport,
+  preSoundingSource,
   priorTankFromFuelReport,
   tankLoadsFromAfter,
   emptyBunkerPlan,

@@ -512,6 +512,114 @@ const BunkerReports = (() => {
     });
   }
 
+  /* ---------- Pre-bunkering Sounding: the tanks as they are before the delivery starts ----------
+     Kept with the delivery's plan (plan.preSounding), shaped like the daily soundings. The plan, the after-bunkering
+     report and the summary all start from it; "Get from Monitoring" copies the daily soundings in. */
+  let prePending = null;
+  let preTimer = null;
+  function preBase() {
+    const b = bundle();
+    const plan = b.bunkerPlan ? Core.normalizePlan(b, b.bunkerPlan, view.conversion) : Core.normalizePlan(b, null, view.conversion);
+    return { b, plan };
+  }
+  function preFormFrom(b, src) {
+    const form = FRCore.normalizeForm(b, src || b.fuelReport || FRCore.emptyFuelReport(b));
+    form.header = { ...form.header, reportType: 'Pre-Bunkering' };
+    return form;
+  }
+  function computePre() {
+    view.preComputed = FRCore.computeFuelReport(bundle(), view.pre, view.conversion);
+    return view.preComputed;
+  }
+  async function savePre({ draft = false, quiet = false } = {}) {
+    if (!view.pre) return;
+    clearTimeout(preTimer);
+    const { plan } = preBase();
+    const stamp = draft ? (view.pre.updatedAt || null) : new Date().toISOString();
+    view.pre.updatedAt = stamp;
+    await saveChainPart('bunker-plan', 'bunkerPlan', { ...plan, preSounding: { ...view.pre } }, { draft, quiet });
+    if (!draft && !quiet) showToast('Pre-bunkering soundings saved');
+  }
+  function schedulePreSave() {
+    clearTimeout(preTimer);
+    preTimer = setTimeout(() => { savePre({ draft: true, quiet: true }).catch(() => {}); }, 900);
+  }
+  function refreshPre() {
+    const c = computePre();
+    UI.paintSectionCells(c.sections);
+  }
+  async function renderPre(main) {
+    view.page = 'bunker-pre';
+    await loadConversion();
+    const { b, plan } = preBase();
+    const fromPending = !!prePending;
+    view.pre = preFormFrom(b, prePending || plan.preSounding || null);
+    prePending = null;
+    const taken = !!(plan.preSounding && plan.preSounding.updatedAt);
+    const c = computePre();
+    main.innerHTML += `${UI.bunkerNavHtml('bunker-pre')}<div class="page-head no-print">
+      <div><h1>Pre-bunkering Sounding</h1>
+        <div class="desc">Sound the tanks before the first hose is connected. The plan, the after-bunkering report and the summary work from these figures.</div></div>
+      <div class="btn-row">
+        <button class="btn" id="pre-get">Get from Monitoring</button>
+        <button class="btn primary" id="pre-save">Save</button>
+        ${mainMenuButton('pre-menu')}
+      </div></div>`;
+    const h = view.pre.header;
+    const wrap = document.createElement('div');
+    wrap.className = 'fuel-report-page';
+    wrap.innerHTML = `
+      <div class="form-panel fr-header no-print"><div class="fr-header-grid">
+        <label class="fr-field"><span>DATE</span><input type="date" data-head="date" value="${esc(h.date)}"></label>
+        <label class="fr-field"><span>TIME</span><input type="time" data-head="time" value="${esc(h.time)}"></label>
+        <label class="fr-field fr-field-wide"><span>PORT</span><input data-head="port" value="${esc(h.port)}"></label>
+        <label class="fr-field"><span>DRAFT FWD</span><input type="number" step="any" data-head="draftFwd" value="${esc(h.draftFwd)}"></label>
+        <label class="fr-field"><span>DRAFT AFT</span><input type="number" step="any" data-head="draftAft" value="${esc(h.draftAft)}"></label>
+        <label class="fr-field"><span>HEEL (°)</span><input type="number" step="any" data-head="heel" data-signed="1" value="${esc(h.heel === '' || h.heel == null ? 0 : h.heel)}"></label>
+      </div>
+      <div class="hint">${taken ? 'Taken ' + esc(String(plan.preSounding.updatedAt).replace('T', ' ').slice(0, 16)) + '. ' : 'Not taken yet. '}Press <b>Get from Monitoring</b> to start from the daily soundings, then re-sound the tanks and change what moved.</div>
+      </div>
+      ${c.sections.map((s) => UI.sheetTableHtml(s, view.pre.rows)).join('')}`;
+    main.appendChild(wrap);
+    UI.bindBunkerNav(main);
+    UI.bindSectionMove(wrap, view.pre.rows, () => { prePending = view.pre; navigate('bunker-pre'); });
+    if (typeof UI.bindSheetPopups === 'function') {
+      UI.bindSheetPopups(wrap, () => view.pre.rows, () => view.preComputed || computePre(), () => { refreshPre(); schedulePreSave(); });
+    }
+    wrap.addEventListener('input', (e) => {
+      const el = e.target;
+      if (el.dataset.row && el.dataset.field) {
+        const row = view.pre.rows[el.dataset.row];
+        if (!row) return;
+        const moves = el.dataset.field === 'fuelType' && UI.sectionWouldChange(view.preComputed, row, el.dataset.row, el.value);
+        if (el.dataset.field === 'reading') { row.reading = FRCore.cmToMm(el.value); row.unit = 'den15'; }
+        else if (el.dataset.field === 'unitValue') { row.unitValue = el.value; row.unit = 'den15'; }
+        else row[el.dataset.field] = el.type === 'checkbox' ? el.checked : el.value;
+        if (moves) { prePending = view.pre; navigate('bunker-pre'); return; }
+      } else if (el.dataset.head) {
+        view.pre.header[el.dataset.head] = el.value;
+      } else return;
+      refreshPre();
+      schedulePreSave();
+    });
+    document.getElementById('pre-get').onclick = async () => {
+      try { if (window.FuelReport && FuelReport.flushIfDirty) await FuelReport.flushIfDirty(); } catch (_) { /* offline */ }
+      const mon = bundle().fuelReport;
+      if (!mon) { showToast('Monitoring has no soundings yet'); return; }
+      if (taken || fromPending) {
+        if (!confirm('Replace the soundings here with the daily soundings from Monitoring?')) return;
+      }
+      prePending = preFormFrom(bundle(), JSON.parse(JSON.stringify(mon)));
+      prePending.header = { ...prePending.header, reportType: 'Pre-Bunkering' };
+      navigate('bunker-pre');
+      showToast('Soundings copied from Monitoring');
+      schedulePreSave();
+    };
+    document.getElementById('pre-save').onclick = () => { savePre().then(() => navigate('bunker-pre')).catch((err) => showToast(err.message || 'Could not save')); };
+    if (fromPending) schedulePreSave();
+    refreshPre();
+  }
+
   /* Kept apart from BunkerReports: the print-parity test reads the end of this file. */
   window.BunkerOps = {
     planViewNow: () => bpViewNow(),
@@ -519,6 +627,8 @@ const BunkerReports = (() => {
     prefillPlanView: (v) => { if (v) { view.bpView = v; view.bpViewUser = true; } },
     operationAction,
     operations: operationsList,
+    renderPre,
+    flushPre: () => (preTimer ? savePre({ draft: true, quiet: true }) : null),
     opName: () => view.opName || '',
   };
 

@@ -712,7 +712,7 @@ const PAGE_ALIASES = { bunkering: 'bunker-plan' };
  * already turns a request for them into a pointer to that menu.
  */
 const BOOT_PAGES = new Set([
-  'dashboard', 'fuel', 'lube', 'misc', 'water', 'fuel-report', 'bunker-after', 'bunker-summary', 'report',
+  'dashboard', 'fuel', 'lube', 'misc', 'water', 'fuel-report', 'bunker-pre', 'bunker-after', 'bunker-summary', 'report',
   'sounding-card', 'calibration', 'add-tank', 'vcf-wcf', 'iso8217', 'settings', 'about',
 ]);
 const BOOT_PAGE_ALIASES = { monitoring: 'fuel-report' };
@@ -1327,6 +1327,7 @@ function render() {
   else if (page === 'fuel-report') FuelReport.render(main);
   else if (page === 'bunker-plan') BunkerReports.renderPlan(main);
   else if (page === 'bunker-consumption') BunkerConsumption.render(main);
+  else if (page === 'bunker-pre') window.BunkerOps.renderPre(main);
   else if (page === 'bunker-after') BunkerReports.renderAfter(main);
   else if (page === 'bunker-summary') BunkerReports.renderSummary(main);
   else if (page === 'sounding-card') {
@@ -6290,7 +6291,7 @@ async function boot() {
     let step = 'bunker-plan';
     try {
       const w = new URLSearchParams(location.search).get('bunkerStep');
-      if (['bunker-plan', 'bunker-after', 'bunker-summary'].includes(w)) step = w;
+      if (['bunker-plan', 'bunker-pre', 'bunker-after', 'bunker-summary'].includes(w)) step = w;
     } catch { /* ignore */ }
     navigate(step);
   } else {

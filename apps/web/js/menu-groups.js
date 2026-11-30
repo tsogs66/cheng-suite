@@ -31,7 +31,7 @@
       'voyage:reference', 'voyage:guide', 'tanks:vcf-wcf', 'tanks:iso8217', 'tanks:about', 'about'] },
     { id: 'data', label: 'Data & licence', keys: ['backup', 'tanks:settings', 'license'] },
   ];
-  var PINS = [['voyage:entry', 'Log Entry'], ['tanks:fuel-report', 'Monitoring'], ['bunkerplan', 'Cons. Plan'], ['bunkeringplan', 'Bunkering']];
+  var PINS = [['voyage:entry', 'Log Entry'], ['tanks:fuel-report', 'Soundings'], ['bunkerplan', 'Cons. Plan'], ['bunkeringplan', 'Bunkering']];
   var STORE = 'chengMenuOpen';
 
   var open = '';
