@@ -27,11 +27,23 @@ html.station {
 html.station.bright {
   --bg: #e6e0d2;
   --bg-panel: #f7f3ea;
+  --bg-panel-2: #efe9db;
+  --bg-card: #efe9db;
   --ink: #e6e0d2;
   --panel: #f7f3ea;
+  --panel2: #efe9db;
   --paper: #14202b;
+  --paper-dim: #3f4f5c;
   --text: #14202b;
-  --brass: #8a5410;
+  --text-dim: #3f4f5c;   /* the night grey (#93a4b3) was 2.3:1 on the bright paper */
+  --muted: #3f4f5c;
+  --accent: #7a470a;
+  --accent-2: #0a5a66;
+  --teal: #0a5a66;
+  --line: #c9bfa8;
+  --line-strong: #b3a88f;
+  --border: #c9bfa8;
+  --brass: #7a470a;
   background-color: #e6e0d2;
   background-image:
     repeating-linear-gradient(0deg, transparent 0 27px, rgba(90, 70, 40, 0.08) 28px),
@@ -430,3 +442,54 @@ html.station:has(.bk-nav) .table-scroll thead th {
     font-size: 16px;
   }
 }
+
+/* ---- Bright theme: what the night plates left behind (found by a contrast audit of every page in every theme) ----
+   Buttons kept the dark plate while the text turned dark; sticky name cells and the phone cards kept the dark panel;
+   warning text and the chips that are on had too little contrast on the light paper. */
+html.station.bright .btn,
+html.station.bright button.btn,
+html.station.bright .btn.primary,
+html.station.bright button.btn.primary,
+html.station.bright button.primary,
+html.station.bright .home-action,
+html.station.bright button.home-action,
+html.station.bright .bn-more-item {
+  border: 1px solid #a99d82 !important;
+  border-bottom-color: #8c8168 !important;
+  background-color: #ebe5d6 !important;
+  background-image: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,0) 60%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 2px 0 #cfc6b0 !important;
+  color: #14202b !important;
+}
+html.station.bright .btn.primary,
+html.station.bright button.btn.primary,
+html.station.bright button.primary {
+  background-color: #8a5410 !important;
+  background-image: none !important;
+  border-color: #6a3f0a !important;
+  box-shadow: 0 2px 0 #5a3508 !important;
+  color: #fff !important;
+}
+html.station.bright .btn:hover,
+html.station.bright .home-action:hover { background-color: #f3eee1 !important; }
+html.station.bright .btn:disabled,
+html.station.bright .btn[disabled] { opacity: .55; }
+html.station.bright .scroll-x th.fr-tank-name,
+html.station.bright .table-scroll th.fr-tank-name,
+html.station.bright .fr-sheet th.fr-tank-name,
+html.station.bright table.fr-sheet tbody tr:nth-child(even) th.fr-tank-name { background: #f7f3ea; box-shadow: 6px 0 0 #f7f3ea; }
+html.station.bright table.fr-sheet tbody tr:nth-child(even) th.fr-tank-name { background: #efe9db; box-shadow: 6px 0 0 #efe9db; }
+html.station.bright .fr-sheet tbody tr { background-color: #f7f3ea; }
+html.station.bright .fr-sheet tbody tr:nth-child(even) td { background: rgba(0, 0, 0, 0.035); }
+html.station.bright .bp-pick-warn { color: #9a4d00; }
+html.station.bright .bp-pick.is-warn { background: rgba(217, 130, 43, 0.16); }
+html.station.bright .op-guide-chip.is-on { color: #fff; }
+html.station.bright .chip.on { color: #1f6a3a; }
+html.station.bright .hint b,
+html.station.bright p.hint b,
+html.station.bright .hint.warn,
+html.station.bright .warn { color: #8a4a00; }
+html.station.bright .scroll-x th:first-child,
+html.station.bright .scroll-x td:first-child,
+html.station.bright .table-scroll th:first-child,
+html.station.bright .table-scroll td:first-child { background-color: #f7f3ea; box-shadow: 6px 0 0 #f7f3ea; }
