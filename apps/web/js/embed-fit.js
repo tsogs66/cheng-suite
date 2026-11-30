@@ -36,7 +36,9 @@
       var top = w.getBoundingClientRect().top;
       var room = Math.floor(limit - top);
       if (room < 160) return;          /* a window too small to say: leave it to the stylesheet */
-      var want = room + 'px';
+      /* the page may itself be zoomed (ui-zoom.js): a px height is scaled by it, a measured position is not */
+      var z = parseFloat(root.style.zoom); if (!(z > 0) || !isFinite(z)) z = 1;
+      var want = Math.floor(room / z) + 'px';
       if (w.style.height !== want) { w.style.height = want; w.style.flex = '0 0 auto'; w.style.minHeight = '0'; }
     });
   }

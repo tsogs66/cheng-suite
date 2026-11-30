@@ -18,6 +18,7 @@
   function apply() {
     document.documentElement.style.zoom = level === 1 ? '' : String(level);
     document.documentElement.classList.toggle('cheng-zoomed', level !== 1);
+    fill();
     if (label) label.textContent = Math.round(level * 100) + '%';
     if (box) box.classList.toggle('on', level !== 1);
     save();
@@ -97,8 +98,22 @@
   document.addEventListener('mouseover', tip, true);
   document.addEventListener('focusin', tip, true);
 
+  /* A CSS zoom scales every px length, so with the page zoomed out to 90 % the page was only 90 % as tall as the window
+     and a band of bare background (and the clipped end of the content) showed under it. The page is kept as tall as
+     the window: its minimum height is the window height divided by the zoom. */
+  function fill() {
+    var r = document.documentElement, b = document.body;
+    var h = level === 1 ? '' : Math.ceil((window.innerHeight || 0) / level) + 'px';
+    if (level !== 1 && !(window.innerHeight > 0)) return;
+    r.style.minHeight = h;
+    if (b) b.style.minHeight = h;
+  }
+  window.addEventListener('resize', fill);
+  window.addEventListener('orientationchange', function () { setTimeout(fill, 60); setTimeout(fill, 400); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fill);
+
   level = read();
   if (level !== 1) document.documentElement.style.zoom = String(level);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { build(); fill(); }); else { build(); fill(); }
   window.ChengUiZoom = { set: setLevel, get: function () { return level; }, step: step };
 })();
