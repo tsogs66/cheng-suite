@@ -158,3 +158,12 @@ process.exit(fails ? 1 : 0);
   ok(/s\.logEntryId \? logList\.filter/.test(js), 'Fetch all keeps a stage already taken from a log entry');
   ok(!/\.table-scroll\{[^}]*max-height:\s*(460|min)/.test(html), 'tables are not capped to a box that scrolls up and down');
 })();
+
+(function () {
+  const fs = require('fs'); const path = require('path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'modules/voyage/www/voyage_manager.html'), 'utf8');
+  const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) process.exitCode = 1; };
+  ok(/function saveCoDraft/.test(html) && /function restoreCoDraft/.test(html), 'the changeover calculator keeps what was typed');
+  ok(/id="btnCoClear"/.test(html) && /localStorage\.removeItem\(coDraftKey\(\)\)/.test(html), 'and forgets it only when the user clears it');
+  ok(/function renderChangeoverLog\(\)\{\s*try\{ restoreCoDraft/.test(html), 'the figures come back when the ECA page opens');
+})();

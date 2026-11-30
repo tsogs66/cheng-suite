@@ -4814,6 +4814,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         <div class="field"><label>ECA boundary — planned crossing</label><input type="datetime-local" id="co_ecaAt"></div>
         <div class="field"><label>Safety margin (hours)</label><input type="number" step="0.25" min="0" id="co_margin" value="1"></div>
         <div class="field" style="align-self:end;"><button type="button" class="primary small" id="btnCoCalc" style="width:100%;">Calculate</button></div>
+        <div class="field" style="align-self:end;"><button type="button" class="ghost small" id="btnCoClear" style="width:100%;" title="Empty every figure on this page">Clear all figures</button></div>
       </div>
       <details id="coConsumersBox" style="margin:10px 0;">
         <summary>Per-consumer windows (optional)</summary>
@@ -15080,9 +15081,11 @@ function renderCoConsumerTable(res){
   }</tbody></table></div>`;
 }
 
-document.getElementById('btnCoAddConsumer')?.addEventListener('click', ()=>{
+document.getElementById('btnCoAddConsumer')?.addEventListener('click', async ()=>{
   changeoverConsumers().push({ id: 'cc-' + Date.now().toString(36), name: '', volumeM3: null, consMtHr: null });
   renderCoConsumerRows();
+  try { saveCoDraft(); } catch (_) { /* ignore */ }
+  try { await saveSetup(); } catch (_) { /* the page reports save failures elsewhere */ }
 });
 document.getElementById('coConsumerRows')?.addEventListener('input', (e)=>{
   const row = e.target.closest('[data-co-consumer]');
@@ -15100,6 +15103,7 @@ document.getElementById('coConsumerRows')?.addEventListener('click', async (e)=>
   state.setup.changeoverConsumers = changeoverConsumers().filter((_, i) => i !== Number(del.getAttribute('data-co-del')));
   renderCoConsumerRows();
   renderChangeover();
+  try { saveCoDraft(); } catch (_) { /* ignore */ }
   try { await saveSetup(); } catch (_) { /* ignore */ }
 });
 
@@ -16781,6 +16785,55 @@ document.getElementById('btnPmsPrint')?.addEventListener('click', ()=>{
   .forEach(id => document.getElementById(id)?.addEventListener('input', renderChangeover));
 document.getElementById('btnCoCalc')?.addEventListener('click', renderChangeover);
 
+/* The calculator keeps what was typed — the figures, the planned crossing, the
+   port call — on this device until "Clear all figures" is pressed.
+   (The per-consumer rows already live in the ship's setup.) */
+const CO_DEFAULTS = {};
+document.querySelectorAll('#changeoverPanel [id^="co_"]').forEach(el => { CO_DEFAULTS[el.id] = el.value; });
+function coDraftKey(){ return 'chengCoDraft'; }   /* one draft per device: the ship id is not known yet when the page first opens */
+function saveCoDraft(){
+  try{
+    const o = {};
+    document.querySelectorAll('#changeoverPanel [id^="co_"]').forEach(el => { o[el.id] = el.value; });
+    o.__consumers = changeoverConsumers();
+    localStorage.setItem(coDraftKey(), JSON.stringify(o));
+  }catch(_e){ /* storage unavailable: the figures just are not kept */ }
+}
+let _coDraftRestoredFor = null;
+function restoreCoDraft(){
+  const key = coDraftKey();
+  if (_coDraftRestoredFor === key) return;
+  _coDraftRestoredFor = key;
+  let o = null;
+  try{ o = JSON.parse(localStorage.getItem(key) || 'null'); }catch(_e){ o = null; }
+  if (!o || typeof o !== 'object') return;
+  if (Array.isArray(o.__consumers) && o.__consumers.length && !changeoverConsumers().length){
+    state.setup.changeoverConsumers = o.__consumers;
+    renderCoConsumerRows();
+  }
+  Object.keys(o).forEach(id => {
+    const el = document.getElementById(id);
+    if (el && /^co_/.test(id) && typeof o[id] === 'string') el.value = o[id];
+  });
+  try{ renderChangeover(); }catch(_e){}
+  try{ if (document.getElementById('co_euArrive')?.value && document.getElementById('co_euDepart')?.value) document.getElementById('btnCoEu')?.click(); }catch(_e){}
+}
+document.getElementById('changeoverPanel')?.addEventListener('input', saveCoDraft);
+document.getElementById('changeoverPanel')?.addEventListener('change', saveCoDraft);
+document.getElementById('btnCoClear')?.addEventListener('click', async ()=>{
+  if (!confirm('Clear every figure in the changeover calculator, including the consumer list?')) return;
+  document.querySelectorAll('#changeoverPanel [id^="co_"]').forEach(el => { el.value = Object.prototype.hasOwnProperty.call(CO_DEFAULTS, el.id) ? CO_DEFAULTS[el.id] : ''; });
+  /* Limit, density, margin and reserve go back to their usual values; the rest is emptied. */
+  ['co_sHigh','co_sLow','co_volume','co_consMtHr','co_ecaAt','co_lsOnBoard','co_ecaHours','co_euArrive','co_euDepart','co_euCons','co_euBack'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  state.setup.changeoverConsumers = [];
+  renderCoConsumerRows();
+  try{ localStorage.removeItem(coDraftKey()); }catch(_e){}
+  _lastChangeover = null; _lastCoFuelCheck = null; _lastCoEu = null;
+  try{ renderChangeover(); }catch(_e){}
+  const eu = document.getElementById('coEuResult'); if (eu) eu.textContent = 'Fill the arrival, the departure and the port consumption.';
+  try{ await saveSetup(); }catch(_e){}
+});
+
 /* The window the calculator worked out belongs in Voyage Setup, which is what
    the noon and ECA sheets print from — retyping it is how the two end up
    disagreeing. Only the times are copied; the grade and ROB stay the
@@ -16967,6 +17020,7 @@ function changeoverLogApi(){
 }
 
 function renderChangeoverLog(){
+  try{ restoreCoDraft(); }catch(_e){}   /* the calculator above keeps its figures; this runs each time the ECA page opens */
   const host = document.getElementById('changeoverLogHost');
   if (!host || !window.FuelChangeoverLog) return;
   if (!_changeoverLogUi) _changeoverLogUi = FuelChangeoverLog.mount(host, changeoverLogApi());
