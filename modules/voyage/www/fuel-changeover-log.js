@@ -594,7 +594,7 @@
       return logList.filter(function (x) { return x.operation === ECA_STAGE_OPS[no]; });
     }
     function logLabel(x) {
-      return x.date + ' ' + x.time + (x.totalCons == null ? '' : ' · ' + fmt(x.totalCons) + ' MT');
+      return (x.legLabel ? x.legLabel + ' · ' : '') + x.date + ' ' + x.time + (x.totalCons == null ? '' : ' · ' + fmt(x.totalCons) + ' MT');
     }
     /** Copy a log entry's time, position and total consumption into a stage. */
     function applyLogEntry(st, x) {
@@ -767,7 +767,10 @@
       if (act === 'fetchall') {
         logList = api.logEntries ? (api.logEntries() || []) : [];
         rec.stages.forEach(function (s) {
-          var c = logChoices(s.no)[0];
+          /* A stage already taken from a log entry keeps it, even when that entry is on an
+             earlier voyage leg; only the stages still open are filled, from the newest report. */
+          var own = s.logEntryId ? logList.filter(function (x) { return x.id === s.logEntryId; })[0] : null;
+          var c = own || logChoices(s.no)[0];
           if (c) applyLogEntry(s, c);
         });
         persist(rec); render(); return;

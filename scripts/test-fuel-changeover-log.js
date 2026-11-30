@@ -144,3 +144,17 @@ console.log('\nhand-over to the e-ORB Part III C item 4 (Panama)');
 
 console.log(fails ? `\nFAILED — ${fails} of ${checks} checks` : `\nPASSED — ${checks} checks`);
 process.exit(fails ? 1 : 0);
+
+/* An ECA passage can run across a voyage leg change (entry on 67B, exit on 67L):
+   the log offers earlier legs' ECA reports, and "Fetch all" keeps a stage already
+   taken from one. Checked against the page source so the wiring cannot be dropped. */
+(function () {
+  const fs = require('fs'); const path = require('path');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'modules/voyage/www/voyage_manager.html'), 'utf8');
+  const js = fs.readFileSync(path.join(__dirname, '..', 'modules/voyage/www/fuel-changeover-log.js'), 'utf8');
+  const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) process.exitCode = 1; };
+  ok(/function refreshPriorLegEcaEntries/.test(html) && /\.concat\(earlier\)/.test(html), 'the ECA log offers reports from earlier voyage legs');
+  ok(/refreshPriorLegEcaEntries\(\)\.then/.test(html), 'the earlier legs are read when the record is drawn');
+  ok(/s\.logEntryId \? logList\.filter/.test(js), 'Fetch all keeps a stage already taken from a log entry');
+  ok(!/\.table-scroll\{[^}]*max-height:\s*(460|min)/.test(html), 'tables are not capped to a box that scrolls up and down');
+})();

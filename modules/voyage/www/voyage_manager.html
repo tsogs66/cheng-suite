@@ -1207,7 +1207,8 @@
   thead th{text-align:left; font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:0.05em; text-transform:uppercase; color:var(--brass); border-bottom:1px solid var(--line-strong); padding:6px 7px; white-space:nowrap; position:sticky; top:0; background:var(--panel2);}
   tbody td{padding:6px 7px; border-bottom:1px solid var(--line); color:var(--paper); white-space:nowrap;}
   tbody tr:hover{background:rgba(255,255,255,0.03);}
-  .table-scroll{overflow-x:auto; max-height:460px; overflow-y:auto;}
+  /* Tables are shown in full length: they scroll sideways when wide, never up and down inside their own box (the page scrolls). */
+  .table-scroll{overflow-x:auto; max-height:none; overflow-y:visible;}
   /* The Fuel, Lube & Water ROB table of the watch is shown in full: no box of its own to scroll inside the page. */
   .table-scroll.vs-rob-scroll, html .table-scroll.vs-rob-scroll { max-height:none !important; overflow:visible !important; -webkit-mask-image:none !important; mask-image:none !important; }
   .vs-rob-scroll thead th, .vs-rob-scroll tbody th, .vs-rob-scroll tbody td { position:static !important; box-shadow:none !important; }
@@ -2037,7 +2038,7 @@
     #logEntryFormPanel .log-meta-row .field.span2{grid-column:auto;}
     .stat-strip.cols5{grid-template-columns:repeat(3,1fr);}
     .gauge-grid.cols4,.gauge-grid.cols5{grid-template-columns:repeat(3,1fr);}
-    .table-scroll{max-height:min(55vh, 520px); -webkit-overflow-scrolling:touch;}
+    .table-scroll{max-height:none; -webkit-overflow-scrolling:touch;}
     #voyageSummaryPanel .form-grid.cols5{grid-template-columns:repeat(3, minmax(0, 1fr));}
     #vsCylFields.unit-group.cols6{grid-template-columns:repeat(3, minmax(0, 1fr));}
     #vsTurboScavRow.unit-group.cols3:not(.no-turbos){
@@ -2172,7 +2173,7 @@
   html.compact-phone .bn-item{min-height:42px; font-size:12px; gap:1px; padding:3px 1px 2px;}
   html.short-viewport .bn-item svg,
   html.compact-phone .bn-item svg{width:17px; height:17px;}
-  html.short-viewport .table-scroll{max-height:min(42vh, 280px);}
+  html.short-viewport .table-scroll{max-height:none;}
   html.short-viewport .footer-note,
   html.compact-phone .footer-note{display:none;}
   html.compact-phone .panel{padding:8px 9px; margin-bottom:8px;}
@@ -2261,7 +2262,7 @@
   html.short-viewport.landscape-view .nv-leg-dialog .field-dest input{
     min-height:56px !important; font-size:18px !important; padding:16px !important;
   }
-  html.short-viewport.landscape-view .table-scroll{max-height:min(42vh, 280px); -webkit-overflow-scrolling:touch;}
+  html.short-viewport.landscape-view .table-scroll{max-height:none; -webkit-overflow-scrolling:touch;}
   html.short-viewport.landscape-view .bottom-nav{
     padding:2px 4px calc(2px + env(safe-area-inset-bottom, 0px));
   }
@@ -2386,7 +2387,7 @@
     .stat-strip.cols5{grid-template-columns:repeat(5,1fr);}
     .gauge-grid.cols4{grid-template-columns:repeat(4,1fr);}
     .gauge-grid.cols5{grid-template-columns:repeat(5,1fr);}
-    .table-scroll{max-height:min(58vh, 480px);}
+    .table-scroll{max-height:none;}
     .bunker-plan-grid{grid-template-columns:1fr 1fr; gap:14px;}
   }
   /* JS class mirror — fires when media query does not (wide Android WebView / AIO) */
@@ -16847,11 +16848,51 @@ function changeoverTanks(){
 
 /** The voyage log's ECA reports, newest first: when each was made, where, and what
  *  the ship burned in it. This is what the changeover log fetches its stages from. */
+/* ECA reports made on earlier voyage legs. An ECA passage often spans a leg
+   change (entry on 67B, exit on 67L), and the record stays open across it, so the
+   earlier leg's reports are offered too. Read from the saved legs, then cached
+   until the leg pool is invalidated. */
+let _priorEcaCache = { pool: null, list: [] };
+function priorLegEcaEntries(){ return _priorEcaCache.list; }
+async function refreshPriorLegEcaEntries(){
+  let pool = null;
+  try{ pool = await loadRangeLegPool(); }catch(_e){ return false; }
+  if (!pool || _priorEcaCache.pool === pool) return false;
+  const ops = ecaOperationNames();
+  const out = [];
+  (pool.legs || []).forEach(leg => {
+    if (leg.active || !leg.pack) return;
+    try{
+      withLegState(leg.pack, () => {
+        let rows = [];
+        try{ rows = computeDerived().rows || []; }catch(_e){ rows = []; }
+        const byId = new Map(rows.map(r => [r.id, r]));
+        (state.entries || []).forEach(e => {
+          if (!e || !ops.includes(canonicalOperation(e.operation))) return;
+          const r = byId.get(e.id);
+          const total = r && r.total != null && isFinite(r.total) ? Math.round(r.total * 1000) / 1000 : null;
+          const dt = String(e.datetime || '');
+          out.push({
+            id: e.id, operation: canonicalOperation(e.operation), datetime: dt,
+            date: dt.slice(0, 10), time: dt.slice(11, 16),
+            offsetMin: e.tzOffsetMin != null ? e.tzOffsetMin : 0,
+            position: e.ecaPosition || null, totalCons: total, legLabel: leg.label
+          });
+        });
+      });
+    }catch(_e){ /* a leg that cannot be read is left out */ }
+  });
+  _priorEcaCache = { pool, list: out };
+  return true;
+}
+
 function changeoverLogEntries(){
   const ops = ecaOperationNames();
   let rows = [];
   try { rows = computeDerived().rows || []; } catch (_e) { rows = []; }
   const byId = new Map(rows.map(r => [r.id, r]));
+  const here = new Set((state.entries || []).map(e => e && e.id));
+  const earlier = priorLegEcaEntries().filter(x => !here.has(x.id));
   return (state.entries || [])
     .filter(e => e && ops.includes(canonicalOperation(e.operation)))
     .sort((a, b) => String(b.datetime).localeCompare(String(a.datetime)))
@@ -16866,7 +16907,9 @@ function changeoverLogEntries(){
         position: e.ecaPosition || null,
         totalCons: total
       };
-    });
+    })
+    .concat(earlier)
+    .sort((a, b) => String(b.datetime || (b.date + 'T' + b.time)).localeCompare(String(a.datetime || (a.date + 'T' + a.time))));
 }
 
 function changeoverLogApi(){
@@ -16928,6 +16971,8 @@ function renderChangeoverLog(){
   if (!host || !window.FuelChangeoverLog) return;
   if (!_changeoverLogUi) _changeoverLogUi = FuelChangeoverLog.mount(host, changeoverLogApi());
   else _changeoverLogUi.render();
+  /* Pick up the earlier legs' ECA reports, then draw again once, if there are any. */
+  refreshPriorLegEcaEntries().then(changed => { if (changed && _changeoverLogUi) _changeoverLogUi.render(); }).catch(()=>{});
 }
 
 document.getElementById('btnCoToRecord')?.addEventListener('click', async ()=>{
