@@ -125,6 +125,7 @@ function measure() {
   return {
     clipped: fr ? Math.max(0, Math.round(fr.bottom - limit)) : 0,
     hasFrame: !!fr,
+    gap: fr ? Math.round(limit - fr.bottom) : null,
     overlaps,
     sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     panesScroll: [...document.querySelectorAll('.home-pane')].every((e) => getComputedStyle(e).overflowY !== 'hidden' || document.documentElement.classList.contains('phone-panes') === false),
@@ -173,6 +174,7 @@ function measure() {
         const tag = v.id + ' ' + pg.id;
         if (pg.module !== 'home') check(tag + ' embedded page is shown', m.hasFrame);
         check(tag + ' frame ends inside the screen', m.clipped <= 2, m.clipped + 'px cut off');
+        if (pg.module !== 'home' && m.hasFrame) check(tag + ' no dead band under the page', m.gap == null || m.gap <= 6, m.gap + 'px gap above the bottom bar');
         check(tag + ' header parts do not overlap', m.overlaps.length === 0, m.overlaps.join(', '));
         check(tag + ' no sideways scroll', m.sideways <= 1, m.sideways + 'px');
         check(tag + ' home panes can scroll', m.panesScroll);

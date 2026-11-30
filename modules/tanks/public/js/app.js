@@ -6542,7 +6542,8 @@ document.addEventListener('DOMContentLoaded', boot);
     try{
       var w = window.innerWidth || 0, h = window.innerHeight || 0;
       var touch = document.documentElement.classList.contains('use-bottom-nav');
-      document.documentElement.classList.toggle('tablet-rail', !!(touch && w > h && w >= 600 && w < 1366 && h >= 500));
+      /* Inside ChEng AIO the shell owns the navigation; the frame's own height changes with the keyboard and the header. */
+      document.documentElement.classList.toggle('tablet-rail', !!(touch && !isAioEmbedded() && w > h && w >= 600 && w < 1366 && h >= 500));
     }catch(_e){}
   }
   apply();

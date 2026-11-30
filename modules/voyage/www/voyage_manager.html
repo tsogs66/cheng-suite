@@ -1208,6 +1208,9 @@
   tbody td{padding:6px 7px; border-bottom:1px solid var(--line); color:var(--paper); white-space:nowrap;}
   tbody tr:hover{background:rgba(255,255,255,0.03);}
   .table-scroll{overflow-x:auto; max-height:460px; overflow-y:auto;}
+  /* The Fuel, Lube & Water ROB table of the watch is shown in full: no box of its own to scroll inside the page. */
+  .table-scroll.vs-rob-scroll, html .table-scroll.vs-rob-scroll { max-height:none !important; overflow:visible !important; -webkit-mask-image:none !important; mask-image:none !important; }
+  .vs-rob-scroll thead th, .vs-rob-scroll tbody th, .vs-rob-scroll tbody td { position:static !important; box-shadow:none !important; }
   /* A table that scrolls sideways fades at the edge it continues past, so a clipped column
      reads as "more this way" rather than as missing data. The class is set by a small script. */
 
@@ -4581,7 +4584,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
           </div>
         </div>
         <h3 class="sub">Fuel, Lube &amp; Water ROB — Previous / Received / Consumption / R.O.B.</h3>
-        <div class="table-scroll">
+        <div class="table-scroll vs-rob-scroll">
           <table>
             <thead><tr><th></th><th>Previous</th><th>Received</th><th>Consumption</th><th>R.O.B.</th></tr></thead>
             <tbody id="vsRobBody"></tbody>
@@ -41177,7 +41180,8 @@ function askText(opts){
       var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')
         || window.matchMedia('(hover: none) and (pointer: coarse)').matches;
       var touchNav = document.documentElement.classList.contains('use-bottom-nav');
-      document.documentElement.classList.toggle('tablet-rail', !!(touchNav && w > h && w >= 600 && w < 1366 && h >= 500));
+      /* Inside ChEng AIO the shell owns the navigation (no rail here), and the frame's own height changes with the keyboard and the header. */
+      document.documentElement.classList.toggle('tablet-rail', !!(touchNav && !document.documentElement.classList.contains('chengaio-embed') && w > h && w >= 600 && w < 1366 && h >= 500));
     }catch(_e){}
   }
   apply();
