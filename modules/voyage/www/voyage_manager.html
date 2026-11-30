@@ -2687,6 +2687,23 @@
   html.spares-embed body { padding-bottom: 0 !important; }
   html.spares-embed .page:not(#page-spares) { display: none !important; }
   html.spares-embed #page-spares { display: block !important; }
+  /* Log Entry as four steps (Data & flowmeter, Consumption / ROB, Parameters, Save & print). The page is one live form:
+     a step only hides the blocks that belong to the others, so a value changed in one step is still what every other step reads. */
+  .es-bar { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 12px; position:sticky; top:0; z-index:5; padding:6px 0; background:var(--bg, transparent); }
+  .es-btn { flex:1 1 140px; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px 12px;
+    border:1px solid var(--border, #345); border-radius:8px; background:var(--panel, #13202b); color:inherit; font:inherit; font-weight:700; cursor:pointer; }
+  .es-btn .es-n { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:rgba(127,127,127,.28); font-size:12px; }
+  .es-btn.is-on { background:var(--accent, #c4842a); color:#101820; border-color:var(--accent, #c4842a); }
+  .es-btn.is-off { opacity:.62; }
+  .es-btn .es-mark { font-size:12px; }
+  .es-note { margin:0 0 12px; }
+  .es-nav { display:flex; gap:10px; align-items:center; justify-content:space-between; margin:14px 0; flex-wrap:wrap; }
+  .es-nav .es-hint { flex:1 1 220px; text-align:center; font-size:13px; opacity:.8; }
+  #page-entry.es-1 [data-st]:not([data-st~="1"]),
+  #page-entry.es-2 [data-st]:not([data-st~="2"]),
+  #page-entry.es-3 [data-st]:not([data-st~="3"]),
+  #page-entry.es-4 [data-st]:not([data-st~="4"]) { display:none !important; }
+  @media print { .es-bar, .es-nav, .es-note { display:none !important; } #page-entry [data-st] { display:revert !important; } }
   /* ChEng AIO Home tabs (Voyage, Fuel, Engine) show this page inside the dashboard: no title bar or menus, and each tab
      shows its own part of the page. Voyage = the Summary without the engine figures, Engine = only those, Fuel = the R.O.B. page. */
   html.home-view .masthead, html.home-view #tabs, html.home-view .bottom-nav, html.home-view #bnMoreSheet,
@@ -9843,6 +9860,9 @@ async function loadVesselFromDb(vesselId){
 function openWorkDraftKey(vesselId){
   return 'openWorkDraft:' + (vesselId || '');
 }
+function openWorkMirrorKey(vesselId){
+  return 'openWorkMirror:' + (vesselId || '');
+}
 
 function readFormFields(root, accept){
   const fields = {};
@@ -9940,6 +9960,8 @@ async function forgetOpenWorkDraft(vesselId){
 async function clearLogFromOpenWorkDraft(vesselId){
   const vid = vesselId || state.activeVesselId;
   if (!vid) return;
+  try { localStorage.removeItem(openWorkMirrorKey(vid)); } catch (_) {}
+  esVsDirty = false;
   let row = null;
   try { row = await dbGet('meta', openWorkDraftKey(vid)); } catch (_) { return; }
   const draft = row && row.value;
@@ -9974,7 +9996,14 @@ async function restoreOpenWorkDraft(vesselId){
   if (!vid) return false;
   let row = null;
   try { row = await dbGet('meta', openWorkDraftKey(vid)); } catch (_) { return false; }
-  const draft = row && row.value;
+  let draft = row && row.value;
+  /* The copy written synchronously as the program closes is newer than the database row when the close beat the database. */
+  try {
+    const mir = JSON.parse(localStorage.getItem(openWorkMirrorKey(vid)) || 'null');
+    if (mir && mir.log && (!draft || String(mir.savedAt || '') > String(draft.savedAt || ''))){
+      draft = Object.assign({}, draft || {}, { log: mir.log, savedAt: mir.savedAt });
+    }
+  } catch (_) { /* storage blocked */ }
   if (!draft) return false;
   let keptLog = false;
   if (draft.log && draft.log.fields && openLogDraftMatchesLeg(draft.log)){
@@ -9984,6 +10013,27 @@ async function restoreOpenWorkDraft(vesselId){
     applyFormFields(draft.log.fields);
     logFormDirty = true;
     try { updateLivePreview(); } catch (_) {}
+    /* An entry that was open in Consumption / ROB, Parameters or Save & print opens again, with what was typed in it. */
+    if (draft.log.vsEntryId && (state.entries || []).some(e => e.id === draft.log.vsEntryId)){
+      try {
+        window.__quietOpenVs = true;
+        openVoyageSummary(draft.log.vsEntryId);
+      } catch (_) { /* the summary is rebuilt from the entry when it is opened by hand */ }
+      finally { window.__quietOpenVs = false; }
+      if (draft.log.vsFields){
+        const before = {};
+        Object.keys(draft.log.vsFields).forEach((id) => { const el = document.getElementById(id); if (el) before[id] = el.value; });
+        applyFormFields(draft.log.vsFields);
+        /* the figures that follow from what was typed are worked out again */
+        Object.keys(draft.log.vsFields).forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && !el.readOnly && !el.disabled && before[id] !== el.value) el.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        esVsDirty = true;
+      }
+    }
+    try { updateEntryActionButtons(); } catch (_) {}
+    if (draft.log.step) esSetStep(draft.log.step, { quiet: true });
     keptLog = true;
   }
   if (draft.orb){
@@ -24796,8 +24846,11 @@ function openVoyageSummary(entryId){
   renderVsEntryContext(entry);
   document.getElementById('voyageSummaryPanel').style.display = '';
   applyLogEntryUnits(document.getElementById('page-entry'));
-  switchTab('entry');
-  document.getElementById('voyageSummaryPanel').scrollIntoView({behavior:'smooth', block:'start'});
+  /* Restoring unsaved work at start-up opens the summary quietly: it must not pull the user to this tab. */
+  if (!window.__quietOpenVs){
+    switchTab('entry');
+    document.getElementById('voyageSummaryPanel').scrollIntoView({behavior:'smooth', block:'start'});
+  }
 }
 
 /** Live cons by fuel/lube grade from Voyage Summary unit/misc/FW fields + current entry machinery types. */
@@ -29258,6 +29311,236 @@ window.addEventListener('storage', (e)=>{ if (e.key === RECEIPT_INBOX_KEY) impor
 document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) importReceiptInbox().catch(()=>{}); });
 window.addEventListener('focus', ()=>{ importReceiptInbox().catch(()=>{}); });
 setInterval(()=>{ importReceiptInbox().catch(()=>{}); }, 4000);
+
+/* ---------------- Log Entry as four steps ----------------
+   1 Data & flowmeter · 2 Consumption / ROB · 3 Parameters · 4 Save & print.
+   The page stays one live form; a step hides the blocks of the other steps, so an edit made in one step is what every other step
+   reads and the figures that follow from it are worked out as before. The step, what was typed and the entry that was open are kept
+   as the work goes on (and as the program closes), and come back when it is opened again. */
+var esStep = 1;
+var esVsDirty = false;
+var esTagged = false;
+const ES_STEPS = [
+  { n: 1, label: 'Data & flowmeter', hint: 'Date, flowmeters and revolution counter. Add Entry files the watch.' },
+  { n: 2, label: 'Consumption / ROB', hint: 'Fuel consumption, misc., fresh water and the R.O.B. of this watch.' },
+  { n: 3, label: 'Parameters', hint: 'Distance, RPM, weather, cylinder readings, ECA, generators and boiler.' },
+  { n: 4, label: 'Save & print', hint: 'Remarks, photo, then save and print.' },
+];
+function esStepKey(){ return 'chengLogEntryStep'; }
+function esSummaryOpen(){ try { return !!isVoyageSummaryOpen(); } catch (_) { return false; } }
+function esTagBlocks(){
+  const page = document.getElementById('page-entry');
+  const panel = document.getElementById('logEntryFormPanel');
+  const sum = document.getElementById('voyageSummaryPanel');
+  if (!page || !panel || !sum) return false;
+  const st = (el, v) => { if (el && !el.dataset.st) el.dataset.st = v; };
+  const txt = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim();
+  const starts = (el, t) => txt(el).indexOf(t) === 0;
+  /* step 1 */
+  [...page.children].forEach((c) => { if (c.querySelector && c.querySelector('#in_selectEntry') && c.classList.contains('panel')) st(c, '1'); });
+  st(document.getElementById('lastEntryPanel'), '1');
+  st(document.getElementById('lastEntryRef'), '1');
+  [...panel.children].forEach((c) => {
+    if (c.id === 'logEntryPreviewBlock') { st(c, '1 2 3 4'); return; }
+    if (c.id === 'logEntryTitle' || (c.querySelector && c.querySelector('#logEntryTitle'))) return;
+    if (c.classList.contains('field-legend')) return;
+    if (c.getAttribute && c.getAttribute('role') === 'dialog') return;
+    st(c, '1');
+  });
+  /* steps 2 to 4: the blocks of the open entry's summary */
+  [...sum.children].forEach((c) => {
+    if (c.id === 'vsRunBlock' || c.id === 'vsSeaReportBlock' || c.id === 'vsEcaBlock' || c.classList.contains('vs-weather-others-row')) st(c, '3');
+    else if (c.id === 'vsRemarksPanel' || c.id === 'vsPhotoPanel' || c.id === 'vsBottomActions') st(c, '4');
+    else if (c.id === 'vsReferenceBlock' || c.classList.contains('panel-head') || c.id === 'vsEntryContext' || c.id === 'vsMeStoppedNote' || c.classList.contains('field-legend')) st(c, '2');
+    else if (c.tagName === 'DETAILS') st(c, '3');
+    else if (c.classList.contains('panel') && starts(c, 'Fuel Cons.')) st(c, '2');
+    else if (c.classList.contains('panel') && starts(c, 'Generators')) st(c, '3');
+    else if (c.classList.contains('hint')) st(c, '4');
+  });
+  [...page.children].forEach((c) => {
+    if (c.dataset && c.dataset.st) return;
+    if (c.tagName === 'DETAILS' && /Print History/i.test(txt(c))) st(c, '4');
+    else if (c.classList && c.classList.contains('vs-fold-body') && /A print is saved here/i.test(txt(c))) st(c, '4');
+  });
+  return true;
+}
+function esTag(){
+  if (esTagged) return;
+  const page = document.getElementById('page-entry');
+  if (!page || !esTagBlocks()) return;
+  /* blocks added to the page after start-up (folds, capture buttons) belong to a step too */
+  try {
+    let queued = false;
+    const again = () => { if (queued) return; queued = true; Promise.resolve().then(() => { queued = false; esTagBlocks(); }); };
+    const mo = new MutationObserver(again);
+    [page, document.getElementById('logEntryFormPanel'), document.getElementById('voyageSummaryPanel')].forEach((n) => { if (n) mo.observe(n, { childList: true }); });
+  } catch (_) { /* old browser: the blocks present at start-up are tagged */ }
+  /* the bar and the Back / Next row */
+  const bar = document.createElement('nav');
+  bar.id = 'entrySteps';
+  bar.className = 'es-bar no-print';
+  bar.setAttribute('aria-label', 'Log entry steps');
+  bar.innerHTML = ES_STEPS.map((x) => `<button type="button" class="es-btn" data-es="${x.n}" title="${x.hint}"><span class="es-n">${x.n}</span>${x.label}<span class="es-mark" aria-hidden="true"></span></button>`).join('');
+  page.insertBefore(bar, page.firstChild);
+  const note = document.createElement('div');
+  note.id = 'esNote';
+  note.className = 'panel es-note no-print';
+  note.hidden = true;
+  note.innerHTML = '<b>This step belongs to a saved watch.</b> Fill in step 1 and press <b>Add Entry</b> (or choose a saved entry there); the figures of that watch then appear here.';
+  bar.insertAdjacentElement('afterend', note);
+  const stale = document.createElement('div');
+  stale.id = 'esStale';
+  stale.className = 'panel es-note no-print';
+  stale.hidden = true;
+  stale.innerHTML = '<b>Step 1 has changes that are not filed yet.</b> The figures here are those of the saved watch. <button type="button" class="btn primary small" id="esUpdate">Update Entry</button> recalculates this step with them.';
+  note.insertAdjacentElement('afterend', stale);
+  stale.querySelector('#esUpdate').onclick = () => { saveLogEntryFromForm({ interactive: true }).catch((err) => alert(err && err.message ? err.message : err)); };
+  const nav = document.createElement('div');
+  nav.id = 'esNav';
+  nav.className = 'es-nav no-print';
+  nav.innerHTML = '<button type="button" class="btn" id="esBack">‹ Back</button><span class="es-hint" id="esHint"></span><button type="button" class="btn primary" id="esNext">Next ›</button>';
+  page.appendChild(nav);
+  bar.addEventListener('click', (e) => { const b = e.target.closest('[data-es]'); if (b) esSetStep(Number(b.dataset.es)); });
+  nav.querySelector('#esBack').onclick = () => esSetStep(esStep - 1);
+  nav.querySelector('#esNext').onclick = () => esSetStep(esStep + 1);
+  esTagged = true;
+}
+function esRender(){
+  esTag();
+  const page = document.getElementById('page-entry');
+  if (!page || !esTagged) return;
+  [1, 2, 3, 4].forEach((n) => page.classList.toggle('es-' + n, n === esStep));
+  const open = esSummaryOpen();
+  page.querySelectorAll('#entrySteps .es-btn').forEach((b) => {
+    const n = Number(b.dataset.es);
+    b.classList.toggle('is-on', n === esStep);
+    b.classList.toggle('is-off', n > 1 && !open);
+    if (n === esStep) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    const mark = b.querySelector('.es-mark');
+    if (mark) mark.textContent = (n > 1 && open && n < esStep) ? '✓' : '';
+  });
+  const note = document.getElementById('esNote');
+  if (note) note.hidden = !(esStep > 1 && !open);
+  esUpdateStale();
+  const back = document.getElementById('esBack');
+  const next = document.getElementById('esNext');
+  const hint = document.getElementById('esHint');
+  if (back) back.disabled = esStep <= 1;
+  if (next) next.hidden = esStep >= 4;
+  if (hint) hint.textContent = ES_STEPS[esStep - 1].hint;
+}
+function esSetStep(n, opts){
+  n = Math.max(1, Math.min(4, Number(n) || 1));
+  esStep = n;
+  try { localStorage.setItem(esStepKey(), String(n)); } catch (_) { /* storage blocked */ }
+  esRender();
+  if (!(opts && opts.quiet)){
+    try { document.getElementById('entrySteps').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (_) {}
+    esScheduleAutosave();
+  }
+}
+/* Step 1 is the source of the figures in the other steps. What is typed there that the open watch does not have yet is said in
+   steps 2 to 4 (with a button to file it). */
+var esBaseFields = null;
+function esFormSnapshot(){ return JSON.stringify(readFormFields(document.getElementById('logEntryFormPanel'))); }
+function esUpdateStale(){
+  const el = document.getElementById('esStale');
+  if (!el) return;
+  let stale = false;
+  if (esStep > 1 && esSummaryOpen() && esBaseFields != null && typeof editingId !== 'undefined' && editingId){
+    try { stale = esFormSnapshot() !== esBaseFields; } catch (_) { stale = false; }
+  }
+  el.hidden = !stale;
+}
+document.getElementById('logEntryFormPanel').addEventListener('input', () => { esUpdateStale(); });
+document.getElementById('logEntryFormPanel').addEventListener('change', () => { esUpdateStale(); });
+/* An entry is saved: carry on to the next step. */
+(function(){
+  const addSave = saveLogEntryFromForm;
+  saveLogEntryFromForm = async function(opts){
+    const ok = await addSave.apply(this, arguments);
+    if (ok && (!opts || opts.interactive !== false) && esStep === 1 && esSummaryOpen()) esSetStep(2, { quiet: true });
+    esVsDirty = false;
+    esRender();
+    return ok;
+  };
+  const open = openVoyageSummary;
+  openVoyageSummary = function(){ const r = open.apply(this, arguments); esRender(); return r; };
+  const load = loadEntryIntoForm;
+  loadEntryIntoForm = function(){
+    const r = load.apply(this, arguments);
+    esBaseFields = null;
+    setTimeout(() => { try { esBaseFields = esFormSnapshot(); esUpdateStale(); } catch (_) {} }, 400);
+    return r;
+  };
+  const close = closeVoyageSummaryPanel;
+  closeVoyageSummaryPanel = function(){ const r = close.apply(this, arguments); esRender(); return r; };
+  if (typeof saveOpenVoyageSummary === 'function'){
+    const sv = saveOpenVoyageSummary;
+    saveOpenVoyageSummary = async function(){ const r = await sv.apply(this, arguments); esVsDirty = false; esScheduleAutosave(); return r; };
+  }
+})();
+
+/* Keep the work in progress as it goes: after a short pause, and at once when the program is hidden or closed. */
+let esAutoTimer = null;
+function esCapture(){
+  const form = document.getElementById('logEntryFormPanel');
+  const open = esSummaryOpen();
+  return {
+    editingId: (typeof editingId !== 'undefined' ? editingId : null) || null,
+    fields: readFormFields(form),
+    voyageNumber: (state.setup && state.setup.voyageNumber || '').trim(),
+    condition: normalizeCondition(state.setup && state.setup.shipCondition),
+    step: esStep,
+    vsEntryId: open ? currentVsEntryId : null,
+    vsFields: open && esVsDirty ? readFormFields(document.getElementById('voyageSummaryPanel')) : null
+  };
+}
+function esHasWork(snap){
+  if (!snap) return false;
+  return !!((logFormDirty && (snap.editingId || draftHasWork(snap.fields, new Set(['in_datetime'])))) || esVsDirty);
+}
+function esFlushMirror(){
+  const vid = state && state.activeVesselId;
+  if (!vid || !_programReady) return null;
+  const snap = esCapture();
+  try {
+    if (esHasWork(snap)) localStorage.setItem(openWorkMirrorKey(vid), JSON.stringify({ savedAt: new Date().toISOString(), log: snap }));
+    else localStorage.removeItem(openWorkMirrorKey(vid));
+  } catch (_) { /* storage blocked */ }
+  return snap;
+}
+async function esAutosave(){
+  const vid = state && state.activeVesselId;
+  if (!vid || !_programReady) return;
+  const snap = esFlushMirror();
+  let old = null;
+  try { const row = await dbGet('meta', openWorkDraftKey(vid)); old = row && row.value; } catch (_) {}
+  await stashOpenWorkDraft(vid, { log: esHasWork(snap) ? snap : null, orb: old && old.orb || null });
+}
+function esScheduleAutosave(){
+  clearTimeout(esAutoTimer);
+  esAutoTimer = setTimeout(() => { esAutosave().catch(() => {}); }, 700);
+}
+(function(){
+  const page = document.getElementById('page-entry');
+  if (!page) return;
+  page.addEventListener('input', (e) => {
+    if (e.target.closest && e.target.closest('#voyageSummaryPanel')) esVsDirty = true;
+    esScheduleAutosave();
+  });
+  page.addEventListener('change', (e) => {
+    if (e.target.closest && e.target.closest('#voyageSummaryPanel')) esVsDirty = true;
+    esScheduleAutosave();
+  });
+  window.addEventListener('pagehide', () => { esFlushMirror(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden){ esFlushMirror(); esAutosave().catch(() => {}); } });
+  try {
+    const saved = Number(localStorage.getItem(esStepKey()));
+    if (saved >= 1 && saved <= 4) esStep = saved;
+  } catch (_) { /* storage blocked */ }
+  esRender();
+})();
 
 /* ---------------- server sync ---------------- */
 function ensureSyncConfig(){
