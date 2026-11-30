@@ -2031,7 +2031,7 @@
     .vs-ge-blr-inc-grid > #vsGeRuntimeFields > .unit-box{grid-row:2;}
     #vsFuelConsMiscFwRow.unit-group.cols3{grid-template-columns:repeat(2, minmax(0, 1fr));}
     #logEntryFormPanel .log-meta-row{
-      grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,0.75fr) minmax(0,1.15fr);
+      grid-template-columns:minmax(0,1.25fr) minmax(0,1.3fr) minmax(0,0.75fr) minmax(0,1.1fr);
       gap:10px 12px;
     }
     #logEntryFormPanel .log-meta-row > .field{grid-column:auto;}
@@ -2090,7 +2090,7 @@
     }
     .wrap{max-width:100%;}
     #logEntryFormPanel .log-meta-row{
-      grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,0.75fr) minmax(0,1.15fr);
+      grid-template-columns:minmax(0,1.25fr) minmax(0,1.3fr) minmax(0,0.75fr) minmax(0,1.1fr);
       gap:10px 12px;
     }
     #logEntryFormPanel .log-meta-row > .field{grid-column:auto;}
@@ -2356,7 +2356,7 @@
     #vsOthersFields .field label{font-size:12px; line-height:1.2;}
     #vsOthersFields .field input{font-size:12px; padding:6px 7px; min-height:34px;}
     #logEntryFormPanel .log-meta-row{
-      grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,0.75fr) minmax(0,1.15fr);
+      grid-template-columns:minmax(0,1.25fr) minmax(0,1.3fr) minmax(0,0.75fr) minmax(0,1.1fr);
       gap:10px 12px;
       align-items:end;
     }
@@ -2392,7 +2392,7 @@
   }
   /* JS class mirror — fires when media query does not (wide Android WebView / AIO) */
   html.vm-land-rows #logEntryFormPanel .log-meta-row{
-    grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,0.75fr) minmax(0,1.15fr);
+    grid-template-columns:minmax(0,1.25fr) minmax(0,1.3fr) minmax(0,0.75fr) minmax(0,1.1fr);
     gap:10px 12px;
     align-items:end;
   }
@@ -2471,6 +2471,19 @@
   html.vm-land-rows #vsFuelConsMiscFwRow.unit-group.cols3{
     grid-template-columns:repeat(4, minmax(0, 1fr)) !important;
     align-items:start;
+  }
+
+  /* Boiler | Incinerator | A/E 1-3 in one row at tablet widths, whichever way the tablet is held: the
+     keyboard changes the frame's shape, and the layout must not change with it. */
+  @media (min-width:640px){
+    html .vs-ge-blr-inc-grid{display:grid !important; grid-template-columns:repeat(5, minmax(0, 1fr)) !important; gap:10px; align-items:start;}
+    html .vs-ge-blr-inc-grid > .vs-blr-inc-row,
+    html .vs-ge-blr-inc-grid > #vsGeRuntimeFields{display:contents !important;}
+    html .vs-ge-blr-inc-grid > .vs-blr-inc-row .vs-blr-box,
+    html .vs-ge-blr-inc-grid > .vs-blr-inc-row .vs-inc-box,
+    html .vs-ge-blr-inc-grid > #vsGeRuntimeFields > .unit-box{grid-column:auto !important; grid-row:1 !important; min-width:0;}
+    html .vs-ge-blr-inc-grid .unit-box .field label{font-size:12px; line-height:1.2;}
+    html .vs-ge-blr-inc-grid .unit-box .field input{font-size:12px; padding:6px 7px; min-height:34px;}
   }
 
   /* Wide desktop / large tablet landscape — use more horizontal room */
@@ -4190,13 +4203,13 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <input type="hidden" id="in_rpm" value="">
 
       <div class="form-grid log-meta-row">
-        <div class="field span2"><label>Date &amp; Time (ship's clock)</label><input type="datetime-local" id="in_datetime"><div class="hint">Set the correct date/time first when inserting a missed report — meters and calculations use the previous entry before that stamp.</div></div>
-        <div class="field"><label>Time zone</label><select id="in_tzOffset"></select></div>
-        <div class="field calc"><label>Period Hrs</label><input type="text" id="in_periodHrs" readonly tabindex="-1" value="—"><div class="hint">Hours since the previous entry (after any clock change).</div></div>
         <div class="field span2"><label>Operation</label>
           <!-- Options are built from OPERATION_GROUPS so the list has one definition. -->
           <select id="in_operation"></select>
         </div>
+        <div class="field span2"><label>Date &amp; Time (ship's clock)</label><input type="datetime-local" id="in_datetime"><div class="hint">Set the correct date/time first when inserting a missed report — meters and calculations use the previous entry before that stamp.</div></div>
+        <div class="field"><label>Time zone</label><select id="in_tzOffset"></select></div>
+        <div class="field calc"><label>Period Hrs</label><input type="text" id="in_periodHrs" readonly tabindex="-1" value="—"><div class="hint">Hours since the previous entry (after any clock change).</div></div>
         <div class="field log-entry-always-hide" hidden><label>Condition</label><select id="in_condition"><option value="B">B — Ballasted</option><option value="L">L — Laden</option></select></div>
       </div>
       <div class="field-group" id="inEcaPosRow" hidden>
@@ -12711,9 +12724,11 @@ function stampedReceivedAsOf(tankId, cat, cutoff, survey){
  * this report, the surveyor's measured figure (a tank not sounded keeps the book).
  */
 function robPreviousForEntry(entry, priorEntry){
-  const book = priorEntry
-    ? robAsOfEntry(priorEntry.id)
-    : { rob: state.setup.rob, robLube: state.setup.robLube };
+  /* The first watch of a new voyage leg has no earlier row in this log (its "previous" is the carry-over
+     from the leg before), so there is nothing to look up: the leg opens on the setup ROB. Returning null
+     here threw in every caller and stopped typed consumption from being taken. */
+  const book = (priorEntry ? robAsOfEntry(priorEntry.id) : null)
+    || { rob: state.setup.rob, robLube: state.setup.robLube };
   const sv = entry && entry.robSurvey;
   if (!sv || sv.basis !== 'previous') return book;
   const rob = Object.assign({}, book && book.rob);
