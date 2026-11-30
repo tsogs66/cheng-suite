@@ -790,6 +790,30 @@ const BunkerReports = (() => {
     if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
   }
 
+  /* A reading being typed is not yet a reading: "1" on the way to "152" would flag the tank as over its limit, and a deleted
+     digit can do the same. While a sounding box is being typed in, its row's warnings and the valve alarm wait; they show
+     once the box has been quiet for 5 seconds, or as soon as the user leaves the box or presses Enter. A warning that no
+     longer applies goes at once. A box held for 20 seconds in all is released regardless, so an alarm is never held for long. */
+  const WARN_QUIET_MS = 5000;
+  const WARN_MAX_MS = 20000;
+  const warnHold = new Map();
+  function holdWarn(i) {
+    const now = Date.now();
+    const cur = warnHold.get(i);
+    if (cur) clearTimeout(cur.timer);
+    const since = cur ? cur.since : now;
+    const wait = Math.min(WARN_QUIET_MS, Math.max(0, WARN_MAX_MS - (now - since)));
+    warnHold.set(i, { since, timer: setTimeout(() => releaseWarn(i), wait) });
+  }
+  function releaseWarn(i) {
+    const cur = warnHold.get(i);
+    if (!cur) return;
+    clearTimeout(cur.timer);
+    warnHold.delete(i);
+    if (document.getElementById('bp-save') && view.plan) refreshPlan();
+  }
+  function releaseAllWarn() { [...warnHold.keys()].forEach(releaseWarn); }
+
   /**
    * "Prepare to close the valve": light the tank, the screen edge, and speak,
    * five minutes before a tank reaches its target or the 85% limit. The
@@ -797,6 +821,7 @@ const BunkerReports = (() => {
    */
   function updateBunkerAlerts() {
     if (typeof BunkerAlert === 'undefined' || !view.planComputed) return;
+    if (warnHold.size) return;   /* a reading is being typed: the alarm waits for it (see holdWarn) */
     /* The other line's rows are numbered apart (+100) so an alert from it never lights a row of the line on screen. */
     const rows = view.planComputed.rows.concat(view.otherComputed
       ? view.otherComputed.rows.map((r) => ({ ...r, slot: (r.slot || 0) + 100 })) : []);
@@ -1947,7 +1972,7 @@ const BunkerReports = (() => {
       const i = row.slot - 1;
       for (const col of PLAN_COLUMNS) {
         set(`[data-bp-cell="${i}.${col.field}"]`, planCell(col.field, row[col.field]),
-          row.warnings.length ? row.warnings.join(' · ') : '');
+          !warnHold.has(i) && row.warnings.length ? row.warnings.join(' · ') : '');
       }
       set(`[data-bp-cell="${i}.etaLabel"]`, row.tankId ? row.etaLabel : '');
       /* Manual-interpolation tank: the two ullages are typed, and the interpolation window is offered. */
@@ -1962,7 +1987,7 @@ const BunkerReports = (() => {
       paintValveCell(i, row);
       const tr = document.querySelector(`tr[data-slot="${i}"]`);
       if (tr) {
-        tr.classList.toggle('fr-warn', row.warnings.length > 0);
+        tr.classList.toggle('fr-warn', row.warnings.length > 0 && !warnHold.has(i));
         tr.classList.toggle('bp-row-filling', row.status === 'filling');
         tr.classList.toggle('bp-row-done', row.status === 'done');
       }
@@ -2167,6 +2192,7 @@ const BunkerReports = (() => {
             const tc = Core.tankClock(slot);
             slot.currentSoundingAtElapsedH = tc.elapsedHours || 0;
             slot.currentSoundingAt = new Date().toISOString();
+            holdWarn(Number(el.dataset.slot));
           } else if (el.dataset.field === 'startingUllageMM' || el.dataset.field === 'targetUllageMM') {
             /* Typed in cm by the chief for a manual tank; kept in mm like every other level. */
             slot[el.dataset.field] = el.value === '' ? '' : FRCore.cmToMm(el.value);
@@ -2180,6 +2206,16 @@ const BunkerReports = (() => {
         return;
       }
       refreshPlan();
+    });
+
+    /* leaving the sounding box, or Enter, ends the typing: show the warning now */
+    wrap.addEventListener('focusout', (e) => {
+      const el = e.target;
+      if (el && el.dataset && el.dataset.field === 'currentSoundingMM' && el.dataset.slot != null) releaseWarn(Number(el.dataset.slot));
+    });
+    wrap.addEventListener('keydown', (e) => {
+      const el = e.target;
+      if (e.key === 'Enter' && el && el.dataset && el.dataset.field === 'currentSoundingMM' && el.dataset.slot != null) releaseWarn(Number(el.dataset.slot));
     });
 
     document.getElementById('bp-print-save').onclick = async () => {
