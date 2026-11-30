@@ -14,11 +14,21 @@
     if (vv && vv.height) h = Math.max(h, Math.round(vv.height));
     return h;
   }
+  /* The page zoom (ui-zoom.js) is a CSS zoom on <html>: every px length under it is scaled, so a height
+     of innerHeight px shows only innerHeight x zoom on screen and leaves a band of wallpaper at the bottom
+     when zoomed out. Divide by the zoom so the shell still reaches the bottom. */
+  function zoomOf() {
+    var z = parseFloat(root.style.zoom);
+    return z > 0 && isFinite(z) ? z : 1;
+  }
   function apply() {
     var h = read();
-    if (!h || h === last) return;
-    last = h;
-    root.style.setProperty('--app-h', h + 'px');
+    if (!h) return;
+    var z = zoomOf();
+    var v = Math.round(h / z * 100) / 100;
+    if (v === last) return;
+    last = v;
+    root.style.setProperty('--app-h', v + 'px');
   }
   apply();
   window.addEventListener('resize', apply);
@@ -27,6 +37,8 @@
   window.addEventListener('focus', apply);
   document.addEventListener('visibilitychange', apply);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', apply);
+  /* the zoom buttons change html's style */
+  try { new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['style'] }); } catch (e) { /* no observer */ }
   /* a toolbar that slides away does not always send an event */
   var n = 0;
   var t = setInterval(function () { apply(); if (++n > 40) clearInterval(t); }, 250);
