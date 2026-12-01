@@ -562,19 +562,21 @@
     return { speed: sp > 0 ? sp : null, sea: arr(o && o.sea), port: arr(o && o.port), misc: mi > 0 ? mi : null, miscGrade: o && o.miscGrade ? String(o.miscGrade) : '' };
   }
   const legHasFigures = (l) => l.speed != null || (l.fuels || []).some((f) => f && f.daily != null);
+  /** A port id: a World Port Index number, or a negative number for a position typed or dragged on the map (plan.sea.points). */
+  const isPid = (v) => v != null && v !== '' && Number.isFinite(Number(v)) && Number(v) !== 0;
   function normalizeSection(sec, slots) {
     sec.over = cleanOver(sec.over, slots);
     sec.legs = (Array.isArray(sec.legs) ? sec.legs : []).map((l) => {
       const leg = Object.assign(emptyLeg(slots), l);
       leg.port = !!leg.port;
       leg.from = leg.from || ''; leg.to = leg.to || '';
-      leg.fromPort = Number(leg.fromPort) > 0 ? Number(leg.fromPort) : null; leg.toPort = Number(leg.toPort) > 0 ? Number(leg.toPort) : null;
+      leg.fromPort = isPid(leg.fromPort) ? Number(leg.fromPort) : null; leg.toPort = isPid(leg.toPort) ? Number(leg.toPort) : null;
       leg.distAuto = !!leg.distAuto && leg.distance != null; leg.seaNote = leg.distAuto ? String(leg.seaNote || '') : '';
-      leg.routeFrom = leg.distAuto && Number(leg.routeFrom) > 0 ? Number(leg.routeFrom) : null; leg.routeTo = leg.distAuto && Number(leg.routeTo) > 0 ? Number(leg.routeTo) : null;
+      leg.routeFrom = leg.distAuto && isPid(leg.routeFrom) ? Number(leg.routeFrom) : null; leg.routeTo = leg.distAuto && isPid(leg.routeTo) ? Number(leg.routeTo) : null;
       leg.ecaNm = leg.distAuto && Number(leg.ecaNm) > 0 ? Number(leg.ecaNm) : null; leg.ecaZones = leg.ecaNm ? String(leg.ecaZones || '') : '';
       leg.ecaRuns = leg.distAuto && Array.isArray(leg.ecaRuns) ? leg.ecaRuns.slice(0, 12).map((r) => ({ eca: !!r.eca, zone: r.zone || null, nm: Number(r.nm) || 0, from: r.from || null, to: r.to || null })) : null;
       /* the route a split line came from, kept whatever is typed on the line, so Recalculate can rebuild the whole route */
-      leg.grp = (leg.grp && leg.grp.id && Number(leg.grp.fromPort) > 0 && Number(leg.grp.toPort) > 0) ? { id: String(leg.grp.id), fromPort: Number(leg.grp.fromPort), toPort: Number(leg.grp.toPort), from: String(leg.grp.from || ''), to: String(leg.grp.to || '') } : null;
+      leg.grp = (leg.grp && leg.grp.id && isPid(leg.grp.fromPort) && isPid(leg.grp.toPort)) ? { id: String(leg.grp.id), fromPort: Number(leg.grp.fromPort), toPort: Number(leg.grp.toPort), from: String(leg.grp.from || ''), to: String(leg.grp.to || '') } : null;
       leg.keepWhole = !!leg.keepWhole;
       leg.mode = modeKind(leg.mode) ? leg.mode : '';
       /* a line from before the leg figures existed, with typed speed / MT per day and no mode, keeps them (auto = false); every other line takes its figures from its mode or the leg figures */
@@ -627,7 +629,12 @@
     const sea = plan.sea && typeof plan.sea === 'object' ? plan.sea : {};
     function cleanRouteLib(l) {
       return (Array.isArray(l) ? l : []).slice(0, 30).map((x) => ({ id: String(x && x.id || 'r' + Math.random().toString(36).slice(2, 8)), name: String(x && x.name || 'Route').slice(0, 60), a: Number(x && x.a), b: Number(x && x.b),
-        wps: (Array.isArray(x && x.wps) ? x.wps : []).filter((p) => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1])).slice(0, 200).map((p) => [Math.max(-85, Math.min(85, Number(p[0]))), Number(p[1])]) })).filter((x) => x.a > 0 && x.b > 0 && x.wps.length);
+        wps: (Array.isArray(x && x.wps) ? x.wps : []).filter((p) => Array.isArray(p) && isFinite(p[0]) && isFinite(p[1])).slice(0, 200).map((p) => [Math.max(-85, Math.min(85, Number(p[0]))), Number(p[1])]) })).filter((x) => isPid(x.a) && isPid(x.b) && x.wps.length);
+    }
+    function cleanPoints(m) {
+      const out = {}; if (!m || typeof m !== 'object') return out;
+      Object.keys(m).slice(0, 200).forEach((k) => { const q = m[k]; const id = Number(k); if (!q || !(id < 0) || !isFinite(q.lat) || !isFinite(q.lon)) return; out[String(id)] = { id, name: String(q.name || '').slice(0, 60), lat: Math.max(-85, Math.min(85, Number(q.lat))), lon: ((Number(q.lon) + 540) % 360) - 180, cc: '', custom: true }; });
+      return out;
     }
     function cleanManual(m) {
       const out = {}; if (!m || typeof m !== 'object') return out;
@@ -635,6 +642,7 @@
       return out;
     }
     plan.sea = { avoid: Array.isArray(sea.avoid) ? sea.avoid.map(String) : [], areas: Array.isArray(sea.areas) ? sea.areas.map(String) : [], ecaOff: Array.isArray(sea.ecaOff) ? sea.ecaOff.map(String) : [], ecaOn: Array.isArray(sea.ecaOn) ? sea.ecaOn.map(String) : [], ecaFuel: typeof sea.ecaFuel === 'string' ? sea.ecaFuel : '', printMap: sea.printMap !== false, greatCircle: sea.greatCircle !== false, autoSplit: sea.autoSplit !== false, minEca: !!sea.minEca, minEcaPct: Number(sea.minEcaPct) > 0 ? Math.min(50, Number(sea.minEcaPct)) : 10, pilotSplit: sea.pilotSplit !== false, pilotNm: Number(sea.pilotNm) > 0 ? Math.min(50, Number(sea.pilotNm)) : 10, approachNm: Number(sea.approachNm) > 0 ? Math.min(100, Number(sea.approachNm)) : 0, manual: cleanManual(sea.manual), routeLib: cleanRouteLib(sea.routeLib) };
+    { const pts = cleanPoints(sea.points); if (Object.keys(pts).length) plan.sea.points = pts; } /* kept only when there is one: a plan without typed positions stays as it was */
     normalizeLegs(plan);
     plan.prices = cleanPrices(plan.prices); plan.scenarios = cleanScenarios(plan.scenarios); plan.canal = cleanCanal(plan.canal); plan.depart = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(plan.depart || '')) ? String(plan.depart).slice(0, 16) : '';
     delete plan.residual; delete plan.distillate; delete plan.legacySig;
@@ -817,8 +825,8 @@
         detail: { land: () => detailLandP || (detailLandP = json(base + 'detail-land.json').catch((e) => { detailLandP = null; throw e; })), marine: () => detailMarineP || (detailMarineP = json(base + 'detail-marine.json').catch((e) => { detailMarineP = null; throw e; })), lights: () => detailLightsP || (detailLightsP = json(base + 'detail-lights.json').catch((e) => { detailLightsP = null; throw e; })), countries: () => detailCountriesP || (detailCountriesP = json(base + 'detail-countries.json').catch((e) => { detailCountriesP = null; throw e; })), places: () => detailPlacesP || (detailPlacesP = json(base + 'detail-places.json').catch((e) => { detailPlacesP = null; throw e; })), water: () => detailWaterP || (detailWaterP = json(base + 'detail-water.json').catch((e) => { detailWaterP = null; throw e; })) } })).catch((e) => { mapPending = null; throw e; }));
     return function load() {
       if (!pending) {
-        pending = Promise.all([script(base + 'port-list.js'), script(base + 'sea-route.js'), script(base + 'eca-zones.js'), json(base + 'ports.json'), json(base + 'marnet.json'), json(base + 'land.json')])
-          .then((r) => { landRings = window.SeaRoute.decodeLand(r[5]); lanes = r[4]; portRows = r[3].ports || r[3]; return ({ ports: window.PortList.create(r[3]), router: window.SeaRoute.create(r[4], { land: landRings }), SeaRoute: window.SeaRoute, Eca: window.EcaZones, loadMap }); })
+        pending = Promise.all([script(base + 'port-list.js'), script(base + 'sea-route.js'), script(base + 'eca-zones.js'), json(base + 'ports.json'), json(base + 'marnet.json'), json(base + 'land.json'), script(base + 'route-exchange.js').catch(() => null)])
+          .then((r) => { landRings = window.SeaRoute.decodeLand(r[5]); lanes = r[4]; portRows = r[3].ports || r[3]; return ({ ports: window.PortList.create(r[3]), router: window.SeaRoute.create(r[4], { land: landRings }), SeaRoute: window.SeaRoute, Eca: window.EcaZones, RouteExchange: window.RouteExchange || null, loadMap }); })
           .catch((e) => { pending = null; throw e; });
       }
       return pending;
@@ -1020,6 +1028,9 @@
     .cp-askbox { background: #13283b; color: #fff; padding: 18px 20px; border-radius: 10px; max-width: 460px; width: calc(100% - 32px); box-shadow: 0 10px 40px rgba(0,0,0,.5); }
     .cp-askbox p { margin: 0 0 14px; line-height: 1.4; }
     .cp-askbtns { display: flex; gap: 10px; justify-content: flex-end; }
+    .cp-askwide { max-width: 560px; }
+    .cp-askstack { flex-wrap: wrap; justify-content: stretch; }
+    .cp-askstack button { flex: 1 1 100%; text-align: left; }
     .cp-mapxchg { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: rgba(0,0,0,.25); padding: 8px 10px; border-radius: 6px; }
     .cp-mapxchg[hidden], .cp-xrtz[hidden] { display: none; }
     .cp-xrtz { display: inline-flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
@@ -1305,6 +1316,20 @@
         ov.addEventListener('click', (e) => { const k = e.target.dataset && e.target.dataset.ask; if (k) done(k === 'yes'); else if (e.target === ov) done(false); });
         document.addEventListener('keydown', onKey, true);
         document.body.appendChild(ov); const y = ov.querySelector('[data-ask="yes"]'); if (y) y.focus();
+      });
+    }
+    /** A question with several answers: lines of text and a few buttons. Resolves to the id of the one pressed, or null (Escape, outside click). */
+    function askChoice(lines, choices) {
+      return new Promise((resolve) => {
+        const ov = document.createElement('div'); ov.className = 'cp-mapov cp-askov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+        ov.innerHTML = `<div class="cp-askbox cp-askwide">${lines.map(() => '<p></p>').join('')}<div class="cp-askbtns cp-askstack">${choices.map((c) => `<button type="button" class="${c.primary ? ui.primary : ui.btn}" data-choice="${esc(c.id)}"></button>`).join('')}</div></div>`;
+        ov.querySelectorAll('p').forEach((p, i) => { p.textContent = lines[i]; });
+        ov.querySelectorAll('[data-choice]').forEach((b, i) => { b.textContent = choices[i].label; });
+        const done = (v) => { document.removeEventListener('keydown', onKey, true); ov.remove(); resolve(v); };
+        const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(null); } };
+        ov.addEventListener('click', (e) => { const k = e.target.dataset && e.target.dataset.choice; if (k) done(k); else if (e.target === ov) done(null); });
+        document.addEventListener('keydown', onKey, true);
+        document.body.appendChild(ov); const y = ov.querySelector('.cp-askstack .' + String(ui.primary).split(' ')[0]) || ov.querySelector('[data-choice]'); if (y) y.focus();
       });
     }
     /** The vessel's fuels again from the host (the loaded vessel or its tanks may have changed since the page was opened). True when the list changed. */
@@ -1622,6 +1647,7 @@
           <div class="cp-actions">
             <button type="button" class="${ui.btn}" data-act="add-leg">+ Add destination / stay</button>
             <button type="button" class="${ui.btn}" data-act="remove-leg" ${sec.legs.length <= 1 ? 'disabled' : ''} title="${sec.legs.length <= 1 ? 'A plan keeps at least one line' : 'Remove the last line (or use the ✕ on any line)'}">Remove last line</button>
+            <button type="button" class="${ui.primary}" data-act="route-import" data-cps="1" title="Read a route file from an ECDIS or chart plotter (RTZ, GPX, KML, CSV, NMEA): its waypoints are loaded and the distance calculated">Import route file…</button>
             ${ctx.sea ? `<span class="cp-sep"></span><button type="button" class="${ui.btn} cp-strong" data-act="sea-recalc" title="Work the distance of every route again from its ports, also where you typed a distance">Recalculate distances</button><button type="button" class="${ui.btn}" data-act="sea-map-all">Map of all lines</button><button type="button" class="${ui.btn}" data-act="sea-export" title="Save the routes as a file for an ECDIS (RTZ, GPX, KML, CSV, NMEA) or read one">Routes for ECDIS…</button>` : ''}
           </div>
           ${seaNotesHtml(sec)}
@@ -1647,6 +1673,40 @@
      *  that is no more than the chosen percentage longer than the shortest. */
     const gcNm = (p, q) => { const r = Math.PI / 180, h = Math.sin((q[0] - p[0]) * r / 2) ** 2 + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.sin((q[1] - p[1]) * r / 2) ** 2; return 2 * 3440.065 * Math.asin(Math.min(1, Math.sqrt(h))); };
     /** Waypoints the user moved by hand for the route a -> b (a route drawn the other way round is the same one reversed), or null. */
+    /** A typed or dragged position works like a port: a negative id, kept in plan.sea.points, found by ports.byId. */
+    function installPoints() {
+      const P = ctx.sea && ctx.sea.ports; if (!P || P._cp) return; P._cp = true;
+      const orig = P.byId.bind(P);
+      P.byId = (id) => { const n = Number(id); return n < 0 ? ((ctx.plan && ctx.plan.sea && ctx.plan.sea.points) || {})[String(n)] || null : orig(n); };
+    }
+    function customPoint(lat, lon, name) {
+      const pts = ctx.plan.sea.points = ctx.plan.sea.points || {};
+      lat = Math.max(-85, Math.min(85, Number(lat))); lon = ((Number(lon) + 540) % 360) - 180;
+      const hit = Object.keys(pts).map((k) => pts[k]).find((q) => Math.abs(q.lat - lat) < 1e-5 && Math.abs(q.lon - lon) < 1e-5);
+      if (hit) return hit;
+      const keys = Object.keys(pts); if (keys.length >= 200) delete pts[keys[0]];
+      const id = -(Object.keys(pts).reduce((m, k) => Math.max(m, Math.abs(Number(k))), 0) + 1);
+      const RX = ctx.sea && ctx.sea.RouteExchange;
+      return (pts[String(id)] = { id, name: String(name || (RX && RX.fmtLatLon ? RX.fmtLatLon(lat, lon) : lat.toFixed(4) + ', ' + lon.toFixed(4))).slice(0, 60), lat, lon, cc: '', custom: true });
+    }
+    /** The port or anchorage within `nm` of a position, else null. */
+    function portNear(lat, lon, nm) { const n = ctx.sea.ports.nearest(lat, lon, 1)[0]; return n && n.distNm <= nm ? n : null; }
+    /** A route between two ports is given other ends (a dragged start or end, or the ends of a route file): every line that uses it follows. */
+    function retargetRoute(aId, bId, newA, newB) {
+      const same = (x, y) => (String(x) === String(aId) && String(y) === String(bId));
+      const swap = (x, y) => (String(x) === String(bId) && String(y) === String(aId));
+      const fix = (o, fk, tk, ft, tt) => {
+        if (same(o[fk], o[tk])) { o[fk] = newA.id; o[tk] = newB.id; if (ft) { o[ft] = newA.name; o[tt] = newB.name; } return true; }
+        if (swap(o[fk], o[tk])) { o[fk] = newB.id; o[tk] = newA.id; if (ft) { o[ft] = newB.name; o[tt] = newA.name; } return true; }
+        return false;
+      };
+      let n = 0;
+      sectionList(ctx.plan).forEach((sec) => sec.legs.forEach((l) => {
+        if (fix(l, 'fromPort', 'toPort', 'from', 'to')) { n++; if (l.routeFrom) { l.routeFrom = l.fromPort; l.routeTo = l.toPort; } }
+        if (l.grp) fix(l.grp, 'fromPort', 'toPort', 'from', 'to');
+      }));
+      return n;
+    }
     function manualFor(a, b) {
       const m = ctx.plan.sea.manual || {};
       if (m[a.id + '|' + b.id]) return m[a.id + '|' + b.id].map((p) => p.slice());
@@ -1765,6 +1825,54 @@
       });
       return n;
     }
+    /** A route file read straight into the plan (the button on the first step): it replaces the route of the line it matches, or becomes a new line,
+     *  its waypoints are kept, and the distance is calculated from them. */
+    async function importRouteToPlan(text, filename, si) {
+      const assets = await ctx.sea.loadMap(); const RX = assets.RouteExchange || ctx.sea.RouteExchange;
+      if (!RX) { toast('The route file reader could not be loaded'); return; }
+      let res; try { res = RX.parse(text, filename); } catch (err) { toast(err.message); return; }
+      let pts = res.points.map((p) => [p.lat, p.lon]); let names = res.points.map((p) => (p.name && !/^(WP|WPT|RTE)?\s*\d+$/i.test(p.name) ? p.name : ''));
+      if (pts.length < 2) { toast('The file holds fewer than two points'); return; }
+      const sec = secAt(si); let fileNm = 0; for (let i = 1; i < pts.length; i++) fileNm += gcNm(pts[i - 1], pts[i]);
+      let best = null;
+      const seenGrp = new Set();
+      sec.legs.forEach((l, i) => {
+        const g = l.grp || l; /* a route split at an ECA is one route: its ports are on the group */
+        if (l.port || !g.fromPort || !g.toPort) return; if (l.grp) { if (seenGrp.has(l.grp.id)) return; seenGrp.add(l.grp.id); }
+        const a = ctx.sea.ports.byId(g.fromPort), b = ctx.sea.ports.byId(g.toPort); if (!a || !b) return;
+        const fwd = gcNm(pts[0], [a.lat, a.lon]) + gcNm(pts[pts.length - 1], [b.lat, b.lon]), rev = gcNm(pts[0], [b.lat, b.lon]) + gcNm(pts[pts.length - 1], [a.lat, a.lon]);
+        const d = Math.min(fwd, rev); if (!best || d < best.d) best = { l, g, i, a, b, d, rev: rev < fwd };
+      });
+      const fmtP = (p) => (RX.fmtLatLon ? RX.fmtLatLon(p[0], p[1]) : p[0].toFixed(4) + ', ' + p[1].toFixed(4));
+      const endName = (p, nm) => { const q = portNear(p[0], p[1], 15); return q ? q.name : (nm || fmtP(p)); };
+      const emptyLine = sec.legs.length === 1 && !sec.legs[0].from && !sec.legs[0].to && sec.legs[0].distance == null ? sec.legs[0] : null;
+      const lines = ['"' + (filename || 'The file') + '" (' + res.format.toUpperCase() + '): ' + pts.length + ' points, ' + fmtN(fileNm, 0) + ' nm, from ' + endName(pts[0], names[0]) + ' to ' + endName(pts[pts.length - 1], names[names.length - 1]) + '.',
+        'Every point of the file is kept as a waypoint and the distance is calculated from them.'];
+      const choices = [];
+      if (best && best.d <= 400) choices.push({ id: 'replace', primary: true, label: 'Use it for line ' + (best.i + 1) + ': ' + best.g.from + ' → ' + best.g.to + ' (its route and distance are replaced)' });
+      choices.push({ id: 'new', primary: !(best && best.d <= 400), label: emptyLine ? 'Fill the empty line with it' : 'Add it as a new line' });
+      choices.push({ id: 'no', label: 'Cancel' });
+      const pick = await askChoice(lines, choices); if (!pick || pick === 'no') return;
+      rememberUndo();
+      const m = ctx.plan.sea.manual;
+      const place = (rev) => { const P = rev ? pts.slice().reverse() : pts, N = rev ? names.slice().reverse() : names; const sP = portNear(P[0][0], P[0][1], 15) || customPoint(P[0][0], P[0][1], N[0] || undefined); const eP = portNear(P[P.length - 1][0], P[P.length - 1][1], 15) || customPoint(P[P.length - 1][0], P[P.length - 1][1], N[N.length - 1] || undefined); return { sP, eP, inner: P.slice(1, -1) }; };
+      if (pick === 'replace') {
+        const o = place(best.rev); const aId = best.g.fromPort, bId = best.g.toPort;
+        delete m[aId + '|' + bId]; delete m[bId + '|' + aId];
+        retargetRoute(aId, bId, o.sP, o.eP);
+        if (o.inner.length) m[o.sP.id + '|' + o.eP.id] = o.inner.map((p) => p.slice()); else delete m[o.sP.id + '|' + o.eP.id];
+        const n = recalcRoute(o.sP.id, o.eP.id); renderGrid(); scheduleSave();
+        const nl = sec.legs[best.i]; toast(n ? 'Route loaded: ' + o.inner.length + ' waypoint' + (o.inner.length === 1 ? '' : 's') + ', ' + (nl && nl.distance != null ? fmtN(nl.distance, 0) + ' nm' : 'distance calculated') : 'Route kept, but no line uses it');
+        return;
+      }
+      const o = place(false); const leg = emptyLine || newLeg({ fuelSlots: ctx.plan.fuelSlots, legs: sec.legs }, ctx.fuels);
+      leg.from = o.sP.name; leg.to = o.eP.name; leg.fromPort = o.sP.id; leg.toPort = o.eP.id; leg.grp = null; leg.keepWhole = false; leg.distAuto = false; leg.distance = null;
+      if (!emptyLine) { sec.legs.push(leg); startMode(sec, leg); } else startMode(sec, leg);
+      if (o.inner.length) m[o.sP.id + '|' + o.eP.id] = o.inner.map((p) => p.slice()); else delete m[o.sP.id + '|' + o.eP.id];
+      delete m[o.eP.id + '|' + o.sP.id];
+      const ok = autoDistance(leg); const k = ok ? autoSplitAt(sec, sec.legs.indexOf(leg)) : 0; renderGrid(); scheduleSave();
+      toast(ok ? 'Route loaded: ' + o.inner.length + ' waypoint' + (o.inner.length === 1 ? '' : 's') + ', ' + fmtN(leg.distance, 0) + ' nm' + (k ? ' (split into ' + k + ' lines at the ECA)' : '') : 'The route was loaded but the distance could not be worked out');
+    }
     /** Work again every route between two ports (either way round), after the waypoints of that route changed. */
     function recalcRoute(aId, bId) {
       let n = 0; const same = (x, y) => (String(x) === String(aId) && String(y) === String(bId)) || (String(x) === String(bId) && String(y) === String(aId));
@@ -1852,7 +1960,7 @@
         <button type="button" class="${ui.btn}" data-map="fit">Fit</button>
         <button type="button" class="${ui.btn} cp-strong" data-map="edit" title="Drag the waypoints like on an ECDIS, add one from the + on a leg, double-click one to remove it">Edit route</button>
         <button type="button" class="${ui.btn}" data-map="xchg" title="Save the route as a file for an ECDIS or chart plotter, or read a route file">Export / import route…</button>
-        <span class="cp-mapedit" hidden>${routes.length > 1 ? `<select data-map="which" aria-label="Route to edit">${routes.map((r, i) => `<option value="${i}">${esc(r.from.name)} → ${esc(r.to.name)}</option>`).join('')}</select>` : ''}
+        <span class="cp-mapedit" hidden><button type="button" class="${ui.btn}" data-map="undo" disabled title="Take back the last change (Ctrl+Z)">↶ Undo</button><button type="button" class="${ui.btn}" data-map="redo" disabled title="Do it again (Ctrl+Y)">↷ Redo</button>${routes.length > 1 ? `<select data-map="which" aria-label="Route to edit">${routes.map((r, i) => `<option value="${i}">${esc(r.from.name)} → ${esc(r.to.name)}</option>`).join('')}</select>` : ''}
           <button type="button" class="${ui.primary}" data-map="apply" title="Use this route and recalculate the lines">Apply and recalculate</button>
           <button type="button" class="${ui.btn}" data-map="delwp" title="Remove the selected waypoint (or double-click it)">Delete waypoint</button>
           <button type="button" class="${ui.btn}" data-map="snap" title="Move the selected waypoint (or every waypoint on land) to the nearest sea">Snap to sea</button>
@@ -1896,20 +2004,20 @@
         if (ed) ed.stop();
         const r = routes[idx]; edRoute = r;
         ctl.setRoutes(routes.filter((x) => x !== r));
-        const landLegs = (wps) => { const pts = [[r.from.lat, r.from.lon]].concat(wps, [[r.to.lat, r.to.lon]]); let n = 0; if (ctx.sea.router.segmentCheck) for (let i = 1; i < pts.length; i++) if (ctx.sea.router.segmentCheck(pts[i - 1], pts[i]).land) n++; return n; };
-        edLandLegs = landLegs;
-        const live = (wps) => {
-          const pts = [[r.from.lat, r.from.lon]].concat(wps, [[r.to.lat, r.to.lon]]); let nm = 0; for (let i = 1; i < pts.length; i++) nm += gcNm(pts[i - 1], pts[i]);
+        const landLegs = (wps, ends) => { const F = (ends && ends.from) || r.from, T = (ends && ends.to) || r.to; const pts = [[F.lat, F.lon]].concat(wps, [[T.lat, T.lon]]); let n = 0; if (ctx.sea.router.segmentCheck) for (let i = 1; i < pts.length; i++) if (ctx.sea.router.segmentCheck(pts[i - 1], pts[i]).land) n++; return n; };
+        edLandLegs = (wps) => landLegs(wps, ed ? ed.ends() : null);
+        const live = (wps, ends) => {
+          const F = (ends && ends.from) || r.from, T = (ends && ends.to) || r.to; const pts = [[F.lat, F.lon]].concat(wps, [[T.lat, T.lon]]); let nm = 0; for (let i = 1; i < pts.length; i++) nm += gcNm(pts[i - 1], pts[i]);
           const m = ctx.sea.Eca ? ctx.sea.Eca.measure(pts, ids) : { runs: [], ecaNm: 0 };
-          const nl = landLegs(wps);
-          infoEl.innerHTML = `<strong>${esc(r.from.name)} → ${esc(r.to.name)}</strong>: ${fmtN(nm, 0)} nm${m.ecaNm >= 1 ? ` · ECA ${fmtN(m.ecaNm, 0)} nm` : ''} · ${wps.length} waypoint${wps.length === 1 ? '' : 's'}${nl ? ` · <span style="color:#ff6b5b;font-weight:700">${nl} leg${nl === 1 ? '' : 's'} cross land</span>` : ''}`;
+          const nl = landLegs(wps, ends);
+          infoEl.innerHTML = `<strong>${esc(F.name)}${F.moved ? ' ⊕' : ''} → ${esc(T.name)}${T.moved ? ' ⊕' : ''}</strong>: ${fmtN(nm, 0)} nm${m.ecaNm >= 1 ? ` · ECA ${fmtN(m.ecaNm, 0)} nm` : ''} · ${wps.length} waypoint${wps.length === 1 ? '' : 's'}${nl ? ` · <span style="color:#ff6b5b;font-weight:700">${nl} leg${nl === 1 ? '' : 's'} cross land</span>` : ''}`;
           if (!coordsEl.hidden) drawCoords(wps);
           return { ecaRuns: m.runs };
         };
-        ed = ctl.edit({ from: r.from, to: r.to, color: r.color, wps: r.waypoints, onChange: live, crosses: (p, q) => (ctx.sea.router.segmentCheck ? ctx.sea.router.segmentCheck(p, q) : { land: false, near: false }) });
-        bar.hidden = false; hint.hidden = false; ov.querySelector('[data-map="edit"]').hidden = true; drawLib(); live(ed.get());
+        ed = ctl.edit({ from: r.from, to: r.to, color: r.color, wps: r.waypoints, moveEnds: true, onHistory: (u, rd) => { const ub = ov.querySelector('[data-map="undo"]'), rb = ov.querySelector('[data-map="redo"]'); if (ub) ub.disabled = !u; if (rb) rb.disabled = !rd; }, onChange: live, crosses: (p, q) => (ctx.sea.router.segmentCheck ? ctx.sea.router.segmentCheck(p, q) : { land: false, near: false }) });
+        bar.hidden = false; hint.hidden = false; ov.querySelector('[data-map="edit"]').hidden = true; drawLib(); live(ed.get(), ed.ends());
       };
-      const onKey = (e) => { if (e.key === 'Escape') { if (ed) stopEdit(); else close(); } else if ((e.key === 'Delete' || e.key === 'Backspace') && ed && ed.selected() >= 0) { e.preventDefault(); ed.removeSelected(); } };
+      const onKey = (e) => { if (ed && (e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key) && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) { e.preventDefault(); if (e.key.toLowerCase() === 'y' || e.shiftKey) ed.redo(); else ed.undo(); return; } if (e.key === 'Escape') { if (ed) stopEdit(); else close(); } else if ((e.key === 'Delete' || e.key === 'Backspace') && ed && ed.selected() >= 0) { e.preventDefault(); ed.removeSelected(); } };
       document.addEventListener('keydown', onKey);
       ov.addEventListener('change', (e) => {
         const d = e.target.dataset || {};
@@ -1936,16 +2044,40 @@
         } catch (err) { toast('The route could not be saved: ' + (err && err.message || err)); }
       };
       /** A route file read into the route on the map: ports at the ends are dropped, the rest become waypoints (not used until Apply and recalculate). */
-      const doImport = (text, filename) => {
+      const doImport = async (text, filename) => {
         if (!RX) { toast('The route file reader could not be loaded'); return; }
         let res; try { res = RX.parse(text, filename); } catch (err) { toast(err.message); return; }
-        const r = xsel(); let pts = res.points.map((p) => [p.lat, p.lon]);
-        const near = (a, b) => gcNm(a, b) <= 15; const notes = [];
-        if (pts.length > 1 && near(pts[0], [r.from.lat, r.from.lon])) pts.shift(); else if (gcNm(pts[0], [r.from.lat, r.from.lon]) > 60) notes.push('the file starts ' + Math.round(gcNm(pts[0], [r.from.lat, r.from.lon])) + ' nm from ' + r.from.name);
-        if (pts.length > 1 && near(pts[pts.length - 1], [r.to.lat, r.to.lon])) pts.pop(); else if (gcNm(pts[pts.length - 1], [r.to.lat, r.to.lon]) > 60) notes.push('the file ends ' + Math.round(gcNm(pts[pts.length - 1], [r.to.lat, r.to.lon])) + ' nm from ' + r.to.name);
+        const r = xsel(); const all = res.points.map((p) => [p.lat, p.lon]); if (all.length < 2) { toast('The file holds fewer than two points'); return; }
+        const F0 = [r.from.lat, r.from.lon], T0 = [r.to.lat, r.to.lon];
+        let fileNm = 0; for (let i = 1; i < all.length; i++) fileNm += gcNm(all[i - 1], all[i]);
+        const dS = gcNm(all[0], F0), dE = gcNm(all[all.length - 1], T0); const dSr = gcNm(all[0], T0), dEr = gcNm(all[all.length - 1], F0);
+        /* a file that runs the other way round is read backwards */
+        const back = dSr + dEr < dS + dE; if (back) all.reverse();
+        const sNm = back ? dSr : dS, eNm = back ? dEr : dE;
+        const nameOf = (i) => { const p = res.points[back ? res.points.length - 1 - i : i]; return p && p.name && !/^(WP|WPT|RTE)?\s*\d+$/i.test(p.name) ? p.name : ''; };
+        const fmtP = (p) => (RX.fmtLatLon ? RX.fmtLatLon(p[0], p[1]) : p[0].toFixed(4) + ', ' + p[1].toFixed(4));
+        const choice = await askChoice([
+          'Load "' + (filename || 'the file') + '" (' + res.format.toUpperCase() + ')' + (back ? ', read from the other end' : '') + ': ' + all.length + ' point' + (all.length === 1 ? '' : 's') + ', ' + fmtN(fileNm, 0) + ' nm.',
+          'The file starts at ' + fmtP(all[0]) + ', ' + fmtN(sNm, 0) + ' nm from ' + r.from.name + ', and ends at ' + fmtP(all[all.length - 1]) + ', ' + fmtN(eNm, 0) + ' nm from ' + r.to.name + '.',
+          'Your waypoints on the map are replaced. Nothing is used for the lines until you press Apply and recalculate.'
+        ], [
+          { id: 'whole', primary: true, label: 'Load the whole file: its first and last point become the start and end of this route' },
+          { id: 'inner', label: 'Load the waypoints only: keep ' + r.from.name + ' and ' + r.to.name + ' as start and end' },
+          { id: 'no', label: 'Cancel' }
+        ]);
+        if (!choice || choice === 'no') return;
         if (!ed || edRoute !== r) startEdit(routes.indexOf(r));
-        ed.set(pts);
-        toast('Imported ' + pts.length + ' waypoint' + (pts.length === 1 ? '' : 's') + ' from ' + (filename || 'the file') + ' (' + res.format.toUpperCase() + ')' + (notes.length ? ' — note: ' + notes.join('; ') : '') + '. Check the route, then Apply and recalculate.');
+        if (choice === 'whole') {
+          const inner = all.slice(1, -1); const n0 = nameOf(0), n1 = nameOf(all.length - 1);
+          const mkEnd = (p, nm, orig) => (gcNm(p, [orig.lat, orig.lon]) < 0.3 ? { lat: orig.lat, lon: orig.lon, name: orig.name, moved: false } : { lat: p[0], lon: p[1], name: nm || fmtP(p), moved: true, fromFile: !!nm });
+          ed.set(inner, { from: mkEnd(all[0], n0, r.from), to: mkEnd(all[all.length - 1], n1, r.to) });
+          toast('Loaded ' + all.length + ' points from ' + (filename || 'the file') + ': start and end taken from the file, ' + inner.length + ' waypoint' + (inner.length === 1 ? '' : 's') + '. Check the route, then Apply and recalculate (Undo takes it back).');
+        } else {
+          const pts = all.slice(); const near = (a, b) => gcNm(a, b) <= 15;
+          if (pts.length > 1 && near(pts[0], F0)) pts.shift(); if (pts.length > 1 && near(pts[pts.length - 1], T0)) pts.pop();
+          ed.set(pts);
+          toast('Loaded ' + pts.length + ' waypoint' + (pts.length === 1 ? '' : 's') + ' from ' + (filename || 'the file') + ' between ' + r.from.name + ' and ' + r.to.name + '. Check the route, then Apply and recalculate (Undo takes it back).');
+        }
       };
       xchgEl.addEventListener('change', (e) => {
         const d = e.target.dataset || {};
@@ -1953,9 +2085,18 @@
         else if (d.map === 'xfile' && e.target.files && e.target.files[0]) { const file = e.target.files[0]; const rd = new FileReader(); rd.onload = () => doImport(String(rd.result || ''), file.name); rd.onerror = () => toast('The file could not be read'); rd.readAsText(file); }
       });
       const doApply = (wps, key) => {
-        const m = ctx.plan.sea.manual; delete m[edRoute.bId + '|' + edRoute.aId]; if (wps.length) m[key] = wps; else delete m[key];
-        const n = recalcRoute(edRoute.aId, edRoute.bId); renderGrid(); scheduleSave(); close();
-        toast(n ? 'Your route is used: ' + n + ' route' + (n === 1 ? '' : 's') + ' recalculated' : 'Your route is saved, but no line uses these ports yet');
+        const m = ctx.plan.sea.manual; let aId = edRoute.aId, bId = edRoute.bId;
+        const ends = ed ? ed.ends() : null; let moved = 0;
+        if (ends && (ends.from.moved || ends.to.moved)) {
+          /* a start or end that was dragged (or taken from a route file) is a position of its own: the lines of this route follow it */
+          const mk = (e, id) => (e.moved ? (portNear(e.lat, e.lon, 0.3) || customPoint(e.lat, e.lon, e.fromFile ? e.name : undefined)) : ctx.sea.ports.byId(id));
+          const newA = mk(ends.from, aId), newB = mk(ends.to, bId);
+          delete m[aId + '|' + bId]; delete m[bId + '|' + aId];
+          moved = retargetRoute(aId, bId, newA, newB); aId = newA.id; bId = newB.id; key = aId + '|' + bId;
+        }
+        delete m[bId + '|' + aId]; if (wps.length) m[key] = wps; else delete m[key];
+        const n = recalcRoute(aId, bId); renderGrid(); scheduleSave(); close();
+        toast(n ? 'Your route is used: ' + n + ' route' + (n === 1 ? '' : 's') + ' recalculated' + (moved ? ' from the new start / end' : '') : 'Your route is saved, but no line uses these ports yet');
       };
       ov.addEventListener('click', (e) => {
         const k = e.target.dataset && e.target.dataset.map; if (!k) return;
@@ -1963,6 +2104,8 @@
         else if (k === 'xsave') doExport();
         else if (k === 'ximport') { const fi = xchgEl.querySelector('[data-map="xfile"]'); if (fi) { fi.value = ''; fi.click(); } }
         else if (k === 'edit') startEdit(0);
+        else if (k === 'undo') { if (ed && !ed.undo()) toast('Nothing to undo'); }
+        else if (k === 'redo') { if (ed && !ed.redo()) toast('Nothing to redo'); }
         else if (k === 'which') return;
         else if (k === 'cancel') stopEdit();
         else if (k === 'delwp') { if (ed && !ed.removeSelected()) toast('Click a waypoint first'); }
@@ -2467,6 +2610,12 @@
         return;
       }
       if (act === 'remove-leg') { const sec = secAt(secIndexOf(t)); if (sec.legs.length > 1) sec.legs.pop(); renderGrid(); scheduleSave(); return; }
+      if (act === 'route-import') {
+        if (!ctx.sea) { toast('The route tools are still loading: try again in a moment'); return; }
+        const si = secIndexOf(t); const fi = document.createElement('input'); fi.type = 'file'; fi.accept = '.rtz,.gpx,.kml,.csv,.txt,.nmea,.xml,.rt3,.rte,.wpl'; fi.style.display = 'none';
+        fi.addEventListener('change', () => { const file = fi.files && fi.files[0]; fi.remove(); if (!file) return; const rd = new FileReader(); rd.onload = () => importRouteToPlan(String(rd.result || ''), file.name, si).catch((err) => toast('The file could not be used: ' + (err && err.message || err))); rd.onerror = () => toast('The file could not be read'); rd.readAsText(file); });
+        document.body.appendChild(fi); fi.click(); return;
+      }
       if (act === 'sea-export') { const items = []; sectionList(ctx.plan).forEach((sec, si) => sec.legs.forEach((leg) => items.push({ leg, si }))); showMap(items, { xchg: true }); return; }
       if (act === 'sea-map-all') { const items = []; sectionList(ctx.plan).forEach((sec, si) => sec.legs.forEach((leg) => items.push({ leg, si }))); showMap(items); return; }
       if (act === 'sea-map') { const si = secIndexOf(t); const leg = secAt(si).legs[Number(t.dataset.row)]; if (leg) showMap([{ leg, si }]); return; }
@@ -2683,6 +2832,24 @@
       if (!tr || !t.dataset.f) return;
       const leg = secAt(secIndexOf(t)).legs[Number(tr.dataset.row)];
       if (!leg) return;
+      if ((t.dataset.f === 'from' || t.dataset.f === 'to') && ctx.sea && ctx.sea.RouteExchange && ctx.sea.RouteExchange.parseLatLon) {
+        /* a position typed as GPS coordinates stands for a port: the route is worked out from it like from any other port */
+        const pos = ctx.sea.RouteExchange.parseLatLon(t.value);
+        if (pos) {
+          rememberUndo();
+          const rowSec = secAt(secIndexOf(t)); const row = Number(tr.dataset.row); const cp = customPoint(pos.lat, pos.lon);
+          const f = t.dataset.f; leg[f] = cp.name; leg[f === 'from' ? 'fromPort' : 'toPort'] = cp.id; leg.grp = null; leg.keepWhole = false;
+          scheduleSave();
+          runHeavy(() => {
+            renderGrid();
+            if (!leg.fromPort || !leg.toPort) { toast('Position taken: ' + cp.name + '. Now give the ' + (f === 'from' ? 'To' : 'From') + ' port or position.'); return; }
+            if (!autoDistance(leg)) return;
+            const k = autoSplitAt(rowSec, row); renderGrid();
+            toast(k ? 'Route worked from the positions and the line split into ' + k + ' lines at the ECA' : 'Route worked from ' + (leg.from || 'the start') + ' to ' + (leg.to || 'the end') + ' (planning estimate)');
+          });
+          return;
+        }
+      }
       if (t.dataset.f === 'mode') { if (t.value === '__typed') return; leg.mode = t.value; leg.auto = true; scheduleSave(); runHeavy(renderGrid); return; }
       if (t.dataset.f === 'port') {
         leg.port = !!t.checked;
@@ -2707,7 +2874,7 @@
       }
       if (e.target && e.target.classList && e.target.classList.contains('cp-seaopts')) ctx.seaOpen = e.target.open;
     }, true);
-    if (A.sea && typeof A.sea === 'function') A.sea().then((x) => { ctx.sea = x; renderGrid(); }).catch((e) => console.warn('sea distance not available', e));
+    if (A.sea && typeof A.sea === 'function') A.sea().then((x) => { ctx.sea = x; installPoints(); renderGrid(); }).catch((e) => console.warn('sea distance not available', e));
     ctx._sig = gradesSignature();
     return { render: renderGrid, plan: () => ctx.plan, persist: persistNow };
   }

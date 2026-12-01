@@ -5,6 +5,7 @@
 //   route = { path: [[lat, lon], ...], color, label, from: {lat, lon, name}, to: {lat, lon, name}, ecaRuns: [{eca, from, to}], passages: ['suez', ...] }
 //   opts.detail = { land(): Promise<detail-land json>, water(): Promise<detail-water json> } loads the 1:10m layers when the map is zoomed in (fine coastline, lakes, rivers, 200 m line, names of straits, channels, gulfs, bays);
 //   opts.ports = the port list (World Port Index) drawn as pink squares with their names, towns and cities from detail.places(); opts.lanes = the sea-lane network (marnet json): drawn as thin lines, the canals and narrow passages (tagged edges) highlighted.
+//   map.edit(cfg) also takes moveEnds (the start and end can be dragged), onHistory(canUndo, canRedo); the controller has undo(), redo(), ends(), set(wps, { from, to }).
 //   map.set({ showLanes, showNames, showRivers, showDepth, showGrid, showEca, showAreas }); map.where() -> { lat, lon, zoom, nmPerPx }
 // Planning picture only: generalised coastline, not a chart.
 (function (root) {
@@ -130,7 +131,7 @@
       if (!st.asked.countries && d.countries) { st.asked.countries = 1; Promise.resolve(d.countries()).then(j => { if (!j) return; st.countries = (j.countries || []).map(n => ({ name: n[0], lon: n[1], lat: n[2], min: n[3], max: n[4] })); draw(); }).catch(() => { st.asked.countries = 0; }); }
       if (st.k >= 2 && (st.showEez || st.showSeaAreas) && !st.asked.marine && d.marine) { st.asked.marine = 1; Promise.resolve(d.marine()).then(j => { if (!j) return; st.marine = { areas: (j.areas || []).map(a => { const rings = decodeLand({ q: j.q, rings: a.r }); let big = rings[0]; rings.forEach(r => { if (r.maxx - r.minx > (big.maxx - big.minx)) big = r; }); return { name: a.n, rings, cx: big ? (big.minx + big.maxx) / 2 : 0, cy: big ? (big.miny + big.maxy) / 2 : 0, w: big ? big.maxx - big.minx : 0 }; }), eez: decodeLines((j.eez || []).map(l => ({ f: l.f, r: l.t })), j.q) }; draw(); }).catch(() => { st.asked.marine = 0; }); }
       if (st.k >= 6 && st.showLights && !st.asked.lights && d.lights) { st.asked.lights = 1; Promise.resolve(d.lights()).then(j => { if (!j) return; st.lights = (j.lights || []).map(l => ({ lon: l[0], lat: l[1], name: l[2], text: l[3], major: l[4] })); draw(); }).catch(() => { st.asked.lights = 0; }); }
-      if (st.k >= 6 && !st.asked.water && d.water) { st.asked.water = 1; Promise.resolve(d.water()).then(j => { if (!j) return; st.detailWater = { lakes: decodeLand({ q: j.q, rings: j.lakes || [] }), shelf: decodeLand({ q: j.q, rings: j.shelf || [] }), rivers: decodeLines(j.rivers, j.q), reefs: decodeLines(j.reefs, j.q), names: (j.names || []).map(n => ({ name: n[0], lon: n[1], lat: n[2], cls: n[3], min: n[4] == null ? 5 : n[4], size: n[5] })).sort((p, q2) => q2.size - p.size) }; draw(); }).catch(() => { st.asked.water = 0; }); }
+      if (st.k >= 3 && !st.asked.water && d.water) { st.asked.water = 1; Promise.resolve(d.water()).then(j => { if (!j) return; st.detailWater = { lakes: decodeLand({ q: j.q, rings: j.lakes || [] }), shelf: decodeLand({ q: j.q, rings: j.shelf || [] }), rivers: decodeLines(j.rivers, j.q), reefs: decodeLines(j.reefs, j.q), names: (j.names || []).map(n => ({ name: n[0], lon: n[1], lat: n[2], cls: n[3], min: n[4] == null ? 5 : n[4], size: n[5] })).sort((p, q2) => q2.size - p.size) }; draw(); }).catch(() => { st.asked.water = 0; }); }
       if (st.k >= 12 && !st.asked.places && d.places) { st.asked.places = 1; Promise.resolve(d.places()).then(j => { if (!j) return; st.detailPlaces = (j.places || []).map(p => ({ name: p[0], lon: p[1], lat: p[2], z: p[3], cap: p[4], pop: p[5] })); draw(); }).catch(() => { st.asked.places = 0; }); }
       if (st.k >= 10 && !st.asked.land && d.land) { st.asked.land = 1; Promise.resolve(d.land()).then(j => { if (!j) return; st.detailLand = { mid: decodeLand({ q: j.q, rings: j.mid || [] }), fine: decodeLand({ q: j.q, rings: j.fine || [] }) }; draw(); }).catch(() => { st.asked.land = 0; }); }
     }
@@ -259,21 +260,21 @@
           ringPath(c, r.pts, off); c.fill(); c.stroke();
         }
       }
-      if (W && st.k >= 6) { // lakes and rivers above the land
+      if (W && st.k >= 3) { // lakes and rivers above the land
         c.fillStyle = '#1d4d70'; c.strokeStyle = '#4f8fb8'; c.lineWidth = 0.6;
         for (const r of W.lakes) for (const off of offs) { if (r.maxx + off < x0 || r.minx + off > x1 || r.maxy < yBot || r.miny > yTop) continue; ringPath(c, r.pts, off); c.fill(); c.stroke(); }
         if (st.showRivers) {
           c.lineJoin = 'round'; c.strokeStyle = '#4f9fd0'; const z = zoomLevel(st.k);
           for (const l of W.rivers) {
-            if (l.r > z + 2.5) continue; if (l.maxx < x0 || l.minx > x1 || l.maxy < yBot || l.miny > yTop) continue;
-            c.lineWidth = Math.max(0.7, Math.min(2.4, 2.8 - l.r * 0.25)); c.beginPath();
+            if (l.r > z + 4.5) continue; if (l.maxx < x0 || l.minx > x1 || l.maxy < yBot || l.miny > yTop) continue;
+            c.lineWidth = Math.max(0.8, Math.min(2.4, 2.8 - l.r * 0.25)) * (1 + Math.min(2.2, Math.max(0, z - 9) * 0.3)); c.beginPath();
             for (let i = 0; i < l.pts.length; i += 2) { const x = X(l.pts[i]), y = Y(l.pts[i + 1]); if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke();
           }
         }
       }
       if (W && st.showRivers && st.k >= 8) { c.save(); c.strokeStyle = '#d9a7e8'; c.lineWidth = 1.2; c.setLineDash([2, 3]); for (const l of W.reefs || []) { if (l.maxx < x0 || l.minx > x1 || l.maxy < yBot || l.miny > yTop) continue; c.beginPath(); for (let i = 0; i < l.pts.length; i += 2) { const x = X(l.pts[i]), y = Y(l.pts[i + 1]); if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); } c.restore(); }
       drawMarine(c, offs);
-      if (st.showLanes) drawLanes(c, offs.filter(o => Math.abs(o) <= 360));
+      if (st.showLanes || st.k >= 14) drawLanes(c, offs.filter(o => Math.abs(o) <= 360));
       drawCountries(c);
       drawSeaAreaNames(c);
       drawNames(c);
@@ -298,7 +299,7 @@
       // ports
       st.routes.concat(st.edit ? [{ from: st.edit.from, to: st.edit.to, path: unwrap(editPts()) }] : []).forEach(r => [r.from, r.to].forEach((p, i) => {
         if (!p) return; const P = unwrap(r.path); const lon = p.lon + nearOffset(p.lon, P); const x = X(lon), y = Y(p.lat);
-        c.fillStyle = i ? '#ff5470' : '#4cd964'; c.strokeStyle = '#000'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 5, 0, 6.3); c.fill(); c.stroke(); label(c, p.name, x + 8, y + 4, '#fff');
+        const mv = st.edit && r.from === st.edit.from; c.fillStyle = i ? '#ff5470' : '#4cd964'; c.strokeStyle = mv ? '#fff' : '#000'; c.lineWidth = mv ? 2.5 : 1.5; c.beginPath(); c.arc(x, y, mv ? 8 : 5, 0, 6.3); c.fill(); c.stroke(); label(c, p.name + (p.moved ? ' ⊕' : ''), x + (mv ? 11 : 8), y + 4, '#fff');
       }));
       drawScale(c);
     }
@@ -347,28 +348,43 @@
       c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + px, y); c.moveTo(x, y - 4); c.lineTo(x, y + 4); c.moveTo(x + px, y - 4); c.lineTo(x + px, y + 4); c.stroke();
       label(c, nm.toLocaleString('en-US') + ' nm', x, y - 8, '#fff');
     }
-    function zoomAt(px, py, f) { const lo = lonAt(px), la = latAt(py); st.k = Math.max(0.5, Math.min(9000, st.k * f)); st.lon = lo - (px - st.w / 2) / st.k; st.y = my(la) + (py - st.h / 2) / st.k; clamp(); draw(); }
+    function zoomAt(px, py, f) { const lo = lonAt(px), la = latAt(py); st.k = Math.max(0.5, Math.min(60000, st.k * f)); st.lon = lo - (px - st.w / 2) / st.k; st.y = my(la) + (py - st.h / 2) / st.k; clamp(); draw(); }
     function clamp() { st.y = Math.max(my(-MAXLAT) + 5, Math.min(my(MAXLAT) - 5, st.y)); }
     // pointers: drag and pinch
     const ptrs = new Map(); let pinch = 0;
+    /** Undo / redo of the edit: a snapshot of the waypoints and the two ends is kept before every change. */
+    const snapEdit = () => ({ wps: st.edit.wps.map(w => w.slice()), from: Object.assign({}, st.edit.from), to: Object.assign({}, st.edit.to) });
+    const tellHist = () => { if (st.edit && st.edit.onHistory) st.edit.onHistory(st.edit.undo.length > 0, st.edit.redo.length > 0); };
+    const pushHist = () => { const E = st.edit; if (!E) return; E.undo.push(snapEdit()); if (E.undo.length > 100) E.undo.shift(); E.redo.length = 0; tellHist(); };
+    const dropHist = () => { const E = st.edit; if (!E) return; E.undo.pop(); tellHist(); };
+    const restoreEdit = (sn) => { const E = st.edit; E.wps = sn.wps.map(w => w.slice()); E.from = Object.assign({}, sn.from); E.to = Object.assign({}, sn.to); E.sel = -1; E.dirty = true; if (E.onSelect) E.onSelect(-1); changed(); tellHist(); if (E.onCommit) E.onCommit(E.wps.map(w => w.slice())); };
+    const undoEdit = () => { const E = st.edit; if (!E || !E.undo.length) return false; E.redo.push(snapEdit()); restoreEdit(E.undo.pop()); return true; };
+    const redoEdit = () => { const E = st.edit; if (!E || !E.redo.length) return false; E.undo.push(snapEdit()); restoreEdit(E.redo.pop()); return true; };
     /** What the pointer is on in edit mode: a waypoint ({wp: i}), the + of a leg ({mid: i}), or nothing. */
     function hitEdit(px, py) {
       if (!st.edit) return null;
       const E = st.edit, pts = editPts(), U = unwrap(pts), R = 14;
       for (const off of [-360, 0, 360]) {
+        if (E.moveEnds) {
+          if (Math.hypot(X(U[0][1] + off) - px, Y(E.from.lat) - py) <= R) return { end: 'from' };
+          if (Math.hypot(X(U[U.length - 1][1] + off) - px, Y(E.to.lat) - py) <= R) return { end: 'to' };
+        }
         for (let i = E.wps.length - 1; i >= 0; i--) if (Math.hypot(X(U[i + 1][1] + off) - px, Y(E.wps[i][0]) - py) <= R) return { wp: i };
         for (let i = 1; i < pts.length; i++) { const h = gcMid(pts[i - 1], pts[i]); if (Math.hypot(X(h[1] + nearOffset(h[1], U) + off) - px, Y(h[0]) - py) <= R - 3) return { mid: i - 1 }; }
       }
       return null;
     }
-    const changed = () => { if (st.edit.onChange) { const r = st.edit.onChange(st.edit.wps.map(w => w.slice())); if (r && r.ecaRuns) st.edit.ecaRuns = r.ecaRuns; } draw(); };
+    const changed = () => { if (st.edit.onChange) { const r = st.edit.onChange(st.edit.wps.map(w => w.slice()), { from: Object.assign({}, st.edit.from), to: Object.assign({}, st.edit.to) }); if (r && r.ecaRuns) st.edit.ecaRuns = r.ecaRuns; } draw(); };
     canvas.addEventListener('pointerdown', e => {
       if (st.edit) {
         const h = hitEdit(e.offsetX, e.offsetY);
         if (h) {
           canvas.setPointerCapture(e.pointerId);
-          if (h.mid != null) { st.edit.wps.splice(h.mid, 0, gcMid(editPts()[h.mid], editPts()[h.mid + 1])); h.wp = h.mid; st.edit.dirty = true; }
-          st.edit.sel = h.wp; st.drag = { i: h.wp, id: e.pointerId }; if (st.edit.onSelect) st.edit.onSelect(h.wp); changed(); canvas.style.cursor = 'move'; return;
+          pushHist();
+          if (h.end) { st.drag = { end: h.end, id: e.pointerId, moved: false }; st.edit.sel = -1; changed(); canvas.style.cursor = 'move'; return; }
+          if (h.mid != null) { st.edit.wps.splice(h.mid, 0, gcMid(editPts()[h.mid], editPts()[h.mid + 1])); h.wp = h.mid; st.edit.dirty = true; st.drag = { i: h.wp, id: e.pointerId, moved: true }; }
+          else st.drag = { i: h.wp, id: e.pointerId, moved: false };
+          st.edit.sel = h.wp; if (st.edit.onSelect) st.edit.onSelect(h.wp); changed(); canvas.style.cursor = 'move'; return;
         }
         if (st.edit.sel >= 0) { st.edit.sel = -1; if (st.edit.onSelect) st.edit.onSelect(-1); draw(); }
       }
@@ -376,20 +392,23 @@
     });
     canvas.addEventListener('pointermove', e => {
       if (st.drag && e.pointerId === st.drag.id) {
-        st.edit.wps[st.drag.i] = [Math.max(-85, Math.min(85, latAt(e.offsetY))), wrapLon(lonAt(e.offsetX))]; st.edit.dirty = true; changed(); return;
+        const pos = [Math.max(-85, Math.min(85, latAt(e.offsetY))), wrapLon(lonAt(e.offsetX))];
+        if (st.drag.end) { const T = st.edit[st.drag.end]; T.lat = pos[0]; T.lon = pos[1]; T.moved = true; }
+        else st.edit.wps[st.drag.i] = pos;
+        st.drag.moved = true; st.edit.dirty = true; changed(); return;
       }
       if (st.edit && !ptrs.has(e.pointerId)) canvas.style.cursor = hitEdit(e.offsetX, e.offsetY) ? 'move' : 'grab';
       if (!ptrs.has(e.pointerId)) return; const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.offsetX, e.offsetY]);
       if (ptrs.size === 1) { st.lon -= (e.offsetX - prev[0]) / st.k; st.y += (e.offsetY - prev[1]) / st.k; clamp(); draw(); }
       else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, d / pinch); pinch = d; }
     });
-    const up = e => { if (st.drag && e.pointerId === st.drag.id) { st.drag = null; canvas.style.cursor = 'grab'; if (st.edit && st.edit.onCommit) st.edit.onCommit(st.edit.wps.map(w => w.slice())); return; } ptrs.delete(e.pointerId); pinch = 0; canvas.style.cursor = 'grab'; };
+    const up = e => { if (st.drag && e.pointerId === st.drag.id) { if (!st.drag.moved) dropHist(); st.drag = null; canvas.style.cursor = 'grab'; if (st.edit && st.edit.onCommit) st.edit.onCommit(st.edit.wps.map(w => w.slice())); return; } ptrs.delete(e.pointerId); pinch = 0; canvas.style.cursor = 'grab'; };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
     canvas.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, e.deltaY < 0 ? 1.25 : 0.8); }, { passive: false });
     canvas.addEventListener('dblclick', e => { const h = st.edit && hitEdit(e.offsetX, e.offsetY); if (h && h.wp != null) { st.edit.sel = h.wp; removeSelected(); return; } if (h) return; zoomAt(e.offsetX, e.offsetY, 2); });
     function removeSelected() {
       const E = st.edit; if (!E || E.sel < 0 || E.sel >= E.wps.length) return false;
-      E.wps.splice(E.sel, 1); E.sel = -1; E.dirty = true; if (E.onSelect) E.onSelect(-1); changed(); if (E.onCommit) E.onCommit(E.wps.map(w => w.slice())); return true;
+      pushHist(); E.wps.splice(E.sel, 1); E.sel = -1; E.dirty = true; if (E.onSelect) E.onSelect(-1); changed(); if (E.onCommit) E.onCommit(E.wps.map(w => w.slice())); return true;
     }
     const readout = doc.createElement('div'); readout.style.cssText = 'position:absolute;right:6px;bottom:4px;font:11px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#e8f2fa;background:rgba(8,24,38,.75);padding:2px 6px;border-radius:3px;pointer-events:none;';
     if (host.ownerDocument.defaultView && host.ownerDocument.defaultView.getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.appendChild(readout);
@@ -397,27 +416,35 @@
     canvas.addEventListener('pointermove', e => showCursor(e.offsetX, e.offsetY)); canvas.addEventListener('pointerleave', () => { readout.textContent = ''; });
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => resize()) : null; if (ro) ro.observe(host);
     resize();
-    return {
+    const api = {
       setRoutes(routes) { st.routes = routes || []; fit(); }, fit, resize,
       zoom(f) { zoomAt(st.w / 2, st.h / 2, f); },
+      view(lat, lon, k) { st.lon = lon; st.y = my(lat); st.k = Math.max(0.5, Math.min(60000, k)); clamp(); draw(); },
       set(opt) { Object.assign(st, opt); draw(); },
       state: () => ({ lon: st.lon, y: st.y, k: st.k }),
       /** Edit one route: see the header of this file. */
       edit(cfg) {
-        st.edit = { from: cfg.from, to: cfg.to, color: cfg.color, wps: (cfg.wps || []).map(w => w.slice()), sel: -1, dirty: false, ecaRuns: [], onChange: cfg.onChange, onCommit: cfg.onCommit, onSelect: cfg.onSelect, crosses: cfg.crosses };
+        st.edit = { from: Object.assign({}, cfg.from), to: Object.assign({}, cfg.to), color: cfg.color, wps: (cfg.wps || []).map(w => w.slice()), sel: -1, dirty: false, ecaRuns: [], onChange: cfg.onChange, onCommit: cfg.onCommit, onSelect: cfg.onSelect, onHistory: cfg.onHistory, moveEnds: !!cfg.moveEnds, crosses: cfg.crosses, undo: [], redo: [] };
         changed();
-        return {
+        const editApi = {
           get: () => st.edit ? st.edit.wps.map(w => w.slice()) : [],
-          set: (w) => { if (st.edit) { st.edit.wps = (w || []).map(p => p.slice()); st.edit.sel = -1; changed(); } },
+          set: (w, ends) => { if (st.edit) { pushHist(); st.edit.wps = (w || []).map(p => p.slice()); if (ends) { if (ends.from) st.edit.from = Object.assign({}, st.edit.from, ends.from); if (ends.to) st.edit.to = Object.assign({}, st.edit.to, ends.to); } st.edit.sel = -1; st.edit.dirty = true; changed(); } },
+          ends: () => st.edit ? { from: Object.assign({}, st.edit.from), to: Object.assign({}, st.edit.to) } : null,
+          undo: undoEdit, redo: redoEdit, canUndo: () => !!(st.edit && st.edit.undo.length), canRedo: () => !!(st.edit && st.edit.redo.length),
           removeSelected, selected: () => st.edit ? st.edit.sel : -1, dirty: () => !!(st.edit && st.edit.dirty),
-          stop: () => { st.edit = null; st.drag = null; draw(); },
+          stop: () => { st.edit = null; st.drag = null; host._seaEdit = null; draw(); },
         };
+        host._seaEdit = editApi;
+        return editApi;
       },
+      project: (lat, lon) => [X(lon), Y(lat)],
       toDataURL: () => canvas.toDataURL('image/png'),
       where: () => ({ lat: myInv(st.y), lon: wrapLon(st.lon), zoom: zoomLevel(st.k), nmPerPx: 60 * Math.cos(myInv(st.y) * rad) / st.k }),
       detailLoaded: () => ({ land: !!st.detailLand, water: !!st.detailWater }),
-      destroy() { if (ro) ro.disconnect(); canvas.remove(); readout.remove(); },
+      destroy() { if (ro) ro.disconnect(); canvas.remove(); readout.remove(); host._seaMap = null; },
     };
+    host._seaMap = api;
+    return api;
   }
   const api = { create, decodeLand, decodeLines, zoomLevel, gridStep, fmtDeg, unwrap, my, myInv, niceNm, PASSAGE_AT, PASSAGE_NAMES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SeaMap = api;
