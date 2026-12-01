@@ -43,6 +43,34 @@
     return v;
   }
 
+  /** A position typed as one text: "12°34.5'N 056°12.3'E", "12.5745, -56.2", "N 12 34.5 W 056 12.3", "1234.5N 05612.3E", "12 34 30 S 38 30 W"
+   *  -> { lat, lon } in decimal degrees, or null when it is not a position (a port name, say). */
+  function parseLatLon(text) {
+    const t = String(text == null ? '' : text).replace(/[\u00B0\u00BA'"\u2032\u2033]/g, (c) => c).trim();
+    if (!t || /[A-DF-MO-RT-VX-Z]/i.test(t.replace(/[NSEW]/gi, ''))) return null;   /* other letters: a name, not a position */
+    const hem = (t.match(/[NSEW]/gi) || []).map((x) => x.toUpperCase());
+    let a, b;
+    if (hem.length === 2) {
+      const i1 = t.search(/[NSEW]/i), rest = t.slice(i1 + 1), i2 = rest.search(/[NSEW]/i);
+      if (i1 === 0 || /^\s*$/.test(t.slice(0, i1))) { /* hemisphere first: "N 12 34.5 W 056 12.3" */ a = t.slice(0, i1 + 1 + i2).trim(); b = rest.slice(i2).trim(); }
+      else { /* hemisphere last: "12 34.5 N 056 12.3 E" */ a = t.slice(0, i1 + 1).trim(); b = rest.trim(); }
+    } else if (hem.length === 0) {
+      const sep = t.split(/\s*[;,\/]\s*(?=[-+\u2212]?\d)/);
+      if (sep.length === 2) { a = sep[0]; b = sep[1]; }
+      else {
+        const tok = t.replace(/[,]/g, ' ').split(/\s+/).filter(Boolean);
+        if (tok.length === 2) { a = tok[0]; b = tok[1]; } else if (tok.length === 4) { a = tok.slice(0, 2).join(' '); b = tok.slice(2).join(' '); } else if (tok.length === 6) { a = tok.slice(0, 3).join(' '); b = tok.slice(3).join(' '); } else return null;
+      }
+    } else return null;
+    let isLatA = true;
+    if (hem.length === 2) { const ha = (a.match(/[NSEW]/i) || [''])[0].toUpperCase(); isLatA = ha === 'N' || ha === 'S'; if (isLatA === (/[NS]/i.test(b))) return null; }
+    const la = parseCoord(isLatA ? a : b, true), lo = parseCoord(isLatA ? b : a, false);
+    if (la == null || lo == null) return null;
+    return { lat: la, lon: lo };
+  }
+  /** A position as text a person reads back and parseLatLon accepts: 12°34.50'N 056°12.30'E. */
+  function fmtLatLon(lat, lon) { const a = ddm(lat, true), b = ddm(lon, false); return a.d + '\u00B0' + a.m.toFixed(2).padStart(5, '0') + "'" + a.hemi + ' ' + String(b.d).padStart(3, '0') + '\u00B0' + b.m.toFixed(2).padStart(5, '0') + "'" + b.hemi; }
+
   /* ---- writers ---- */
   function toRTZ(route, o) {
     const r = clean(route); o = o || {}; const nm = names(r);
@@ -180,6 +208,6 @@
     return res;
   }
 
-  const api = { FORMATS, write, parse, parseCoord, ddm, toRTZ, toGPX, toKML, toCSV, toNMEA };
+  const api = { FORMATS, write, parse, parseCoord, parseLatLon, fmtLatLon, ddm, toRTZ, toGPX, toKML, toCSV, toNMEA };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.RouteExchange = api;
 })(typeof self !== 'undefined' ? self : this);
