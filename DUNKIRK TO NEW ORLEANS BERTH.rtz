@@ -1,0 +1,1491 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--route node-->
+<route version="1.0" xmlns="http://www.cirm.org/RTZ/1/0">
+  <!--routeInfo node-->
+  <routeInfo routeName="DUNKIRK TO NEW ORLEANS BERTH" optimizationMethod="MAX speed">
+    <extensions>
+      <extension manufacturer="Furuno" name="AdditionalRouteInfo" version="1.0">
+        <property income="0" channelLimitMode="0" safetyContour="10" ukcLimit="30.000000"/>
+      </extension>
+    </extensions>
+  </routeInfo>
+  <!--waypoints node-->
+  <waypoints>
+    <!--No.1 waypoint-->
+    <waypoint id="1" name="QUAI SOLLAC BERTH" radius="0.100000">
+      <position lat="51.051800" lon="2.316683"/>
+    </waypoint>
+    <!--No.2 waypoint-->
+    <waypoint id="2" name="BASSIN" radius="0.050000">
+      <position lat="51.054050" lon="2.328483"/>
+      <leg portsideXTD="0.021598" starboardXTD="0.021598" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.3 waypoint-->
+    <waypoint id="3" name="ECLUSE CHARLES" radius="0.050000">
+      <position lat="51.054517" lon="2.336433"/>
+      <leg portsideXTD="0.021598" starboardXTD="0.021598" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.4 waypoint-->
+    <waypoint id="4" name="EXIT LOCK" radius="0.050000">
+      <position lat="51.055767" lon="2.348133"/>
+      <leg portsideXTD="0.010799" starboardXTD="0.010799" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.5 waypoint-->
+    <waypoint id="5" name="TURNING" radius="0.050000">
+      <position lat="51.057533" lon="2.351933"/>
+      <leg portsideXTD="0.016199" starboardXTD="0.016199" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.6 waypoint-->
+    <waypoint id="6" name="BREAK WATER" radius="0.050000">
+      <position lat="51.060367" lon="2.351850"/>
+      <leg portsideXTD="0.016199" starboardXTD="0.016199" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.7 waypoint-->
+    <waypoint id="7" name="CHENAL  OUEST" radius="0.100000">
+      <position lat="51.067833" lon="2.352467"/>
+      <leg portsideXTD="0.026998" starboardXTD="0.026998" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.8 waypoint-->
+    <waypoint id="8" name="DW 25" radius="0.200000">
+      <position lat="51.062383" lon="2.285350"/>
+      <leg portsideXTD="0.053996" starboardXTD="0.053996" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.9 waypoint-->
+    <waypoint id="9" name="DW 23" radius="0.200000">
+      <position lat="51.063217" lon="2.265217"/>
+      <leg portsideXTD="0.107991" starboardXTD="0.107991" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.10 waypoint-->
+    <waypoint id="10" name="DW 19" radius="0.200000">
+      <position lat="51.056067" lon="2.200833"/>
+      <leg portsideXTD="0.107991" starboardXTD="0.107991" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.11 waypoint-->
+    <waypoint id="11" name="DW 12" radius="0.200000">
+      <position lat="51.052500" lon="2.098133"/>
+      <leg portsideXTD="0.161987" starboardXTD="0.161987" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.12 waypoint-->
+    <waypoint id="12" name="DW 5" radius="0.200000">
+      <position lat="51.042050" lon="2.012633"/>
+      <leg portsideXTD="0.215983" starboardXTD="0.215983" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.13 waypoint-->
+    <waypoint id="13" name="DYCK" radius="0.200000">
+      <position lat="51.032800" lon="1.834000"/>
+      <leg portsideXTD="0.269978" starboardXTD="0.269978" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.14 waypoint-->
+    <waypoint id="14" name="RUYTINGEN" radius="0.200000">
+      <position lat="51.061217" lon="1.753600"/>
+      <leg portsideXTD="0.500000" starboardXTD="0.500000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.15 waypoint-->
+    <waypoint id="15" name="PILOT OFF MPC BOUY" radius="0.200000">
+      <position lat="51.104667" lon="1.593417"/>
+      <leg portsideXTD="0.500000" starboardXTD="0.500000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.16 waypoint-->
+    <waypoint id="16" name="LTV VARNE" radius="0.200000">
+      <position lat="51.035250" lon="1.388000"/>
+      <leg portsideXTD="0.500000" starboardXTD="0.500000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.17 waypoint-->
+    <waypoint id="17" name="CALDOVREP" radius="0.200000">
+      <position lat="50.618867" lon="0.618233"/>
+      <leg portsideXTD="0.500000" starboardXTD="0.500000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.18 waypoint-->
+    <waypoint id="18" name="MANCHEREP LINE" radius="0.200000">
+      <position lat="50.144317" lon="-1.999683"/>
+      <leg portsideXTD="1.000000" starboardXTD="1.000000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.19 waypoint-->
+    <waypoint id="19" name="TSS EXIT" radius="0.200000">
+      <position lat="49.967950" lon="-2.983233"/>
+      <leg portsideXTD="1.000000" starboardXTD="1.000000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.20 waypoint-->
+    <waypoint id="20" name="SECA LINE EXIT" radius="0.200000">
+      <position lat="49.452350" lon="-5.000083"/>
+      <leg portsideXTD="1.000000" starboardXTD="1.000000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.21 waypoint-->
+    <waypoint id="21" name="ILE D QUESANT" radius="0.200000">
+      <position lat="48.823067" lon="-6.323900"/>
+      <leg portsideXTD="2.000000" starboardXTD="2.000000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.22 waypoint-->
+    <waypoint id="22" name="GIBBS ISLAND" radius="0.200000">
+      <position lat="31.330267" lon="-63.973050"/>
+      <leg portsideXTD="2.000000" starboardXTD="2.000000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.23 waypoint-->
+    <waypoint id="23" name="MIDDLE SHOAL" radius="0.200000">
+      <position lat="27.619683" lon="-78.909783"/>
+      <leg portsideXTD="2.000000" starboardXTD="2.000000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.24 waypoint-->
+    <waypoint id="24" name="WHITE SAND" radius="0.200000">
+      <position lat="27.262333" lon="-79.352183"/>
+      <leg portsideXTD="2.000000" starboardXTD="2.000000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.25 waypoint-->
+    <waypoint id="25" name="STRAIT OF FLORIDA" radius="0.200000">
+      <position lat="26.228700" lon="-79.382417"/>
+      <leg portsideXTD="2.000000" starboardXTD="2.000000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.26 waypoint-->
+    <waypoint id="26" name="WILLIAM ISLAND" radius="0.200000">
+      <position lat="24.718067" lon="-79.567033"/>
+      <leg portsideXTD="2.000000" starboardXTD="2.000000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.27 waypoint-->
+    <waypoint id="27" name="CAYU CRUZ" radius="0.200000">
+      <position lat="23.695000" lon="-81.328433"/>
+      <leg portsideXTD="2.000000" starboardXTD="2.000000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.28 waypoint-->
+    <waypoint id="28" name="JORDAN KNOLL" radius="0.200000">
+      <position lat="23.550367" lon="-83.878817"/>
+      <leg portsideXTD="2.000000" starboardXTD="2.000000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.29 waypoint-->
+    <waypoint id="29" name="BY NOAA" radius="0.200000">
+      <position lat="25.066017" lon="-86.637700"/>
+      <leg portsideXTD="2.000000" starboardXTD="2.000000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.30 waypoint-->
+    <waypoint id="30" name="ECA ENTRY" radius="0.200000">
+      <position lat="25.976667" lon="-87.473333"/>
+      <leg portsideXTD="2.000000" starboardXTD="2.000000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.31 waypoint-->
+    <waypoint id="31" name="GULF OF AMERICA" radius="0.200000">
+      <position lat="28.614433" lon="-89.289400"/>
+      <leg portsideXTD="1.000000" starboardXTD="1.000000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.32 waypoint-->
+    <waypoint id="32" name="RACON" radius="0.200000">
+      <position lat="28.800450" lon="-89.425433"/>
+      <leg portsideXTD="0.500000" starboardXTD="0.500000" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.33 waypoint-->
+    <waypoint id="33" name="PILOT BOARDS" radius="0.200000">
+      <position lat="28.861067" lon="-89.423067"/>
+      <leg portsideXTD="0.269978" starboardXTD="0.269978" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.34 waypoint-->
+    <waypoint id="34" name="SW PASS ENTRANCE" radius="0.200000">
+      <position lat="28.882700" lon="-89.432000"/>
+      <leg portsideXTD="0.053996" starboardXTD="0.053996" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.35 waypoint-->
+    <waypoint id="35" name="SW PASS EAST JETTY" radius="0.200000">
+      <position lat="28.904933" lon="-89.431850"/>
+      <leg portsideXTD="0.043197" starboardXTD="0.043197" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.36 waypoint-->
+    <waypoint id="36" name="SW PASS " radius="0.200000">
+      <position lat="28.911000" lon="-89.425367"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.37 waypoint-->
+    <waypoint id="37" name="LIGHT 6" radius="0.200000">
+      <position lat="28.938950" lon="-89.405283"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.38 waypoint-->
+    <waypoint id="38" name="LIGHT 8" radius="0.200000">
+      <position lat="28.952967" lon="-89.396267"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.39 waypoint-->
+    <waypoint id="39" name="LIGHT 14" radius="0.200000">
+      <position lat="29.002933" lon="-89.354217"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.40 waypoint-->
+    <waypoint id="40" name="LIGHT 18" radius="0.200000">
+      <position lat="29.024850" lon="-89.336950"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.41 waypoint-->
+    <waypoint id="41" name="DOCK LIGHT" radius="0.200000">
+      <position lat="29.041883" lon="-89.321133"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.42 waypoint-->
+    <waypoint id="42" name="LIGHT 21" radius="0.200000">
+      <position lat="29.057900" lon="-89.311817"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.43 waypoint-->
+    <waypoint id="43" name="LIGHT 22" radius="0.200000">
+      <position lat="29.067567" lon="-89.302250"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.44 waypoint-->
+    <waypoint id="44" name="DIXON BAY" radius="0.200000">
+      <position lat="29.077433" lon="-89.289900"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.45 waypoint-->
+    <waypoint id="45" name="LIGHT 23" radius="0.200000">
+      <position lat="29.085033" lon="-89.283867"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.46 waypoint-->
+    <waypoint id="46" name="LIGHT 27" radius="0.200000">
+      <position lat="29.120800" lon="-89.263917"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.47 waypoint-->
+    <waypoint id="47" name="FRONT LIGHT" radius="0.200000">
+      <position lat="29.132283" lon="-89.258517"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.48 waypoint-->
+    <waypoint id="48" name="HEAD OF PASSES" radius="0.200000">
+      <position lat="29.141233" lon="-89.256367"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.49 waypoint-->
+    <waypoint id="49" name="REAR LIGHT" radius="0.200000">
+      <position lat="29.163400" lon="-89.255333"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.50 waypoint-->
+    <waypoint id="50" name="BOUY 3" radius="0.200000">
+      <position lat="29.186383" lon="-89.265067"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.51 waypoint-->
+    <waypoint id="51" name="MISSISSIPPI RIVER 1" radius="0.200000">
+      <position lat="29.210583" lon="-89.280100"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.52 waypoint-->
+    <waypoint id="52" name="MISSISSIPPI RIVER 2" radius="0.200000">
+      <position lat="29.223217" lon="-89.289000"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.53 waypoint-->
+    <waypoint id="53" name="MISSISSIPPI RIVER 3" radius="0.200000">
+      <position lat="29.234800" lon="-89.299417"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.54 waypoint-->
+    <waypoint id="54" name="STATUTE MILE" radius="0.200000">
+      <position lat="29.244350" lon="-89.310000"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.55 waypoint-->
+    <waypoint id="55" name="BOUY 10" radius="0.200000">
+      <position lat="29.263050" lon="-89.336050"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.56 waypoint-->
+    <waypoint id="56" name="BOUY 10A" radius="0.200000">
+      <position lat="29.273667" lon="-89.348383"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.57 waypoint-->
+    <waypoint id="57" name="DAY BEACON" radius="0.200000">
+      <position lat="29.286083" lon="-89.358450"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.58 waypoint-->
+    <waypoint id="58" name="BOOTHVILLE" radius="0.200000">
+      <position lat="29.300450" lon="-89.365733"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.59 waypoint-->
+    <waypoint id="59" name="LIGHT 14" radius="0.200000">
+      <position lat="29.315350" lon="-89.377233"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.60 waypoint-->
+    <waypoint id="60" name="LIGHT 16" radius="0.200000">
+      <position lat="29.344917" lon="-89.404383"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.61 waypoint-->
+    <waypoint id="61" name="FORT JACKSON" radius="0.200000">
+      <position lat="29.355417" lon="-89.419583"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.62 waypoint-->
+    <waypoint id="62" name="STATUTE MILE 19" radius="0.200000">
+      <position lat="29.364383" lon="-89.447833"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.63 waypoint-->
+    <waypoint id="63" name="HARVEY LIGHT" radius="0.200000">
+      <position lat="29.361483" lon="-89.456983"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.64 waypoint-->
+    <waypoint id="64" name="LIGHT 21A" radius="0.200000">
+      <position lat="29.342317" lon="-89.475733"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.65 waypoint-->
+    <waypoint id="65" name="STATUTE MILE 24" radius="0.200000">
+      <position lat="29.358700" lon="-89.514500"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.66 waypoint-->
+    <waypoint id="66" name="STATUTE MILE 26" radius="0.200000">
+      <position lat="29.366417" lon="-89.551800"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.67 waypoint-->
+    <waypoint id="67" name="STATUTE MILE 28" radius="0.200000">
+      <position lat="29.377183" lon="-89.576283"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.68 waypoint-->
+    <waypoint id="68" name="INFAKE LIGHT" radius="0.200000">
+      <position lat="29.396367" lon="-89.597933"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.69 waypoint-->
+    <waypoint id="69" name="TROPICAL BEND" radius="0.200000">
+      <position lat="29.411633" lon="-89.606483"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.70 waypoint-->
+    <waypoint id="70" name="LIGHT 31" radius="0.200000">
+      <position lat="29.427283" lon="-89.604533"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.71 waypoint-->
+    <waypoint id="71" name="STATUTE MILE 33" radius="0.200000">
+      <position lat="29.442183" lon="-89.597933"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.72 waypoint-->
+    <waypoint id="72" name="STATUTE MILE 34" radius="0.200000">
+      <position lat="29.450950" lon="-89.603750"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.73 waypoint-->
+    <waypoint id="73" name="STATUTE MILE 35" radius="0.200000">
+      <position lat="29.456233" lon="-89.622633"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.74 waypoint-->
+    <waypoint id="74" name="STATUTE MILE 37" radius="0.200000">
+      <position lat="29.459083" lon="-89.655367"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.75 waypoint-->
+    <waypoint id="75" name="STATUTE MILE 38" radius="0.200000">
+      <position lat="29.467350" lon="-89.672867"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.76 waypoint-->
+    <waypoint id="76" name="SULPHUR" radius="0.200000">
+      <position lat="29.483033" lon="-89.691900"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.77 waypoint-->
+    <waypoint id="77" name="HAPPY JACK" radius="0.200000">
+      <position lat="29.510067" lon="-89.710167"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.78 waypoint-->
+    <waypoint id="78" name="HULING LIGHT" radius="0.200000">
+      <position lat="29.520883" lon="-89.721883"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.79 waypoint-->
+    <waypoint id="79" name="LIGHT 45" radius="0.200000">
+      <position lat="29.532967" lon="-89.750100"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.80 waypoint-->
+    <waypoint id="80" name="BESHEL" radius="0.200000">
+      <position lat="29.562967" lon="-89.779550"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.81 waypoint-->
+    <waypoint id="81" name="STATUTE MILE 52" radius="0.200000">
+      <position lat="29.599350" lon="-89.835600"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.82 waypoint-->
+    <waypoint id="82" name="STATUTE MILE 54" radius="0.200000">
+      <position lat="29.607883" lon="-89.877817"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.83 waypoint-->
+    <waypoint id="83" name="STATUTE MILE 56" radius="0.200000">
+      <position lat="29.620550" lon="-89.903817"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.84 waypoint-->
+    <waypoint id="84" name="PHOENIX" radius="0.200000">
+      <position lat="29.635833" lon="-89.930633"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.85 waypoint-->
+    <waypoint id="85" name="LIGHT 61" radius="0.200000">
+      <position lat="29.646017" lon="-89.954617"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.86 waypoint-->
+    <waypoint id="86" name="STATUTE MILE 62" radius="0.200000">
+      <position lat="29.677933" lon="-89.962200"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.87 waypoint-->
+    <waypoint id="87" name="CABLE LIGHT" radius="0.200000">
+      <position lat="29.697700" lon="-89.975267"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.88 waypoint-->
+    <waypoint id="88" name="BELAIR LIGHT" radius="0.200000">
+      <position lat="29.726533" lon="-89.989533"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.89 waypoint-->
+    <waypoint id="89" name="WILLS POINT" radius="0.200000">
+      <position lat="29.751000" lon="-90.021550"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.90 waypoint-->
+    <waypoint id="90" name="OAK LIGHT" radius="0.200000">
+      <position lat="29.760050" lon="-90.025400"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.91 waypoint-->
+    <waypoint id="91" name="LIGHT 70" radius="0.200000">
+      <position lat="29.778933" lon="-90.021033"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.92 waypoint-->
+    <waypoint id="92" name="PROMISE LAND" radius="0.200000">
+      <position lat="29.794883" lon="-90.008867"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.93 waypoint-->
+    <waypoint id="93" name="DOLPHINE LIGHT" radius="0.200000">
+      <position lat="29.803283" lon="-90.004883"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.94 waypoint-->
+    <waypoint id="94" name="CHASSE" radius="0.200000">
+      <position lat="29.823733" lon="-90.000650"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.95 waypoint-->
+    <waypoint id="95" name="EAST BANK LT" radius="0.200000">
+      <position lat="29.850550" lon="-89.979400"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.96 waypoint-->
+    <waypoint id="96" name="LIGHT 80" radius="0.200000">
+      <position lat="29.877950" lon="-89.973467"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.97 waypoint-->
+    <waypoint id="97" name="STATUTE MILE 78" radius="0.200000">
+      <position lat="29.881917" lon="-89.965783"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.98 waypoint-->
+    <waypoint id="98" name="12 MILE" radius="0.200000">
+      <position lat="29.864467" lon="-89.921150"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.99 waypoint-->
+    <waypoint id="99" name="LIGHT 82" radius="0.200000">
+      <position lat="29.867733" lon="-89.908817"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.100 waypoint-->
+    <waypoint id="100" name="LIGHT 84" radius="0.200000">
+      <position lat="29.881483" lon="-89.901533"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.101 waypoint-->
+    <waypoint id="101" name="STATUTE MILE 84" radius="0.200000">
+      <position lat="29.901383" lon="-89.906600"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.102 waypoint-->
+    <waypoint id="102" name="STATUTE MILE 86" radius="0.200000">
+      <position lat="29.919650" lon="-89.922200"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.103 waypoint-->
+    <waypoint id="103" name="STATUTE MILE 87" radius="0.200000">
+      <position lat="29.923217" lon="-89.944983"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.104 waypoint-->
+    <waypoint id="104" name="STATUTE MILE 88" radius="0.200000">
+      <position lat="29.921733" lon="-89.963217"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.105 waypoint-->
+    <waypoint id="105" name="STATUTE MILE 89" radius="0.200000">
+      <position lat="29.925967" lon="-89.979300"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.106 waypoint-->
+    <waypoint id="106" name="FOREBAY" radius="0.200000">
+      <position lat="29.952433" lon="-90.021850"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.107 waypoint-->
+    <waypoint id="107" name="HARVEY LOCK" radius="0.200000">
+      <position lat="29.959250" lon="-90.051333"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.108 waypoint-->
+    <waypoint id="108" name="LIGHT 95" radius="0.200000">
+      <position lat="29.955250" lon="-90.059367"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.109 waypoint-->
+    <waypoint id="109" name="STATUTE MILE 96" radius="0.200000">
+      <position lat="29.934483" lon="-90.056733"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.110 waypoint-->
+    <waypoint id="110" name="STATUTE MILE 97" radius="0.200000">
+      <position lat="29.922250" lon="-90.065367"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.111 waypoint-->
+    <waypoint id="111" name="MILAN" radius="0.200000">
+      <position lat="29.907650" lon="-90.105350"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.112 waypoint-->
+    <waypoint id="112" name="AUDUBON" radius="0.200000">
+      <position lat="29.909533" lon="-90.124133"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.113 waypoint-->
+    <waypoint id="113" name="POINT LIGHT" radius="0.200000">
+      <position lat="29.917250" lon="-90.139000"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.114 waypoint-->
+    <waypoint id="114" name="MILE 103" radius="0.200000">
+      <position lat="29.937700" lon="-90.138117"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.115 waypoint-->
+    <waypoint id="115" name="LIGHT 4" radius="0.200000">
+      <position lat="29.952683" lon="-90.141200"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.116 waypoint-->
+    <waypoint id="116" name="SOUTH PORT" radius="0.200000">
+      <position lat="29.957683" lon="-90.149600"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.117 waypoint-->
+    <waypoint id="117" name="HUEY P LONG BRIDGE" radius="0.200000">
+      <position lat="29.952100" lon="-90.158217"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.118 waypoint-->
+    <waypoint id="118" name="MILE 107" radius="0.200000">
+      <position lat="29.930117" lon="-90.185350"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.119 waypoint-->
+    <waypoint id="119" name="MILE 108" radius="0.200000">
+      <position lat="29.924267" lon="-90.196167"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.120 waypoint-->
+    <waypoint id="120" name="MILE 110" radius="0.200000">
+      <position lat="29.922267" lon="-90.204967"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.121 waypoint-->
+    <waypoint id="121" name="MILE 109" radius="0.200000">
+      <position lat="29.925467" lon="-90.214400"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.122 waypoint-->
+    <waypoint id="122" name="TWELVE MILE" radius="0.200000">
+      <position lat="29.932333" lon="-90.218483"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.123 waypoint-->
+    <waypoint id="123" name="MILE 101" radius="0.200000">
+      <position lat="29.947217" lon="-90.222267"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.124 waypoint-->
+    <waypoint id="124" name="PROVIDENCE LT" radius="0.200000">
+      <position lat="29.955333" lon="-90.226150"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.125 waypoint-->
+    <waypoint id="125" name="JEFFERSON" radius="0.200000">
+      <position lat="29.962867" lon="-90.234133"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.126 waypoint-->
+    <waypoint id="126" name="MILE 113" radius="0.200000">
+      <position lat="29.969183" lon="-90.245733"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.127 waypoint-->
+    <waypoint id="127" name="KENNER BEND" radius="0.200000">
+      <position lat="29.971483" lon="-90.255633"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.128 waypoint-->
+    <waypoint id="128" name="FRONTLIGHT" radius="0.200000">
+      <position lat="29.971000" lon="-90.277617"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.129 waypoint-->
+    <waypoint id="129" name="LIGHTED BOUY" radius="0.200000">
+      <position lat="29.966800" lon="-90.286867"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.130 waypoint-->
+    <waypoint id="130" name="ADM GRAIN" radius="0.200000">
+      <position lat="29.941383" lon="-90.313283"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.131 waypoint-->
+    <waypoint id="131" name="BN DAVIS" radius="0.200000">
+      <position lat="29.935067" lon="-90.322583"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.132 waypoint-->
+    <waypoint id="132" name="MILE 119" radius="0.200000">
+      <position lat="29.933467" lon="-90.332183"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.133 waypoint-->
+    <waypoint id="133" name="MILE 120" radius="0.200000">
+      <position lat="29.934150" lon="-90.347167"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.134 waypoint-->
+    <waypoint id="134" name="HALE BOGGS BRIDGE" radius="0.200000">
+      <position lat="29.940750" lon="-90.373317"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.135 waypoint-->
+    <waypoint id="135" name="MILE PT" radius="0.200000">
+      <position lat="29.947233" lon="-90.386367"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.136 waypoint-->
+    <waypoint id="136" name="MILE 123" radius="0.200000">
+      <position lat="29.954117" lon="-90.393617"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.137 waypoint-->
+    <waypoint id="137" name="LIGHT 124" radius="0.200000">
+      <position lat="29.964367" lon="-90.395533"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.138 waypoint-->
+    <waypoint id="138" name="CHARLES DOCK" radius="0.200000">
+      <position lat="29.979483" lon="-90.395800"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.139 waypoint-->
+    <waypoint id="139" name="MILE 126" radius="0.200000">
+      <position lat="29.992217" lon="-90.409683"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.140 waypoint-->
+    <waypoint id="140" name="BONNET" radius="0.200000">
+      <position lat="29.996950" lon="-90.461167"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.141 waypoint-->
+    <waypoint id="141" name="KILLONA" radius="0.200000">
+      <position lat="30.003333" lon="-90.473850"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.142 waypoint-->
+    <waypoint id="142" name="CYPSY LIGHT" radius="0.200000">
+      <position lat="30.034883" lon="-90.471800"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.143 waypoint-->
+    <waypoint id="143" name="MILE 133" radius="0.200000">
+      <position lat="30.049750" lon="-90.479400"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.144 waypoint-->
+    <waypoint id="144" name="MILE 134" radius="0.200000">
+      <position lat="30.053317" lon="-90.495500"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.145 waypoint-->
+    <waypoint id="145" name="MILE 136" radius="0.200000">
+      <position lat="30.046733" lon="-90.521367"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.146 waypoint-->
+    <waypoint id="146" name="MILE 137" radius="0.200000">
+      <position lat="30.046167" lon="-90.537533"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.147 waypoint-->
+    <waypoint id="147" name="APPROACH" radius="0.200000">
+      <position lat="30.052817" lon="-90.570267"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+    <!--No.148 waypoint-->
+    <waypoint id="148" name="CARGILL BERTH" radius="0.200000">
+      <position lat="30.052533" lon="-90.583817"/>
+      <leg portsideXTD="0.037797" starboardXTD="0.037797" safetyContour="10" geometryType="Loxodrome" speedMax="13.500000" draughtForward="10.000000" draughtAft="10.000000" staticUKC="30.000000"/>
+      <extensions>
+        <extension manufacturer="Furuno" name="AdditionalLegInfo" version="1.0">
+          <property margin="2.000000" parallelLine1="0.000000" parallelLine2="0.000000"/>
+        </extension>
+      </extensions>
+    </waypoint>
+  </waypoints>
+  <!--schedules node-->
+  <schedules/>
+</route>
