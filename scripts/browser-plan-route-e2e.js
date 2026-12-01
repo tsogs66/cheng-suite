@@ -87,6 +87,7 @@ srv.listen(0, async () => {
   const added = (await sumDist()) - before;
   ck('the plan distance equals what the ECDIS adds up (' + Math.round(ecdisNm) + ' nm)', Math.abs(added - ecdisNm) <= 3, true);
   console.log('   file ' + ecdisNm.toFixed(1) + ' nm, plan ' + added + ' nm');
+  ck('the route file pickers do not filter by type (tablets grey out .rtz files they do not know)', /accept/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'modules/voyage/www/consumption-plan.js'), 'utf8')), false);
   console.log('== zoom and detail');
   await p.click('[data-act="sea-map-all"]'); await p.waitForTimeout(2000);
   const kmax = await p.evaluate(() => { const m = document.querySelector('.cp-mapcanvas')._seaMap; for (let i = 0; i < 40; i++) m.zoom(1.6); return m.state().k; });

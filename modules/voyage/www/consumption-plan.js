@@ -1988,7 +1988,7 @@
           <label><input type="checkbox" data-map="xports" checked> Ports as first and last waypoint</label>
           <button type="button" class="${ui.primary}" data-map="xsave">Save file</button>
           <button type="button" class="${ui.btn}" data-map="ximport" title="Read waypoints from an RTZ, GPX, KML, CSV or NMEA file into this route">Import file…</button>
-          <input type="file" data-map="xfile" accept=".rtz,.gpx,.kml,.csv,.txt,.nmea,.xml,.rt3,.rte,.wpl" hidden>
+          <input type="file" data-map="xfile" hidden>
           <div class="cp-seanote" data-map="xhint"></div>
         </div><div class="cp-mapedithint" hidden>Drag a white dot to move a waypoint; drag a + to add one; double-click a waypoint to remove it. Red leg: crosses land. Yellow dashed: close to land.</div></div><div class="cp-mapcanvas"></div>
         <div class="cp-mapnote">Planning picture from a coarse sea-lane network and a generalised coastline (Natural Earth, finer when you zoom in), not an electronic chart and not for navigation. ECA zones follow the published coordinates; avoided areas are approximate boxes. EEZ lines and sea-area outlines (Marine Regions, CC BY 4.0) have no legal value; lights are volunteer data from OpenStreetMap / OpenSeaMap (ODbL) and not a list of lights: always check the official List of Lights and the chart. Rivers, canals and fairways near the large and medium ports (zoomed in) are © OpenStreetMap contributors (ODbL), not a chart.</div>`;
@@ -2623,7 +2623,7 @@
       if (act === 'remove-leg') { const sec = secAt(secIndexOf(t)); if (sec.legs.length > 1) sec.legs.pop(); renderGrid(); scheduleSave(); return; }
       if (act === 'route-import') {
         if (!ctx.sea) { toast('The route tools are still loading: try again in a moment'); return; }
-        const si = secIndexOf(t); const fi = document.createElement('input'); fi.type = 'file'; fi.accept = '.rtz,.gpx,.kml,.csv,.txt,.nmea,.xml,.rt3,.rte,.wpl'; fi.style.display = 'none';
+        const si = secIndexOf(t); const fi = document.createElement('input'); fi.type = 'file'; fi.style.display = 'none';
         fi.addEventListener('change', () => { const file = fi.files && fi.files[0]; fi.remove(); if (!file) return; const rd = new FileReader(); rd.onload = () => importRouteToPlan(String(rd.result || ''), file.name, si).catch((err) => toast('The file could not be used: ' + (err && err.message || err))); rd.onerror = () => toast('The file could not be read'); rd.readAsText(file); });
         document.body.appendChild(fi); fi.click(); return;
       }
