@@ -43,4 +43,9 @@ const DM = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/map/detail-m
 assert(DM.format === 'detail-marine-v1' && DM.areas.length > 90 && DM.areas.some(a => a.n === 'North Sea') && DM.eez.length > 500 && DM.eez.every(l => 'etju'.includes(l.t)), 'sea areas and EEZ lines');
 assert(DLi.format === 'detail-lights-v1' && DLi.lights.length > 5000 && DLi.lights.every(l => l.length === 5 && Math.abs(l[0]) <= 180 && Math.abs(l[1]) <= 90) && DLi.lights.filter(l => l[3]).length > 2000, 'lights');
 assert(DLi.lights.some(l => Math.abs(l[0] - 103.74) < 0.3 && Math.abs(l[1] - 1.2) < 0.2), 'there are lights around Singapore');
+const WW = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/map/detail-waterways.json'), 'utf8'));
+assert(WW.format === 'detail-waterways-v1' && WW.q === 10000 && WW.ways.length > 100 && WW.ways.every(w => w.f.length >= 4 && w.f.length % 2 === 0 && [0, 1, 2].includes(w.t)), 'waterways file');
+{ const L = M.decodeLines(WW.ways.map(w => ({ r: w.t, n: w.n, f: w.f })), WW.q); const near = (lat, lon, d) => L.some(l => l.minx < lon + d && l.maxx > lon - d && l.miny < lat + d && l.maxy > lat - d);
+  assert(near(51.9, 4.3, 0.3), 'there are waterways around Rotterdam'); assert(near(29.95, -90.05, 0.3), 'there are waterways around New Orleans'); }
+assert(/OpenStreetMap/.test(WW.source), 'the waterways name their source');
 console.log('sea-map OK (' + land.length + ' land rings)');
