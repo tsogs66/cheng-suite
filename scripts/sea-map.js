@@ -4,6 +4,7 @@
 //   map.edit({ from, to, wps, color, onChange(wps) -> { ecaRuns }, crosses(a, b) -> { land, near }, onSelect(i) }) -> { get(), set(wps), removeSelected(), selected(), stop() }: drag the waypoints, add one from the + in the middle of a leg, double-click one to remove it
 //   route = { path: [[lat, lon], ...], color, label, from: {lat, lon, name}, to: {lat, lon, name}, ecaRuns: [{eca, from, to}], passages: ['suez', ...] }
 //   opts.detail = { land(): Promise<detail-land json>, water(): Promise<detail-water json> } loads the 1:10m layers when the map is zoomed in (fine coastline, lakes, rivers, 200 m line, names of straits, channels, gulfs, bays);
+//   opts.detail.waterways(): Promise<detail-waterways json> (OpenStreetMap rivers, canals and fairways near the large and medium ports; loaded from zoom 20 /k, drawn with a dark casing, named when zoomed in).
 //   opts.ports = the port list (World Port Index) drawn as pink squares with their names, towns and cities from detail.places(); opts.lanes = the sea-lane network (marnet json): drawn as thin lines, the canals and narrow passages (tagged edges) highlighted.
 //   map.edit(cfg) also takes moveEnds (the start and end can be dragged), onHistory(canUndo, canRedo); the controller has undo(), redo(), ends(), set(wps, { from, to }).
 //   map.set({ showLanes, showNames, showRivers, showDepth, showGrid, showEca, showAreas }); map.where() -> { lat, lon, zoom, nmPerPx }
@@ -132,6 +133,7 @@
       if (st.k >= 2 && (st.showEez || st.showSeaAreas) && !st.asked.marine && d.marine) { st.asked.marine = 1; Promise.resolve(d.marine()).then(j => { if (!j) return; st.marine = { areas: (j.areas || []).map(a => { const rings = decodeLand({ q: j.q, rings: a.r }); let big = rings[0]; rings.forEach(r => { if (r.maxx - r.minx > (big.maxx - big.minx)) big = r; }); return { name: a.n, rings, cx: big ? (big.minx + big.maxx) / 2 : 0, cy: big ? (big.miny + big.maxy) / 2 : 0, w: big ? big.maxx - big.minx : 0 }; }), eez: decodeLines((j.eez || []).map(l => ({ f: l.f, r: l.t })), j.q) }; draw(); }).catch(() => { st.asked.marine = 0; }); }
       if (st.k >= 6 && st.showLights && !st.asked.lights && d.lights) { st.asked.lights = 1; Promise.resolve(d.lights()).then(j => { if (!j) return; st.lights = (j.lights || []).map(l => ({ lon: l[0], lat: l[1], name: l[2], text: l[3], major: l[4] })); draw(); }).catch(() => { st.asked.lights = 0; }); }
       if (st.k >= 3 && !st.asked.water && d.water) { st.asked.water = 1; Promise.resolve(d.water()).then(j => { if (!j) return; st.detailWater = { lakes: decodeLand({ q: j.q, rings: j.lakes || [] }), shelf: decodeLand({ q: j.q, rings: j.shelf || [] }), rivers: decodeLines(j.rivers, j.q), reefs: decodeLines(j.reefs, j.q), names: (j.names || []).map(n => ({ name: n[0], lon: n[1], lat: n[2], cls: n[3], min: n[4] == null ? 5 : n[4], size: n[5] })).sort((p, q2) => q2.size - p.size) }; draw(); }).catch(() => { st.asked.water = 0; }); }
+      if (st.k >= 20 && !st.asked.ww && d.waterways) { st.asked.ww = 1; Promise.resolve(d.waterways()).then(j => { if (!j) return; const L = decodeLines((j.ways || []).map(w => ({ r: w.t, n: w.n, f: w.f })), j.q || 10000); L.forEach((l, i) => { l.t = j.ways[i].t; l.c = j.ways[i].c || 0; }); st.ww = L; draw(); }).catch(() => { st.asked.ww = 0; }); }
       if (st.k >= 12 && !st.asked.places && d.places) { st.asked.places = 1; Promise.resolve(d.places()).then(j => { if (!j) return; st.detailPlaces = (j.places || []).map(p => ({ name: p[0], lon: p[1], lat: p[2], z: p[3], cap: p[4], pop: p[5] })); draw(); }).catch(() => { st.asked.places = 0; }); }
       if (st.k >= 10 && !st.asked.land && d.land) { st.asked.land = 1; Promise.resolve(d.land()).then(j => { if (!j) return; st.detailLand = { mid: decodeLand({ q: j.q, rings: j.mid || [] }), fine: decodeLand({ q: j.q, rings: j.fine || [] }) }; draw(); }).catch(() => { st.asked.land = 0; }); }
     }
@@ -197,6 +199,35 @@
         const t = n.name.toUpperCase().split('').join(String.fromCharCode(8202)), w = c.measureText(t).width + 8, bx = [x - w / 2, y - 12, x + w / 2, y + 4];
         if (boxes.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1])) continue; boxes.push(bx);
         c.lineWidth = 3; c.strokeStyle = 'rgba(60,56,44,.55)'; c.strokeText(t, x, y); c.fillStyle = 'rgba(255,252,240,.92)'; c.fillText(t, x, y);
+      }
+      c.restore();
+    }
+    /** Rivers, canals and fairways ships use (OpenStreetMap, near the large and medium ports): drawn when the map is zoomed in, wider as it zooms further. */
+    function drawWaterways(c, offs) {
+      const L = st.ww; if (!L || !st.showRivers || st.k < 20) return;
+      const z = zoomLevel(st.k), x0 = lonAt(0), x1 = lonAt(st.w), yTop = latAt(0), yBot = latAt(st.h), grow = 1 + Math.min(3, Math.max(0, z - 12) * 0.4);
+      c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+      const path = (l, off) => { c.beginPath(); for (let i = 0; i < l.pts.length; i += 2) { const x = X(l.pts[i] + off), y = Y(l.pts[i + 1]); if (i) c.lineTo(x, y); else c.moveTo(x, y); } };
+      for (const pass of [0, 1]) for (const l of L) {
+        if (l.maxy < yBot || l.miny > yTop) continue;
+        for (const off of offs) {
+          if (l.maxx + off < x0 || l.minx + off > x1) continue;
+          const base = l.t === 2 ? 1.6 : l.t === 1 ? 2.4 : 2.2 + (l.c >= 5 ? 1.2 : 0), w = Math.min(14, base * grow);
+          path(l, off);
+          if (pass === 0) { c.strokeStyle = 'rgba(14,50,80,.85)'; c.lineWidth = w + 1.6; c.setLineDash([]); c.stroke(); }
+          else { c.strokeStyle = l.t === 2 ? '#ffffff' : l.t === 1 ? '#8fd6e8' : '#5fb2ea'; c.lineWidth = Math.max(1, w); c.setLineDash(l.t === 2 ? [6, 5] : []); c.stroke(); }
+        }
+      }
+      c.setLineDash([]);
+      if (st.showNames && z >= 13) { // each name once, on the longest piece in view
+        const best = new Map();
+        for (const l of L) { if (!l.n || l.maxy < yBot || l.miny > yTop || l.maxx < x0 || l.minx > x1) continue; const len = l.pts.length; const b = best.get(l.n); if (!b || len > b.pts.length) best.set(l.n, l); }
+        c.font = 'italic 600 11px sans-serif'; c.textAlign = 'center'; const boxes = st.boxes;
+        for (const [name, l] of best) {
+          const m = (l.pts.length >> 2) << 1, lon = l.pts[m], lat = l.pts[m + 1], x = X(lon), y = Y(lat); if (x < 0 || x > st.w || y < 0 || y > st.h) continue;
+          const w = c.measureText(name).width + 6, bx = [x - w / 2, y - 12, x + w / 2, y + 3]; if (boxes.some(b => bx[0] < b[2] && bx[2] > b[0] && bx[1] < b[3] && bx[3] > b[1])) continue; boxes.push(bx);
+          c.lineWidth = 3; c.strokeStyle = 'rgba(8,24,38,.85)'; c.strokeText(name, x, y); c.fillStyle = '#bfe6ff'; c.fillText(name, x, y);
+        }
       }
       c.restore();
     }
@@ -273,6 +304,7 @@
         }
       }
       if (W && st.showRivers && st.k >= 8) { c.save(); c.strokeStyle = '#d9a7e8'; c.lineWidth = 1.2; c.setLineDash([2, 3]); for (const l of W.reefs || []) { if (l.maxx < x0 || l.minx > x1 || l.maxy < yBot || l.miny > yTop) continue; c.beginPath(); for (let i = 0; i < l.pts.length; i += 2) { const x = X(l.pts[i]), y = Y(l.pts[i + 1]); if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); } c.restore(); }
+      drawWaterways(c, offs);
       drawMarine(c, offs);
       if (st.showLanes || st.k >= 14) drawLanes(c, offs.filter(o => Math.abs(o) <= 360));
       drawCountries(c);
