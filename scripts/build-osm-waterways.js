@@ -30,6 +30,22 @@ while (joined) {
     }
   }
 }
+/* the rivers and ship channels that run well beyond their port (deep-draught traffic goes far up them): boxes [south, west, north, east] */
+const CORRIDORS = [
+  [28.6, -90.3, 29.7, -88.9], [29.6, -91.6, 30.7, -89.8], /* Mississippi: Southwest Pass, the delta and the river up to Baton Rouge */
+  [29.2, -95.3, 29.8, -94.5], /* Galveston - Houston ship channel */
+  [49.2, -0.4, 49.7, 1.4], /* Seine to Rouen */ [44.7, -1.3, 45.7, -0.3], /* Gironde */
+  [51.2, 3.3, 51.5, 4.5], /* Scheldt to Antwerp */ [51.7, 3.8, 52.1, 4.6], /* Nieuwe Waterweg and Rotterdam */
+  [53.4, 8.2, 54.1, 10.1], /* Elbe to Hamburg */ [53.0, 8.3, 53.8, 8.9], /* Weser to Bremen */ [53.8, 9.0, 54.4, 10.2], /* Kiel Canal */
+  [51.3, 0.0, 51.7, 1.5], /* Thames estuary */ [53.4, -0.7, 53.8, 0.3], /* Humber */
+  [38.7, -75.6, 40.2, -74.6], /* Delaware */ [37.0, -76.6, 37.5, -75.9], /* Chesapeake mouth */
+  [45.3, -73.8, 47.2, -70.2], /* St Lawrence: Quebec - Montreal */
+  [45.9, -124.1, 46.3, -122.7], /* Columbia */
+  [-34.6, -58.6, -32.4, -57.5], /* Rio de la Plata, lower Parana */ [-33.4, -60.9, -32.6, -59.5],
+  [31.2, 119.2, 32.2, 121.9], /* Yangtze: Shanghai to Nanjing */ [22.2, 113.2, 23.2, 114.4], /* Pearl River */
+  [29.8, 32.2, 31.4, 32.7], /* Suez Canal */ [8.8, -80.0, 9.5, -79.4] /* Panama Canal */
+];
+if (!ONLY.length) CORRIDORS.forEach((b) => boxes.push(b.slice()));
 boxes = boxes.map((b) => b.map((v) => Math.round(v * 1000) / 1000));
 console.log(list.length + ' ports -> ' + boxes.length + ' boxes');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

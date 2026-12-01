@@ -135,8 +135,12 @@
   function parseRTZ(text) {
     const info = tags(text, 'routeInfo', false)[0]; const name = info ? info.attrs.routeName || '' : '';
     // each <waypoint ...> ... </waypoint>; the position is a child
-    const pts = tags(text, 'waypoint', true).map((w) => { const pos = tags(w.inner, 'position', false)[0]; return pos ? point(pos.attrs.lat, pos.attrs.lon, w.attrs.name) : null; }).filter(Boolean);
-    return { format: 'rtz', name, points: pts };
+    const geos = [];
+    const pts = tags(text, 'waypoint', true).map((w) => { const pos = tags(w.inner, 'position', false)[0]; const leg = tags(w.inner, 'leg', false)[0]; if (leg && leg.attrs.geometryType) geos.push(String(leg.attrs.geometryType)); return pos ? point(pos.attrs.lat, pos.attrs.lon, w.attrs.name) : null; }).filter(Boolean);
+    /* how the legs are meant to be sailed (the route's own legs, else the default leg): rhumb lines (Loxodrome) are longer than great circles on long legs */
+    const dflt = tags(text, 'defaultWaypoint', true)[0]; const dleg = dflt ? tags(dflt.inner, 'leg', false)[0] : null; if (!geos.length && dleg && dleg.attrs.geometryType) geos.push(String(dleg.attrs.geometryType));
+    const lox = geos.filter((g) => /^loxo/i.test(g)).length;
+    return { format: 'rtz', name, points: pts, geometry: geos.length ? (lox * 2 >= geos.length ? 'Loxodrome' : 'Orthodrome') : '' };
   }
   function parseGPX(text) {
     const name = textOf((text.match(/<(?:\w+:)?rte\b[\s\S]*?<\/(?:\w+:)?rte>/) || [text])[0], 'name') || textOf(text, 'name');

@@ -52,7 +52,10 @@
   const label = id => (ZONES.find(z => z.id === id) || { label: id }).label;
   /** Walk a path of [lat, lon] points (great-circle legs, sampled every ~stepNm) and report how much lies in an ECA.
    *  Returns { totalNm, ecaNm, zones: {id: nm}, runs: [{eca, zone, nm, from:[lat,lon], to:[lat,lon], pts:[[lat,lon]...]}] } with runs in order (pts follow the route, for drawing). */
-  function measure(path, ids, stepNm) {
+  const mercY = (lat) => Math.log(Math.tan(Math.PI / 4 + lat * rad / 2)), mercLat = (y) => (2 * Math.atan(Math.exp(y)) - Math.PI / 2) / rad;
+  /** Length of a rhumb line (loxodrome) between two [lon, lat] points, nm. */
+  const rhumb = (a, b) => { let dl = b[0] - a[0]; if (dl > 180) dl -= 360; if (dl < -180) dl += 360; const dphi = (b[1] - a[1]) * rad, dpsi = mercY(b[1]) - mercY(a[1]); const q = Math.abs(dpsi) > 1e-12 ? dphi / dpsi : Math.cos(a[1] * rad); return R_NM * Math.sqrt(dphi * dphi + q * q * (dl * rad) ** 2); };
+  function measure(path, ids, stepNm, useRhumb) {
     const step = stepNm || 5, runs = []; let total = 0, eca = 0; const zones = {};
     const add = (z, nm, from, to) => {
       const last = runs[runs.length - 1];
@@ -60,19 +63,19 @@
       total += nm; if (z) { eca += nm; zones[z] = (zones[z] || 0) + nm; }
     };
     for (let i = 1; i < path.length; i++) {
-      const a = [path[i - 1][1], path[i - 1][0]], b = [path[i][1], path[i][0]], d = gc(a, b);
+      const a = [path[i - 1][1], path[i - 1][0]], b = [path[i][1], path[i][0]], d = useRhumb ? rhumb(a, b) : gc(a, b);
       if (!(d > 0)) continue;
       const bl = b[0] - a[0] > 180 ? b[0] - 360 : b[0] - a[0] < -180 ? b[0] + 360 : b[0]; // a leg across the 180th meridian goes the short way round
       const wrap = x => (x > 180 ? x - 360 : x < -180 ? x + 360 : x);
       const n = Math.max(1, Math.ceil(d / step));
       for (let k = 0; k < n; k++) {
         const t0 = k / n, t1 = (k + 1) / n, tm = (t0 + t1) / 2;
-        const lonAt = t => wrap(a[0] + (bl - a[0]) * t), latAt = t => a[1] + (b[1] - a[1]) * t; // linear in lon/lat: fine at this step size
+        const lonAt = t => wrap(a[0] + (bl - a[0]) * t), latAt = t => (useRhumb ? mercLat(mercY(a[1]) + (mercY(b[1]) - mercY(a[1])) * t) : a[1] + (b[1] - a[1]) * t); // great circle: linear in lon/lat is fine at this step size; rhumb: straight on the Mercator chart
         add(zoneAt(lonAt(tm), latAt(tm), ids), d / n, [latAt(t0), lonAt(t0)], [latAt(t1), lonAt(t1)]);
       }
     }
     return { totalNm: total, ecaNm: eca, zones, runs };
   }
-  const api = { ZONES, zoneAt, measure, label, inRing, inForce };
+  const api = { ZONES, zoneAt, measure, rhumb, label, inRing, inForce };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EcaZones = api;
 })(typeof self !== 'undefined' ? self : this);
