@@ -72,6 +72,22 @@ srv.listen(0, async () => {
   await p.click('.cp-askov [data-choice="new"]'); await p.waitForTimeout(3500);
   const rows = await p.$$eval('tr[data-row]', (a) => a.length);
   ck('a new line was added and has a distance', [rows >= 2, await p.evaluate(() => { const r = [...document.querySelectorAll('tr[data-row]')].pop(); return Number(r.querySelector('[data-f="distance"]').value) > 100; })], [true, true]);
+  console.log('== real ECDIS file (Furuno RTZ, Loxodrome legs)');
+  const rtzPath = require('path').join(__dirname, 'fixtures', 'dunkirk-new-orleans-berth.rtz'); const rtzText = require('fs').readFileSync(rtzPath, 'utf8');
+  const RXn = require('./route-exchange.js'); const pr = RXn.parse(rtzText, 'x.rtz');
+  const R = 3440.065, dg = Math.PI / 180; const my = (la) => Math.log(Math.tan(Math.PI / 4 + la * dg / 2));
+  let ecdisNm = 0; for (let i = 1; i < pr.points.length; i++) { const a = pr.points[i - 1], b = pr.points[i]; const dphi = (b.lat - a.lat) * dg, dpsi = my(b.lat) - my(a.lat), k = Math.abs(dpsi) > 1e-12 ? dphi / dpsi : Math.cos(a.lat * dg); ecdisNm += R * Math.sqrt(dphi * dphi + k * k * ((b.lon - a.lon) * dg) ** 2); }
+  ck('the reader sees the legs as rhumb lines', pr.geometry, 'Loxodrome');
+  const sumDist = () => p.evaluate(() => [...document.querySelectorAll('tr[data-row]')].reduce((t, r) => t + (Number(r.querySelector('[data-f="distance"]').value) || 0), 0));
+  const before = await sumDist();
+  { const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-act="route-import"]')]); await fc.setFiles({ name: 'DUNKIRK_TO_NEW_ORLEANS_BERTH.rtz', mimeType: 'application/xml', buffer: Buffer.from(rtzText) }); await p.waitForTimeout(800); }
+  const ch3 = await p.$$eval('.cp-askov [data-choice]', (a) => a.map((x) => x.dataset.choice)); ck('the file is offered as a new line', ch3.includes('new'), true);
+  const askTxt = await p.$eval('.cp-askov', (e) => e.textContent); ck('the question says the legs are rhumb lines', /rhumb-line legs/.test(askTxt), true);
+  await p.click('.cp-askov [data-choice="new"]'); await p.waitForTimeout(5000);
+  const added = (await sumDist()) - before;
+  ck('the plan distance equals what the ECDIS adds up (' + Math.round(ecdisNm) + ' nm)', Math.abs(added - ecdisNm) <= 3, true);
+  console.log('   file ' + ecdisNm.toFixed(1) + ' nm, plan ' + added + ' nm');
+  ck('the route file pickers do not filter by type (tablets grey out .rtz files they do not know)', /accept/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'modules/voyage/www/consumption-plan.js'), 'utf8')), false);
   console.log('== zoom and detail');
   await p.click('[data-act="sea-map-all"]'); await p.waitForTimeout(2000);
   const kmax = await p.evaluate(() => { const m = document.querySelector('.cp-mapcanvas')._seaMap; for (let i = 0; i < 40; i++) m.zoom(1.6); return m.state().k; });

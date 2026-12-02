@@ -380,7 +380,7 @@
       c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + px, y); c.moveTo(x, y - 4); c.lineTo(x, y + 4); c.moveTo(x + px, y - 4); c.lineTo(x + px, y + 4); c.stroke();
       label(c, nm.toLocaleString('en-US') + ' nm', x, y - 8, '#fff');
     }
-    function zoomAt(px, py, f) { const lo = lonAt(px), la = latAt(py); st.k = Math.max(0.5, Math.min(60000, st.k * f)); st.lon = lo - (px - st.w / 2) / st.k; st.y = my(la) + (py - st.h / 2) / st.k; clamp(); draw(); }
+    function zoomAt(px, py, f) { const lo = lonAt(px), la = latAt(py); st.k = Math.max(0.5, Math.min(200000, st.k * f)); st.lon = lo - (px - st.w / 2) / st.k; st.y = my(la) + (py - st.h / 2) / st.k; clamp(); draw(); }
     function clamp() { st.y = Math.max(my(-MAXLAT) + 5, Math.min(my(MAXLAT) - 5, st.y)); }
     // pointers: drag and pinch
     const ptrs = new Map(); let pinch = 0;
@@ -451,7 +451,7 @@
     const api = {
       setRoutes(routes) { st.routes = routes || []; fit(); }, fit, resize,
       zoom(f) { zoomAt(st.w / 2, st.h / 2, f); },
-      view(lat, lon, k) { st.lon = lon; st.y = my(lat); st.k = Math.max(0.5, Math.min(60000, k)); clamp(); draw(); },
+      view(lat, lon, k) { st.lon = lon; st.y = my(lat); st.k = Math.max(0.5, Math.min(200000, k)); clamp(); draw(); },
       set(opt) { Object.assign(st, opt); draw(); },
       state: () => ({ lon: st.lon, y: st.y, k: st.k }),
       /** Edit one route: see the header of this file. */

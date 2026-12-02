@@ -642,6 +642,7 @@
       return out;
     }
     plan.sea = { avoid: Array.isArray(sea.avoid) ? sea.avoid.map(String) : [], areas: Array.isArray(sea.areas) ? sea.areas.map(String) : [], ecaOff: Array.isArray(sea.ecaOff) ? sea.ecaOff.map(String) : [], ecaOn: Array.isArray(sea.ecaOn) ? sea.ecaOn.map(String) : [], ecaFuel: typeof sea.ecaFuel === 'string' ? sea.ecaFuel : '', printMap: sea.printMap !== false, greatCircle: sea.greatCircle !== false, autoSplit: sea.autoSplit !== false, minEca: !!sea.minEca, minEcaPct: Number(sea.minEcaPct) > 0 ? Math.min(50, Number(sea.minEcaPct)) : 10, pilotSplit: sea.pilotSplit !== false, pilotNm: Number(sea.pilotNm) > 0 ? Math.min(50, Number(sea.pilotNm)) : 10, approachNm: Number(sea.approachNm) > 0 ? Math.min(100, Number(sea.approachNm)) : 0, manual: cleanManual(sea.manual), routeLib: cleanRouteLib(sea.routeLib) };
+    { const rh = {}; Object.keys(sea.rhumb && typeof sea.rhumb === 'object' ? sea.rhumb : {}).slice(0, 40).forEach((k) => { if (sea.rhumb[k]) rh[String(k)] = true; }); if (Object.keys(rh).length) plan.sea.rhumb = rh; } /* routes whose legs are rhumb lines (a route file marked Loxodrome): kept only when there is one */
     { const pts = cleanPoints(sea.points); if (Object.keys(pts).length) plan.sea.points = pts; } /* kept only when there is one: a plan without typed positions stays as it was */
     normalizeLegs(plan);
     plan.prices = cleanPrices(plan.prices); plan.scenarios = cleanScenarios(plan.scenarios); plan.canal = cleanCanal(plan.canal); plan.depart = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(plan.depart || '')) ? String(plan.depart).slice(0, 16) : '';
@@ -1672,6 +1673,12 @@
     /** The route between two ports. With "keep out of the ECA" on, also tries routes that weigh ECA water heavier and takes the one with the fewest ECA miles
      *  that is no more than the chosen percentage longer than the shortest. */
     const gcNm = (p, q) => { const r = Math.PI / 180, h = Math.sin((q[0] - p[0]) * r / 2) ** 2 + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.sin((q[1] - p[1]) * r / 2) ** 2; return 2 * 3440.065 * Math.asin(Math.min(1, Math.sqrt(h))); };
+    /** Rhumb-line (loxodrome) distance, nm: what an ECDIS adds up for legs marked Loxodrome. */
+    const rhNm = (p, q) => { const r = Math.PI / 180, my = (la) => Math.log(Math.tan(Math.PI / 4 + la * r / 2)); let dl = q[1] - p[1]; if (dl > 180) dl -= 360; if (dl < -180) dl += 360; const dphi = (q[0] - p[0]) * r, dpsi = my(q[0]) - my(p[0]); const k = Math.abs(dpsi) > 1e-12 ? dphi / dpsi : Math.cos(p[0] * r); return 3440.065 * Math.sqrt(dphi * dphi + k * k * (dl * r) ** 2); };
+    const pathNm = (pts, rh) => { let n = 0; for (let i = 1; i < pts.length; i++) n += rh ? rhNm(pts[i - 1], pts[i]) : gcNm(pts[i - 1], pts[i]); return n; };
+    /** Is the route a -> b one whose legs are sailed as rhumb lines (set when a route file said Loxodrome)? */
+    const rhumbFor = (a, b) => { const m = (ctx.plan.sea && ctx.plan.sea.rhumb) || {}; return !!(m[a.id + '|' + b.id] || m[b.id + '|' + a.id]); };
+    const setRhumb = (aId, bId, on) => { const sea = ctx.plan.sea; const m = sea.rhumb || {}; delete m[aId + '|' + bId]; delete m[bId + '|' + aId]; if (on) m[aId + '|' + bId] = true; if (Object.keys(m).length) sea.rhumb = m; else delete sea.rhumb; };
     /** Waypoints the user moved by hand for the route a -> b (a route drawn the other way round is the same one reversed), or null. */
     /** A typed or dragged position works like a port: a negative id, kept in plan.sea.points, found by ports.byId. */
     function installPoints() {
@@ -1716,8 +1723,8 @@
     function routeFor(a, b) {
       const man = manualFor(a, b);
       if (man) {
-        const pts = [[a.lat, a.lon]].concat(man, [[b.lat, b.lon]]); let nm = 0; for (let i = 1; i < pts.length; i++) nm += gcNm(pts[i - 1], pts[i]);
-        return { ok: true, nm, path: man, passages: [], warnings: [], savedNm: 0, manual: man.length, waypoints: man };
+        const rh = rhumbFor(a, b); const nm = pathNm([[a.lat, a.lon]].concat(man, [[b.lat, b.lon]]), rh);
+        return { ok: true, nm, path: man, passages: [], warnings: [], savedNm: 0, manual: man.length, waypoints: man, rhumb: rh };
       }
       const pa = { lat: a.lat, lon: a.lon }, pb = { lat: b.lat, lon: b.lon };
       const opt = { avoid: ctx.plan.sea.avoid, areas: ctx.plan.sea.areas, greatCircle: ctx.plan.sea.greatCircle !== false };
@@ -1751,14 +1758,14 @@
       leg.canals = (r.passages || []).filter((c) => CANALS[c]); leg.risks = riskAreasOf([[a.lat, a.lon]].concat(r.path, [[b.lat, b.lon]]));
       if (ctx.sea.Eca) {
         const ids = ecaIdsFor(ctx.plan);
-        const m = ctx.sea.Eca.measure([[a.lat, a.lon]].concat(r.path, [[b.lat, b.lon]]), ids);
+        const m = ctx.sea.Eca.measure([[a.lat, a.lon]].concat(r.path, [[b.lat, b.lon]]), ids, 5, !!r.rhumb);
         if (m.ecaNm >= 1) {
           leg.ecaNm = Math.min(leg.distance, Math.round(m.ecaNm));
           leg.ecaZones = Object.keys(m.zones).map((z) => ctx.sea.Eca.label(z)).join(', ');
           leg.ecaRuns = m.runs.slice(0, 12).map((x) => ({ eca: x.eca, zone: x.zone, nm: Math.round(x.nm * 10) / 10, from: x.from, to: x.to }));
         }
       }
-      leg.seaNote = (r.manual ? 'on your own route (' + r.manual + ' waypoint' + (r.manual === 1 ? '' : 's') + ')' : r.passages.length ? 'via ' + r.passages.map(passageName).join(', ') : 'open sea') + (r.savedNm >= 1 ? ' · great-circle legs save ' + Math.round(r.savedNm) + ' nm' : '') + (r.ecaMin ? ' · kept out of the ECA: ' + r.ecaMin.savedNm + ' nm less in the ECA for ' + r.ecaMin.extraNm + ' nm more distance' : '') + (approach ? ' · includes ' + approach + ' nm of approach' : '') + (r.warnings.length ? ' — ' + r.warnings.join('; ') : '');
+      leg.seaNote = (r.manual ? 'on your own route (' + r.manual + ' waypoint' + (r.manual === 1 ? '' : 's') + (r.rhumb ? ', rhumb-line legs' : '') + ')' : r.passages.length ? 'via ' + r.passages.map(passageName).join(', ') : 'open sea') + (r.savedNm >= 1 ? ' · great-circle legs save ' + Math.round(r.savedNm) + ' nm' : '') + (r.ecaMin ? ' · kept out of the ECA: ' + r.ecaMin.savedNm + ' nm less in the ECA for ' + r.ecaMin.extraNm + ' nm more distance' : '') + (approach ? ' · includes ' + approach + ' nm of approach' : '') + (r.warnings.length ? ' — ' + r.warnings.join('; ') : '');
       return true;
     }
     /** Fill a line's distance from its two ports, unless a distance was typed by hand. */
@@ -1833,7 +1840,7 @@
       let res; try { res = RX.parse(text, filename); } catch (err) { toast(err.message); return; }
       let pts = res.points.map((p) => [p.lat, p.lon]); let names = res.points.map((p) => (p.name && !/^(WP|WPT|RTE)?\s*\d+$/i.test(p.name) ? p.name : ''));
       if (pts.length < 2) { toast('The file holds fewer than two points'); return; }
-      const sec = secAt(si); let fileNm = 0; for (let i = 1; i < pts.length; i++) fileNm += gcNm(pts[i - 1], pts[i]);
+      const sec = secAt(si); const fileRh = res.geometry === 'Loxodrome'; const fileNm = pathNm(pts, fileRh);
       let best = null;
       const seenGrp = new Set();
       sec.legs.forEach((l, i) => {
@@ -1846,7 +1853,7 @@
       const fmtP = (p) => (RX.fmtLatLon ? RX.fmtLatLon(p[0], p[1]) : p[0].toFixed(4) + ', ' + p[1].toFixed(4));
       const endName = (p, nm) => { const q = portNear(p[0], p[1], 15); return q ? q.name : (nm || fmtP(p)); };
       const emptyLine = sec.legs.length === 1 && !sec.legs[0].from && !sec.legs[0].to && sec.legs[0].distance == null ? sec.legs[0] : null;
-      const lines = ['"' + (filename || 'The file') + '" (' + res.format.toUpperCase() + '): ' + pts.length + ' points, ' + fmtN(fileNm, 0) + ' nm, from ' + endName(pts[0], names[0]) + ' to ' + endName(pts[pts.length - 1], names[names.length - 1]) + '.',
+      const lines = ['"' + (filename || 'The file') + '" (' + res.format.toUpperCase() + '): ' + pts.length + ' points, ' + fmtN(fileNm, 0) + ' nm' + (fileRh ? ' (rhumb-line legs, as the file says)' : '') + ', from ' + endName(pts[0], names[0]) + ' to ' + endName(pts[pts.length - 1], names[names.length - 1]) + '.',
         'Every point of the file is kept as a waypoint and the distance is calculated from them.'];
       const choices = [];
       if (best && best.d <= 400) choices.push({ id: 'replace', primary: true, label: 'Use it for line ' + (best.i + 1) + ': ' + best.g.from + ' → ' + best.g.to + ' (its route and distance are replaced)' });
@@ -1858,8 +1865,9 @@
       const place = (rev) => { const P = rev ? pts.slice().reverse() : pts, N = rev ? names.slice().reverse() : names; const sP = portNear(P[0][0], P[0][1], 15) || customPoint(P[0][0], P[0][1], N[0] || undefined); const eP = portNear(P[P.length - 1][0], P[P.length - 1][1], 15) || customPoint(P[P.length - 1][0], P[P.length - 1][1], N[N.length - 1] || undefined); return { sP, eP, inner: P.slice(1, -1) }; };
       if (pick === 'replace') {
         const o = place(best.rev); const aId = best.g.fromPort, bId = best.g.toPort;
-        delete m[aId + '|' + bId]; delete m[bId + '|' + aId];
+        delete m[aId + '|' + bId]; delete m[bId + '|' + aId]; setRhumb(aId, bId, false);
         retargetRoute(aId, bId, o.sP, o.eP);
+        setRhumb(o.sP.id, o.eP.id, fileRh && o.inner.length > 0);
         if (o.inner.length) m[o.sP.id + '|' + o.eP.id] = o.inner.map((p) => p.slice()); else delete m[o.sP.id + '|' + o.eP.id];
         const n = recalcRoute(o.sP.id, o.eP.id); renderGrid(); scheduleSave();
         const nl = sec.legs[best.i]; toast(n ? 'Route loaded: ' + o.inner.length + ' waypoint' + (o.inner.length === 1 ? '' : 's') + ', ' + (nl && nl.distance != null ? fmtN(nl.distance, 0) + ' nm' : 'distance calculated') : 'Route kept, but no line uses it');
@@ -1869,7 +1877,7 @@
       leg.from = o.sP.name; leg.to = o.eP.name; leg.fromPort = o.sP.id; leg.toPort = o.eP.id; leg.grp = null; leg.keepWhole = false; leg.distAuto = false; leg.distance = null;
       if (!emptyLine) { sec.legs.push(leg); startMode(sec, leg); } else startMode(sec, leg);
       if (o.inner.length) m[o.sP.id + '|' + o.eP.id] = o.inner.map((p) => p.slice()); else delete m[o.sP.id + '|' + o.eP.id];
-      delete m[o.eP.id + '|' + o.sP.id];
+      delete m[o.eP.id + '|' + o.sP.id]; setRhumb(o.sP.id, o.eP.id, fileRh && o.inner.length > 0);
       const ok = autoDistance(leg); const k = ok ? autoSplitAt(sec, sec.legs.indexOf(leg)) : 0; renderGrid(); scheduleSave();
       toast(ok ? 'Route loaded: ' + o.inner.length + ' waypoint' + (o.inner.length === 1 ? '' : 's') + ', ' + fmtN(leg.distance, 0) + ' nm' + (k ? ' (split into ' + k + ' lines at the ECA)' : '') : 'The route was loaded but the distance could not be worked out');
     }
@@ -1980,7 +1988,7 @@
           <label><input type="checkbox" data-map="xports" checked> Ports as first and last waypoint</label>
           <button type="button" class="${ui.primary}" data-map="xsave">Save file</button>
           <button type="button" class="${ui.btn}" data-map="ximport" title="Read waypoints from an RTZ, GPX, KML, CSV or NMEA file into this route">Import file…</button>
-          <input type="file" data-map="xfile" accept=".rtz,.gpx,.kml,.csv,.txt,.nmea,.xml,.rt3,.rte,.wpl" hidden>
+          <input type="file" data-map="xfile" hidden>
           <div class="cp-seanote" data-map="xhint"></div>
         </div><div class="cp-mapedithint" hidden>Drag a white dot to move a waypoint; drag a + to add one; double-click a waypoint to remove it. Red leg: crosses land. Yellow dashed: close to land.</div></div><div class="cp-mapcanvas"></div>
         <div class="cp-mapnote">Planning picture from a coarse sea-lane network and a generalised coastline (Natural Earth, finer when you zoom in), not an electronic chart and not for navigation. ECA zones follow the published coordinates; avoided areas are approximate boxes. EEZ lines and sea-area outlines (Marine Regions, CC BY 4.0) have no legal value; lights are volunteer data from OpenStreetMap / OpenSeaMap (ODbL) and not a list of lights: always check the official List of Lights and the chart. Rivers, canals and fairways near the large and medium ports (zoomed in) are © OpenStreetMap contributors (ODbL), not a chart.</div>`;
@@ -1989,7 +1997,7 @@
       const ctl = SM.create(ov.querySelector('.cp-mapcanvas'), { land: assets.land, lanes: assets.lanes, ports: assets.ports, detail: assets.detail, zones: ctx.sea.Eca ? ctx.sea.Eca.ZONES.filter((z) => ids.includes(z.id)) : [], areas });
       ctl.setRoutes(routes);
       const close = () => { ctl.destroy(); ov.remove(); document.removeEventListener('keydown', onKey); };
-      let ed = null, edRoute = null, edLandLegs = () => 0; const bar = ov.querySelector('.cp-mapedit'), hint = ov.querySelector('.cp-mapedithint'), infoEl = ov.querySelector('.cp-mapinfo'), coordsEl = ov.querySelector('.cp-mapcoords');
+      let ed = null, edRoute = null, edRhumb = false, edLandLegs = () => 0; const bar = ov.querySelector('.cp-mapedit'), hint = ov.querySelector('.cp-mapedithint'), infoEl = ov.querySelector('.cp-mapinfo'), coordsEl = ov.querySelector('.cp-mapcoords');
       /** The waypoints as a table of positions to read and type: lat / lon in degrees. */
       const drawCoords = (wps) => {
         if (coordsEl.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') { coordsEl.querySelectorAll('input').forEach((el, k) => { if (el !== document.activeElement) { const w = wps[Math.floor(k / 2)]; if (w) el.value = (k % 2 ? w[1] : w[0]).toFixed(4); } }); return; }
@@ -2002,13 +2010,13 @@
       const stopEdit = () => { if (ed) ed.stop(); ed = null; coordsEl.hidden = true; ctl.setRoutes(routes); bar.hidden = true; hint.hidden = true; ov.querySelector('[data-map="edit"]').hidden = false; infoEl.innerHTML = infoHtml(); };
       const startEdit = (idx) => {
         if (ed) ed.stop();
-        const r = routes[idx]; edRoute = r;
+        const r = routes[idx]; edRoute = r; edRhumb = rhumbFor({ id: r.aId }, { id: r.bId });
         ctl.setRoutes(routes.filter((x) => x !== r));
         const landLegs = (wps, ends) => { const F = (ends && ends.from) || r.from, T = (ends && ends.to) || r.to; const pts = [[F.lat, F.lon]].concat(wps, [[T.lat, T.lon]]); let n = 0; if (ctx.sea.router.segmentCheck) for (let i = 1; i < pts.length; i++) if (ctx.sea.router.segmentCheck(pts[i - 1], pts[i]).land) n++; return n; };
         edLandLegs = (wps) => landLegs(wps, ed ? ed.ends() : null);
         const live = (wps, ends) => {
-          const F = (ends && ends.from) || r.from, T = (ends && ends.to) || r.to; const pts = [[F.lat, F.lon]].concat(wps, [[T.lat, T.lon]]); let nm = 0; for (let i = 1; i < pts.length; i++) nm += gcNm(pts[i - 1], pts[i]);
-          const m = ctx.sea.Eca ? ctx.sea.Eca.measure(pts, ids) : { runs: [], ecaNm: 0 };
+          const F = (ends && ends.from) || r.from, T = (ends && ends.to) || r.to; const pts = [[F.lat, F.lon]].concat(wps, [[T.lat, T.lon]]); const nm = pathNm(pts, edRhumb);
+          const m = ctx.sea.Eca ? ctx.sea.Eca.measure(pts, ids, 5, edRhumb) : { runs: [], ecaNm: 0 };
           const nl = landLegs(wps, ends);
           infoEl.innerHTML = `<strong>${esc(F.name)}${F.moved ? ' ⊕' : ''} → ${esc(T.name)}${T.moved ? ' ⊕' : ''}</strong>: ${fmtN(nm, 0)} nm${m.ecaNm >= 1 ? ` · ECA ${fmtN(m.ecaNm, 0)} nm` : ''} · ${wps.length} waypoint${wps.length === 1 ? '' : 's'}${nl ? ` · <span style="color:#ff6b5b;font-weight:700">${nl} leg${nl === 1 ? '' : 's'} cross land</span>` : ''}`;
           if (!coordsEl.hidden) drawCoords(wps);
@@ -2048,8 +2056,9 @@
         if (!RX) { toast('The route file reader could not be loaded'); return; }
         let res; try { res = RX.parse(text, filename); } catch (err) { toast(err.message); return; }
         const r = xsel(); const all = res.points.map((p) => [p.lat, p.lon]); if (all.length < 2) { toast('The file holds fewer than two points'); return; }
+        const fileRh = res.geometry === 'Loxodrome';
         const F0 = [r.from.lat, r.from.lon], T0 = [r.to.lat, r.to.lon];
-        let fileNm = 0; for (let i = 1; i < all.length; i++) fileNm += gcNm(all[i - 1], all[i]);
+        const fileNm = pathNm(all, fileRh);
         const dS = gcNm(all[0], F0), dE = gcNm(all[all.length - 1], T0); const dSr = gcNm(all[0], T0), dEr = gcNm(all[all.length - 1], F0);
         /* a file that runs the other way round is read backwards */
         const back = dSr + dEr < dS + dE; if (back) all.reverse();
@@ -2057,7 +2066,7 @@
         const nameOf = (i) => { const p = res.points[back ? res.points.length - 1 - i : i]; return p && p.name && !/^(WP|WPT|RTE)?\s*\d+$/i.test(p.name) ? p.name : ''; };
         const fmtP = (p) => (RX.fmtLatLon ? RX.fmtLatLon(p[0], p[1]) : p[0].toFixed(4) + ', ' + p[1].toFixed(4));
         const choice = await askChoice([
-          'Load "' + (filename || 'the file') + '" (' + res.format.toUpperCase() + ')' + (back ? ', read from the other end' : '') + ': ' + all.length + ' point' + (all.length === 1 ? '' : 's') + ', ' + fmtN(fileNm, 0) + ' nm.',
+          'Load "' + (filename || 'the file') + '" (' + res.format.toUpperCase() + ')' + (back ? ', read from the other end' : '') + ': ' + all.length + ' point' + (all.length === 1 ? '' : 's') + ', ' + fmtN(fileNm, 0) + ' nm' + (fileRh ? ' (rhumb-line legs, as the file says)' : '') + '.',
           'The file starts at ' + fmtP(all[0]) + ', ' + fmtN(sNm, 0) + ' nm from ' + r.from.name + ', and ends at ' + fmtP(all[all.length - 1]) + ', ' + fmtN(eNm, 0) + ' nm from ' + r.to.name + '.',
           'Your waypoints on the map are replaced. Nothing is used for the lines until you press Apply and recalculate.'
         ], [
@@ -2067,6 +2076,7 @@
         ]);
         if (!choice || choice === 'no') return;
         if (!ed || edRoute !== r) startEdit(routes.indexOf(r));
+        edRhumb = fileRh;
         if (choice === 'whole') {
           const inner = all.slice(1, -1); const n0 = nameOf(0), n1 = nameOf(all.length - 1);
           const mkEnd = (p, nm, orig) => (gcNm(p, [orig.lat, orig.lon]) < 0.3 ? { lat: orig.lat, lon: orig.lon, name: orig.name, moved: false } : { lat: p[0], lon: p[1], name: nm || fmtP(p), moved: true, fromFile: !!nm });
@@ -2091,16 +2101,17 @@
           /* a start or end that was dragged (or taken from a route file) is a position of its own: the lines of this route follow it */
           const mk = (e, id) => (e.moved ? (portNear(e.lat, e.lon, 0.3) || customPoint(e.lat, e.lon, e.fromFile ? e.name : undefined)) : ctx.sea.ports.byId(id));
           const newA = mk(ends.from, aId), newB = mk(ends.to, bId);
-          delete m[aId + '|' + bId]; delete m[bId + '|' + aId];
+          delete m[aId + '|' + bId]; delete m[bId + '|' + aId]; setRhumb(aId, bId, false);
           moved = retargetRoute(aId, bId, newA, newB); aId = newA.id; bId = newB.id; key = aId + '|' + bId;
         }
         delete m[bId + '|' + aId]; if (wps.length) m[key] = wps; else delete m[key];
+        setRhumb(aId, bId, edRhumb && wps.length > 0);
         const n = recalcRoute(aId, bId); renderGrid(); scheduleSave(); close();
         toast(n ? 'Your route is used: ' + n + ' route' + (n === 1 ? '' : 's') + ' recalculated' + (moved ? ' from the new start / end' : '') : 'Your route is saved, but no line uses these ports yet');
       };
       ov.addEventListener('click', (e) => {
         const k = e.target.dataset && e.target.dataset.map; if (!k) return;
-        if (k === 'xchg') { xchgEl.hidden = !xchgEl.hidden; if (!xchgEl.hidden) xhint(); }
+        if (k === 'xchg') { xchgEl.hidden = !xchgEl.hidden; if (!xchgEl.hidden) { const gs = xchgEl.querySelector('[data-map="xgeo"]'), rx = xsel(); if (gs && rx) gs.value = (ed && edRoute === rx ? edRhumb : rhumbFor({ id: rx.aId }, { id: rx.bId })) ? 'Loxodrome' : 'Orthodrome'; xhint(); } }
         else if (k === 'xsave') doExport();
         else if (k === 'ximport') { const fi = xchgEl.querySelector('[data-map="xfile"]'); if (fi) { fi.value = ''; fi.click(); } }
         else if (k === 'edit') startEdit(0);
@@ -2125,7 +2136,7 @@
         }
         else if (k === 'ruse') { const id = (ov.querySelector('[data-map="rlist"]') || {}).value; const x = edRoute && libFor(edRoute).find((y) => y.id === id); if (ed && x) { ed.set(x.wps); toast('Route put on the map: ' + x.name + ' (press Apply and recalculate to use it)'); } }
         else if (k === 'rdel') { const id = (ov.querySelector('[data-map="rlist"]') || {}).value; if (id) { ctx.plan.sea.routeLib = ctx.plan.sea.routeLib.filter((y) => y.id !== id); scheduleSave(); drawLib(); } }
-        else if (k === 'reset') { if (!edRoute) return; const m = ctx.plan.sea.manual; delete m[edRoute.aId + '|' + edRoute.bId]; delete m[edRoute.bId + '|' + edRoute.aId]; const n = recalcRoute(edRoute.aId, edRoute.bId); renderGrid(); scheduleSave(); close(); toast(n ? 'Automatic route restored: ' + n + ' route' + (n === 1 ? '' : 's') + ' recalculated' : 'Automatic route restored'); }
+        else if (k === 'reset') { if (!edRoute) return; const m = ctx.plan.sea.manual; delete m[edRoute.aId + '|' + edRoute.bId]; delete m[edRoute.bId + '|' + edRoute.aId]; setRhumb(edRoute.aId, edRoute.bId, false); const n = recalcRoute(edRoute.aId, edRoute.bId); renderGrid(); scheduleSave(); close(); toast(n ? 'Automatic route restored: ' + n + ' route' + (n === 1 ? '' : 's') + ' recalculated' : 'Automatic route restored'); }
         else if (k === 'apply') {
           if (!ed || !edRoute) return; const wps = ed.get(); const key = edRoute.aId + '|' + edRoute.bId;
           const nl = edLandLegs(wps);
@@ -2612,7 +2623,7 @@
       if (act === 'remove-leg') { const sec = secAt(secIndexOf(t)); if (sec.legs.length > 1) sec.legs.pop(); renderGrid(); scheduleSave(); return; }
       if (act === 'route-import') {
         if (!ctx.sea) { toast('The route tools are still loading: try again in a moment'); return; }
-        const si = secIndexOf(t); const fi = document.createElement('input'); fi.type = 'file'; fi.accept = '.rtz,.gpx,.kml,.csv,.txt,.nmea,.xml,.rt3,.rte,.wpl'; fi.style.display = 'none';
+        const si = secIndexOf(t); const fi = document.createElement('input'); fi.type = 'file'; fi.style.display = 'none';
         fi.addEventListener('change', () => { const file = fi.files && fi.files[0]; fi.remove(); if (!file) return; const rd = new FileReader(); rd.onload = () => importRouteToPlan(String(rd.result || ''), file.name, si).catch((err) => toast('The file could not be used: ' + (err && err.message || err))); rd.onerror = () => toast('The file could not be read'); rd.readAsText(file); });
         document.body.appendChild(fi); fi.click(); return;
       }
