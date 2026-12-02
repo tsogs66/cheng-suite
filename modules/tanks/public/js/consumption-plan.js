@@ -1923,9 +1923,9 @@
         const r = routeFor(a, b);
         if (!r.ok) return;
         const pts = [[a.lat, a.lon]].concat(r.path, [[b.lat, b.lon]]);
-        const m = ctx.sea.Eca ? ctx.sea.Eca.measure(pts, ids) : { runs: [], ecaNm: 0 };
+        const m = ctx.sea.Eca ? ctx.sea.Eca.measure(pts, ids, 5, !!r.rhumb) : { runs: [], ecaNm: 0 };
         const color = ROUTE_COLORS[(groups.length > 1 ? n : g.si) % ROUTE_COLORS.length];
-        routes.push({ path: pts, color, from: { lat: a.lat, lon: a.lon, name: a.name }, to: { lat: b.lat, lon: b.lon, name: b.name }, ecaRuns: m.runs, passages: r.passages, aId: a.id, bId: b.id, waypoints: r.waypoints || [], manual: !!r.manual });
+        routes.push({ path: pts, color, from: { lat: a.lat, lon: a.lon, name: a.name }, to: { lat: b.lat, lon: b.lon, name: b.name }, ecaRuns: m.runs, passages: r.passages, aId: a.id, bId: b.id, waypoints: r.waypoints || [], manual: !!r.manual, rhumb: !!r.rhumb });
         info.push({ color, text: `${a.name} → ${b.name}: ${fmtN(r.nm, 0)} nm${m.ecaNm >= 1 ? ` · ECA ${fmtN(m.ecaNm, 0)} nm` : ''}${r.passages.length ? ' · via ' + r.passages.map(passageName).join(', ') : ''}` });
       });
       return { groups, routes, info, ids, areas: ctx.sea.SeaRoute.AREAS.filter((x) => plan.sea.areas.includes(x.id)) };
@@ -1970,6 +1970,7 @@
         <button type="button" class="${ui.btn}" data-map="xchg" title="Save the route as a file for an ECDIS or chart plotter, or read a route file">Export / import route…</button>
         <span class="cp-mapedit" hidden><button type="button" class="${ui.btn}" data-map="undo" disabled title="Take back the last change (Ctrl+Z)">↶ Undo</button><button type="button" class="${ui.btn}" data-map="redo" disabled title="Do it again (Ctrl+Y)">↷ Redo</button>${routes.length > 1 ? `<select data-map="which" aria-label="Route to edit">${routes.map((r, i) => `<option value="${i}">${esc(r.from.name)} → ${esc(r.to.name)}</option>`).join('')}</select>` : ''}
           <button type="button" class="${ui.primary}" data-map="apply" title="Use this route and recalculate the lines">Apply and recalculate</button>
+          <label title="Legs are rhumb lines (loxodromes), straight on the chart, as in an ECDIS route marked Loxodrome"><input type="checkbox" data-map="rhumb"> Rhumb-line legs</label>
           <button type="button" class="${ui.btn}" data-map="delwp" title="Remove the selected waypoint (or double-click it)">Delete waypoint</button>
           <button type="button" class="${ui.btn}" data-map="snap" title="Move the selected waypoint (or every waypoint on land) to the nearest sea">Snap to sea</button>
           <button type="button" class="${ui.btn}" data-map="coords" title="Type the position of each waypoint">Coordinates…</button>
@@ -2011,6 +2012,7 @@
       const startEdit = (idx) => {
         if (ed) ed.stop();
         const r = routes[idx]; edRoute = r; edRhumb = rhumbFor({ id: r.aId }, { id: r.bId });
+        { const cb = ov.querySelector('[data-map="rhumb"]'); if (cb) cb.checked = edRhumb; }
         ctl.setRoutes(routes.filter((x) => x !== r));
         const landLegs = (wps, ends) => { const F = (ends && ends.from) || r.from, T = (ends && ends.to) || r.to; const pts = [[F.lat, F.lon]].concat(wps, [[T.lat, T.lon]]); let n = 0; if (ctx.sea.router.segmentCheck) for (let i = 1; i < pts.length; i++) if (ctx.sea.router.segmentCheck(pts[i - 1], pts[i]).land) n++; return n; };
         edLandLegs = (wps) => landLegs(wps, ed ? ed.ends() : null);
@@ -2022,7 +2024,7 @@
           if (!coordsEl.hidden) drawCoords(wps);
           return { ecaRuns: m.runs };
         };
-        ed = ctl.edit({ from: r.from, to: r.to, color: r.color, wps: r.waypoints, moveEnds: true, onHistory: (u, rd) => { const ub = ov.querySelector('[data-map="undo"]'), rb = ov.querySelector('[data-map="redo"]'); if (ub) ub.disabled = !u; if (rb) rb.disabled = !rd; }, onChange: live, crosses: (p, q) => (ctx.sea.router.segmentCheck ? ctx.sea.router.segmentCheck(p, q) : { land: false, near: false }) });
+        ed = ctl.edit({ from: r.from, to: r.to, color: r.color, wps: r.waypoints, moveEnds: true, rhumb: edRhumb, onHistory: (u, rd) => { const ub = ov.querySelector('[data-map="undo"]'), rb = ov.querySelector('[data-map="redo"]'); if (ub) ub.disabled = !u; if (rb) rb.disabled = !rd; }, onChange: live, crosses: (p, q) => (ctx.sea.router.segmentCheck ? ctx.sea.router.segmentCheck(p, q) : { land: false, near: false }) });
         bar.hidden = false; hint.hidden = false; ov.querySelector('[data-map="edit"]').hidden = true; drawLib(); live(ed.get(), ed.ends());
       };
       const onKey = (e) => { if (ed && (e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key) && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) { e.preventDefault(); if (e.key.toLowerCase() === 'y' || e.shiftKey) ed.redo(); else ed.undo(); return; } if (e.key === 'Escape') { if (ed) stopEdit(); else close(); } else if ((e.key === 'Delete' || e.key === 'Backspace') && ed && ed.selected() >= 0) { e.preventDefault(); ed.removeSelected(); } };
@@ -2076,7 +2078,7 @@
         ]);
         if (!choice || choice === 'no') return;
         if (!ed || edRoute !== r) startEdit(routes.indexOf(r));
-        edRhumb = fileRh;
+        edRhumb = fileRh; ed.setRhumb(fileRh); { const cb = ov.querySelector('[data-map="rhumb"]'); if (cb) cb.checked = fileRh; }
         if (choice === 'whole') {
           const inner = all.slice(1, -1); const n0 = nameOf(0), n1 = nameOf(all.length - 1);
           const mkEnd = (p, nm, orig) => (gcNm(p, [orig.lat, orig.lon]) < 0.3 ? { lat: orig.lat, lon: orig.lon, name: orig.name, moved: false } : { lat: p[0], lon: p[1], name: nm || fmtP(p), moved: true, fromFile: !!nm });
@@ -2089,6 +2091,7 @@
           toast('Loaded ' + pts.length + ' waypoint' + (pts.length === 1 ? '' : 's') + ' from ' + (filename || 'the file') + ' between ' + r.from.name + ' and ' + r.to.name + '. Check the route, then Apply and recalculate (Undo takes it back).');
         }
       };
+      ov.addEventListener('change', (e) => { if (e.target.dataset && e.target.dataset.map === 'rhumb' && ed) { edRhumb = !!e.target.checked; ed.setRhumb(edRhumb); ed.set(ed.get()); } });
       xchgEl.addEventListener('change', (e) => {
         const d = e.target.dataset || {};
         if (d.map === 'xfmt') xhint();

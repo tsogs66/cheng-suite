@@ -87,6 +87,12 @@ srv.listen(0, async () => {
   const added = (await sumDist()) - before;
   ck('the plan distance equals what the ECDIS adds up (' + Math.round(ecdisNm) + ' nm)', Math.abs(added - ecdisNm) <= 3, true);
   console.log('   file ' + ecdisNm.toFixed(1) + ' nm, plan ' + added + ' nm');
+  await p.click('[data-act="sea-map-all"]'); await p.waitForTimeout(2500);
+  await p.evaluate(() => document.querySelector('[data-map="edit"]').click()); await p.waitForTimeout(1200);
+  const wsel = await p.$$eval('[data-map="which"] option', (a) => a.map((x) => x.textContent));
+  if (wsel.length) await p.selectOption('[data-map="which"]', { index: wsel.length - 1 }); await p.waitForTimeout(800);
+  ck('the editor draws the ECDIS route with rhumb-line legs, as it is plotted after Apply', await p.evaluate(() => [document.querySelector('.cp-mapcanvas')._seaEdit.rhumb(), document.querySelector('[data-map="rhumb"]').checked]), [true, true]);
+  await p.evaluate(() => { document.querySelectorAll('.cp-mapov').forEach((e) => e.querySelector('[data-map="close"]') && e.querySelector('[data-map="close"]').click()); }); await p.waitForTimeout(400);
   ck('the route file pickers do not filter by type (tablets grey out .rtz files they do not know)', /accept/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'modules/voyage/www/consumption-plan.js'), 'utf8')), false);
   console.log('== zoom and detail');
   await p.click('[data-act="sea-map-all"]'); await p.waitForTimeout(2000);
