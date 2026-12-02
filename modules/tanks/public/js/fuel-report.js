@@ -287,6 +287,31 @@ const FuelReport = (() => {
 
   /* ---------- page ---------- */
 
+  /* The Daily Soundings page in four steps: the readings, the tank table worked out, the other results and the tally,
+     then the saved reports with save and print. Every panel stays on the page (the calculations read them all);
+     a step only shows the ones that belong to it. */
+  const FR_STEPS = [
+    { n: 1, label: 'Soundings', hint: 'Type the soundings or ullages, temperature, method and specific gravity' },
+    { n: 2, label: 'Tank table', hint: 'The tank table worked out: volume, weight in air and totals per tank' },
+    { n: 3, label: 'Results & tally', hint: 'Totals against the log book, lubes, received and consumption' },
+    { n: 4, label: 'Reports', hint: 'Saved reports, save and print' },
+  ];
+  function frStepsHtml() {
+    return '<nav class="bk-nav bk-steps fr-steps no-print" aria-label="Soundings steps">' + FR_STEPS.map((i) =>
+      `<button type="button" class="btn bk-step" data-fr-step="${i.n}" title="${esc(i.hint)}"><span class="bk-step-n">${i.n}</span>${esc(i.label)}</button>`).join('') + '</nav>';
+  }
+  function showFrStep(wrap, step, scroll) {
+    step = Math.max(1, Math.min(FR_STEPS.length, Number(step) || 1)); view.frStep = step;
+    wrap.classList.remove('fr-s1', 'fr-s2', 'fr-s3', 'fr-s4'); wrap.classList.add('fr-s' + step);
+    wrap.querySelectorAll('[data-frs]').forEach((el) => { el.hidden = !el.dataset.frs.split(' ').includes(String(step)); });
+    wrap.querySelectorAll('[data-fr-step]').forEach((b) => { const on = Number(b.dataset.frStep) === step; b.classList.toggle('primary', on); if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    const back = wrap.querySelector('[data-fr-go="-1"]'), next = wrap.querySelector('[data-fr-go="1"]');
+    if (back) back.hidden = step === 1;
+    if (next) { next.hidden = step === FR_STEPS.length; next.textContent = step < FR_STEPS.length ? 'Next: ' + FR_STEPS[step].label + ' ›' : ''; }
+    if (step === 4) { const h = wrap.querySelector('#fr-history-panel details'); if (h) h.open = true; }
+    if (scroll) { try { wrap.scrollIntoView({ block: 'start' }); } catch (_e) { /* older browsers */ } }
+  }
+
   async function render(main) {
     const bundle = currentBundle();
     let restoredDraft = false;
@@ -323,15 +348,29 @@ const FuelReport = (() => {
     const wrap = document.createElement('div');
     wrap.className = 'fuel-report-page';
     wrap.innerHTML = `
-      ${renderHeaderPanel()}
-      ${view.computed.sections.map((s) => renderSectionPanel(s)).join('')}
-      ${renderGradesPanel()}
-      ${renderQuantitiesPanel()}
-      ${renderCalcSheetPanel()}
-      ${renderHistoryPanel(bundle.reportHistory || [])}
-      <div class="fr-preview-label no-print">Print preview — this is the document PRINT &amp; SAVE sends to the printer</div>
-      <div id="fr-live-preview" class="fuel-report-print-doc fr-preview"></div>`;
+      ${frStepsHtml()}
+      <div data-frs="1">${renderHeaderPanel()}</div>
+      <div data-frs="1 2">${view.computed.sections.map((s) => renderSectionPanel(s)).join('')}</div>
+      <div data-frs="3">${renderGradesPanel()}${renderQuantitiesPanel()}</div>
+      <div data-frs="4">
+        <div class="form-panel no-print fr-s4-actions"><div class="section-title" style="margin-top:0">Save and print</div>
+          <div class="btn-row"><button type="button" class="btn primary" data-fr-proxy="fr-print-save">PRINT &amp; SAVE</button>
+            <button type="button" class="btn" data-fr-proxy="fr-save">Save only</button>
+            <button type="button" class="btn" data-fr-proxy="fr-print-only">Print only</button></div></div>
+        ${renderHistoryPanel(bundle.reportHistory || [])}
+        ${renderCalcSheetPanel()}
+        <div class="fr-preview-label no-print">Print preview — this is the document PRINT &amp; SAVE sends to the printer</div>
+        <div id="fr-live-preview" class="fuel-report-print-doc fr-preview"></div>
+      </div>
+      <div class="fr-stepnav no-print"><button type="button" class="btn" data-fr-go="-1">‹ Back</button><button type="button" class="btn primary" data-fr-go="1">Next ›</button></div>`;
     main.appendChild(wrap);
+    { const lock = wrap.querySelector('#frLockBar'), host = wrap.querySelector('.fr-s4-actions'); if (lock && host) host.appendChild(lock); } /* submit / correct belong with save and print */
+    showFrStep(wrap, view.frStep || 1, false);
+    wrap.addEventListener('click', (e) => {
+      const g = e.target.closest('[data-fr-go]'); if (g) { showFrStep(wrap, (view.frStep || 1) + Number(g.dataset.frGo), true); return; }
+      const st = e.target.closest('[data-fr-step]'); if (st) { showFrStep(wrap, Number(st.dataset.frStep), true); return; }
+      const px = e.target.closest('[data-fr-proxy]'); if (px) { const b = document.getElementById(px.dataset.frProxy); if (b) b.click(); }
+    });
     if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
       wrap.querySelectorAll('input[type="number"]').forEach((el) => {
         if (!el.getAttribute('inputmode')) el.setAttribute('inputmode', 'decimal');
@@ -1250,11 +1289,11 @@ const FuelReport = (() => {
       }
       /* Once the printer dialog is done, show the saved list with the report just filed. */
       Branding.afterPrintHold(() => {
-        if (STATE.route && STATE.route.page === 'fuel-report' && !view.dirty) navigate('fuel-report');
+        if (STATE.route && STATE.route.page === 'fuel-report' && !view.dirty) { view.frStep = 4; navigate('fuel-report'); }
       });
       return;
     }
-    if (!quiet) navigate('fuel-report');
+    if (!quiet) { view.frStep = 4; navigate('fuel-report'); }
   }
 
   async function flushIfDirty() {

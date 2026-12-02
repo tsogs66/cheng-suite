@@ -353,6 +353,11 @@
 
 
   /* ---- Consumption trends page ---- */
+  #page-trends .tr-subtabs{display:flex; gap:2px; margin:0 0 12px; overflow-x:auto; -webkit-overflow-scrolling:touch; border-bottom:1px solid var(--line);}
+  #page-trends .tr-subtabs button{flex:0 0 auto; min-height:42px; padding:10px 16px; background:none; border:0; border-bottom:2px solid transparent; color:var(--paper-dim); font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; white-space:nowrap;}
+  #page-trends .tr-subtabs button:hover{color:var(--paper);}
+  #page-trends .tr-subtabs button.on{color:var(--brass); border-bottom-color:var(--brass);}
+  #page-trends [data-trpane][hidden]{display:none !important;}
   #page-trends .tr-tools{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; align-items:end;}
   #page-trends .tr-chart{position:relative; width:100%; min-height:200px;}
   #page-trends .tr-chart svg{display:block; width:100%; height:auto; overflow:visible; touch-action:pan-y;}
@@ -4986,11 +4991,20 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       </div>
       <div class="hint" id="trHint"></div>
     </div>
-    <div class="panel">
+    <div class="tr-subtabs" id="trSubtabs" role="tablist" aria-label="Trend views">
+      <button type="button" role="tab" data-trtab="glance" class="on">Overview</button>
+      <button type="button" role="tab" data-trtab="compare">Compare</button>
+      <button type="button" role="tab" data-trtab="fuel">Fuel</button>
+      <button type="button" role="tab" data-trtab="users">Consumers</button>
+      <button type="button" role="tab" data-trtab="engine">Engine &amp; speed</button>
+      <button type="button" role="tab" data-trtab="lube">Lube &amp; water</button>
+      <button type="button" role="tab" data-trtab="data">Figures</button>
+    </div>
+    <div class="panel" data-trpane="glance">
       <h2>At a Glance</h2>
       <div class="stat-strip cols4" id="trStats"></div>
     </div>
-    <div class="panel" id="trWeekPanel">
+    <div class="panel" id="trWeekPanel" data-trpane="glance">
       <h2 id="trWeekTitle">Last 7 Days — Each Figure and How It Moved</h2>
       <div class="tr-tools tr-wk-tools">
         <div class="field"><label for="trWkFrom">From</label><select id="trWkFrom"></select></div>
@@ -5000,7 +5014,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <div class="hint" id="trWeekHint"></div>
       <div class="tr-cards" id="trWeekCards"></div>
     </div>
-    <div class="panel" id="trCmpPanel">
+    <div class="panel" id="trCmpPanel" data-trpane="compare">
       <h2>Compare</h2>
       <div class="tr-tools tr-cmp-tools">
         <div class="field"><label for="trCmpMode">Compare</label>
@@ -5015,43 +5029,43 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       </div>
       <div id="trCmpBody"></div>
     </div>
-    <div class="panel">
+    <div class="panel" data-trpane="fuel">
       <h2>Fuel Burned by Grade</h2>
       <div class="tr-legend" id="trLegendGrade"></div>
       <div class="tr-chart" id="trChartGrade" role="group" aria-label="Fuel burned by grade"></div>
       <div class="tr-note">Residual (HFO, LSFO) and distillate (MDO/MGO, LSMGO) are never added together, as everywhere else in Voyage Chief.</div>
     </div>
-    <div class="panel">
+    <div class="panel" data-trpane="users">
       <h2>Where It Went — Main Engine, Generators, Boiler</h2>
       <div class="tr-legend" id="trLegendUser"></div>
       <div class="tr-chart" id="trChartUser" role="group" aria-label="Consumption by consumer"></div>
     </div>
-    <div class="panel">
+    <div class="panel" data-trpane="engine">
       <h2>Speed, Propeller Revolutions and Load</h2>
       <div class="tr-legend" id="trLegendSpeed"></div>
       <div class="tr-chart" id="trChartSpeed" role="group" aria-label="Speed and propeller revolutions"></div>
     </div>
-    <div class="panel">
+    <div class="panel" data-trpane="engine">
       <h2>Distance and Slip</h2>
       <div class="tr-legend" id="trLegendDist"></div>
       <div class="tr-chart" id="trChartDist" role="group" aria-label="Distance and slip"></div>
     </div>
-    <div class="panel">
+    <div class="panel" data-trpane="lube">
       <h2>Lube Oil Consumption</h2>
       <div class="tr-legend" id="trLegendLube"></div>
       <div class="tr-chart" id="trChartLube" role="group" aria-label="Lube oil consumption"></div>
     </div>
-    <div class="panel">
+    <div class="panel" data-trpane="lube">
       <h2>Fresh Water Produced and Consumed</h2>
       <div class="tr-legend" id="trLegendFw"></div>
       <div class="tr-chart" id="trChartFw" role="group" aria-label="Fresh water produced and consumed"></div>
     </div>
-    <div class="panel" id="trCumPanel">
+    <div class="panel" id="trCumPanel" data-trpane="fuel">
       <h2>Cumulative Burn Over the Selection</h2>
       <div class="tr-legend" id="trLegendCum"></div>
       <div class="tr-chart" id="trChartCum" role="group" aria-label="Cumulative fuel burned"></div>
     </div>
-    <div class="panel">
+    <div class="panel" data-trpane="data">
       <h2>The Figures Behind the Charts</h2>
       <details class="tr-data" id="trData">
         <summary>Show as a table</summary>
@@ -18923,7 +18937,19 @@ function renderTrends(){
     }).join('') : '<tr class="empty-row"><td colspan="19">No reports to show.</td></tr>';
   }
 }
+/* the trend page in tabs: one group of charts at a time, so nothing is far down the page */
+function showTrendTab(id){
+  const ids = ['glance', 'compare', 'fuel', 'users', 'engine', 'lube', 'data'];
+  if (!ids.includes(id)) id = 'glance';
+  try { localStorage.setItem('chengTrendTab', id); } catch (_e) {}
+  document.querySelectorAll('#trSubtabs [data-trtab]').forEach(b => { const on = b.dataset.trtab === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  document.querySelectorAll('#page-trends [data-trpane]').forEach(p => { p.hidden = p.dataset.trpane !== id; });
+  if (document.getElementById('page-trends')?.classList.contains('active')) { try { renderTrends(); requestAnimationFrame(renderTrends); } catch (_e) { /* the page shows what it can */ } }
+}
 (function bindTrends(){
+  { let tab = 'glance'; try { tab = localStorage.getItem('chengTrendTab') || 'glance'; } catch (_e) {}
+    document.getElementById('trSubtabs')?.addEventListener('click', e => { const b = e.target.closest('[data-trtab]'); if (b) showTrendTab(b.dataset.trtab); });
+    showTrendTab(tab); }
   ['trView', 'trRange', 'trBasis', 'trSeaOnly', 'trCmpMode', 'trCmpA', 'trCmpB'].forEach(id => document.getElementById(id)?.addEventListener('change', renderTrends));
   ['trWkFrom', 'trWkTo'].forEach(id => document.getElementById(id)?.addEventListener('change', () => {
     TRENDS.wkFrom = document.getElementById('trWkFrom').value; TRENDS.wkTo = document.getElementById('trWkTo').value; renderTrends();
