@@ -55,6 +55,22 @@ ok('every tank is a column with its quantity', html.indexOf('MDO SETTL. TANK') !
 ok('all five stages', [1, 2, 3, 4, 5].every(n => html.indexOf('<b>' + n + '</b>') !== -1));
 ok('signature column', html.indexOf('J.R. SOLUTA') !== -1 && html.indexOf('Officer in charge') !== -1);
 ok('the form footer appears only when its fields are filled', html.indexOf('Revision') === -1);
+console.log('\ntotal ROB and the residual note');
+{
+  const cols = L.tankColumns(tanks, rec);
+  const withRob = JSON.parse(JSON.stringify(rec));
+  withRob.stages[0].rob = { mgost: 10.5, mgosv: 4.25 }; withRob.stages[0].totalCons = 12.3;
+  withRob.stages[1].rob = { mgost: 10.5, mgosv: 4.25 }; withRob.stages[1].totalCons = 3.1;
+  check('total ROB adds up the listed tanks', L.robTotal(withRob.stages[0], cols), 14.75);
+  check('no figures, no total', L.robTotal(L.blankStage(3, {}), cols), null);
+  check('only the commencement of the changeover burns residual fuel', [1, 2, 3, 4, 5].map(n => L.consIsResidual('eca', n)).join(), 'true,false,false,false,false');
+  check('the EU record has no such note', L.consIsResidual('eu', 1), false);
+  const h2 = L.buildLogHtml(withRob, { vessel: {}, tanks });
+  ok('the printout has a Total ROB column beside Total cons.', /Total cons\.<small>MT<\/small><\/th><th[^>]*>Total ROB/.test(h2));
+  ok('with the figure of each stage', h2.indexOf('>14.75<') !== -1);
+  ok('the commencement consumption is marked residual fuel', /12\.3<small class="res">residual fuel<\/small>/.test(h2));
+  ok('the other stages are not', (h2.match(/residual fuel<\/small>/g) || []).length === 1);
+}
 const eu = L.newRecord('eu', {});
 check('EU berth record has four stages', L.buildLogHtml(eu, { tanks }).match(/<td class="st">/g).length, 4);
 ok('EU note mentions the directive', L.buildLogHtml(eu, { tanks }).indexOf('Directive 2005/33/EC') !== -1);
