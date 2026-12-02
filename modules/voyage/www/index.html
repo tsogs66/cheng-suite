@@ -2761,6 +2761,13 @@
   .es-note { margin:0 0 12px; }
   .es-nav { display:flex; gap:10px; align-items:center; justify-content:space-between; margin:14px 0; flex-wrap:wrap; }
   .es-nav .es-hint { flex:1 1 220px; text-align:center; font-size:13px; opacity:.8; }
+  #page-eca.ec-1 [data-ec]:not([data-ec~="1"]),
+  #page-eca.ec-2 [data-ec]:not([data-ec~="2"]),
+  #page-eca.ec-3 [data-ec]:not([data-ec~="3"]),
+  #page-eca.ec-4 [data-ec]:not([data-ec~="4"]) { display:none !important; }
+  .co-preview { margin:6px 0 12px; }
+  .co-prevwrap { background:#cfd6e0; border:1px solid var(--line, #345); border-radius:6px; padding:0; overflow:hidden; position:relative; }
+  .co-prevwrap iframe { display:block; background:#fff; border:0; transform-origin:0 0; }
   #page-entry.es-1 [data-st]:not([data-st~="1"]),
   #page-entry.es-2 [data-st]:not([data-st~="2"]),
   #page-entry.es-3 [data-st]:not([data-st~="3"]),
@@ -4858,10 +4865,11 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
 
   <!-- ROB -->
   <!-- ECA: the fuel changeover calculator and the Appendix VI changeover record -->
-  <div class="page" id="page-eca">
+  <div class="page ec-1" id="page-eca">
     <div class="panel" id="changeoverPanel">
-      <h2>Fuel Changeover Calculator — ECA / sulphur limit</h2>
-      <p class="hint">How long before the ECA boundary the changeover has to start, so the sulphur at engine inlet is under the limit by the time the ship crosses it. Built the way the FOBAS change-over calculator is: separate high- and low-sulphur service tanks, the low-sulphur fuel blending into whatever is still in the service system after the suction is shifted.</p>
+      <h2 data-ec="1 2">Fuel Changeover Calculator — ECA / sulphur limit</h2>
+      <p class="hint" data-ec="1">How long before the ECA boundary the changeover has to start, so the sulphur at engine inlet is under the limit by the time the ship crosses it. Built the way the FOBAS change-over calculator is: separate high- and low-sulphur service tanks, the low-sulphur fuel blending into whatever is still in the service system after the suction is shifted.</p>
+      <div data-ec="1">
       <div class="form-grid cols3">
         <div class="field"><label>Sulphur now in service (% m/m)</label><input type="number" step="0.001" min="0" id="co_sHigh" placeholder="e.g. 0.48"></div>
         <div class="field"><label>Sulphur of fuel changing to (% m/m)</label><input type="number" step="0.001" min="0" id="co_sLow" placeholder="e.g. 0.07"></div>
@@ -4874,15 +4882,16 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         <div class="field" style="align-self:end;"><button type="button" class="primary small" id="btnCoCalc" style="width:100%;">Calculate</button></div>
         <div class="field" style="align-self:end;"><button type="button" class="ghost small" id="btnCoClear" style="width:100%;" title="Empty every figure on this page">Clear all figures</button></div>
       </div>
+      </div>
+      <div data-ec="1">
       <details id="coConsumersBox" style="margin:10px 0;">
         <summary>Per-consumer windows (optional)</summary>
         <p class="hint">The main engine, the generators and the boiler each have their own service volume and burn at their own rate, so each finishes its changeover at a different time. List them here and the changeover is complete when the slowest one is under the limit. Leave empty to use the single volume and consumption above.</p>
         <div id="coConsumerRows"></div>
         <div class="btn-row"><button type="button" class="ghost small" id="btnCoAddConsumer">+ Add consumer</button></div>
       </details>
-      <div class="stat-strip cols4" id="coResults"></div>
-      <div class="hint" id="coVerdict" role="status" aria-live="polite">Fill in the figures above and press Calculate.</div>
-      <div id="coConsumerTable"></div>
+      </div>
+      <div data-ec="1">
       <h3 class="sub" style="margin-top:14px;">Low-sulphur fuel for the passage</h3>
       <div class="form-grid cols3">
         <div class="field"><label>Low-sulphur fuel on board (MT)</label><input type="number" step="0.01" min="0" id="co_lsOnBoard" placeholder="compliant grade"></div>
@@ -4890,6 +4899,22 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         <div class="field"><label>Reserve on top (%)</label><input type="number" step="1" min="0" id="co_reserve" value="10"></div>
       </div>
       <div class="btn-row" style="margin:4px 0;"><button type="button" class="ghost small" id="btnCoUseRob">Use ROB of the grade in Voyage Setup</button></div>
+      </div>
+      <div data-ec="1">
+      <h3 class="sub" style="margin-top:16px;">EU port call — 0.10 % S at berth</h3>
+      <p class="hint">Directive 2012/33/EU: change over as soon as possible after arrival, and back as late as possible before departure. Uses the sulphur, volume and density above, at the consumption you expect in port. A published stay of under two hours is exempt — confirm that for the call.</p>
+      <div class="form-grid cols3">
+        <div class="field"><label>Arrival at berth</label><input type="datetime-local" id="co_euArrive"></div>
+        <div class="field"><label>Departure from berth</label><input type="datetime-local" id="co_euDepart"></div>
+        <div class="field"><label>Consumption in port (MT/hr)</label><input type="number" step="0.001" min="0" id="co_euCons" placeholder="e.g. 0.17"></div>
+        <div class="field"><label>Change back — hours before departure</label><input type="number" step="0.25" min="0" id="co_euBack" value="0"></div>
+        <div class="field" style="align-self:end;"><button type="button" class="primary small" id="btnCoEu" style="width:100%;">Plan the port call</button></div>
+      </div>
+      </div>
+      <div data-ec="2">
+      <div class="stat-strip cols4" id="coResults"></div>
+      <div class="hint" id="coVerdict" role="status" aria-live="polite">Fill in the figures above and press Calculate.</div>
+      <div id="coConsumerTable"></div>
       <div class="hint" id="coFuelCheck">Calculate the changeover, then fill the figures above to see whether the low-sulphur fuel on board covers it.</div>
       <div class="table-scroll" style="margin-top:10px;">
         <table id="coCurveTable">
@@ -4900,29 +4925,27 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <div class="btn-row" style="margin-top:10px;">
         <button type="button" class="ghost small" id="btnCoToSetup">Copy window to Voyage Setup</button>
         <button type="button" class="ghost small" id="btnCoPrint">Print changeover plan</button>
+        <button type="button" class="ghost small" id="btnCoToRecord2" title="Open a record of the operation, with this plan, in the next step">Start the record from this plan</button>
       </div>
+      <div class="hint" id="coThermalHint"></div>
+        <h3 class="sub" style="margin-top:14px;">Preview of the changeover plan</h3>
+        <div id="coPlanPreview" class="co-preview"></div>
+      <div class="hint" id="coEuResult">Fill the arrival, the departure and the port consumption.</div>
+      <div class="btn-row"><button type="button" class="ghost small" id="btnCoEuPrint">Print port call plan</button></div>
+        <h3 class="sub" style="margin-top:14px;">Preview of the port call plan</h3>
+        <div id="coEuPreview" class="co-preview"></div>
       <div class="hint" style="margin-top:8px;"><strong>Method.</strong> The service system is taken as one well-mixed volume <em>V</em> being fed low-sulphur fuel while the engine draws from it at <em>Q</em>, so the sulphur at the inlet falls away exponentially rather than in a straight line:<br>
         <code>S(t) = S_low + (S_high − S_low) · e^(−Qt/V)</code>, so <code>t = (V/Q) · ln[(S_high − S_low) ÷ (S_limit − S_low)]</code>, with <em>Q</em> = consumption in MT/hr ÷ density (the same basis as a fuel-oil changeover calculator; 24 MT/day = 1 MT/hr).<br>
         Put the whole blending volume into <em>V</em> — service tank, mixing/deaeration tank, supply and circulating pipes and the engine itself — because anything left out makes the answer shorter than the truth. Under MARPOL Annex VI Reg. 14.3 the limit inside an ECA is 0.10&nbsp;% m/m. The figure is an estimate for planning: the completion time that goes in the record is the one actually observed, and Reg. 14.6 wants it with the position and the volume of low-sulphur fuel on board.</div>
-      <div class="hint" id="coThermalHint"></div>
-      <h3 class="sub" style="margin-top:16px;">EU port call — 0.10 % S at berth</h3>
-      <p class="hint">Directive 2012/33/EU: change over as soon as possible after arrival, and back as late as possible before departure. Uses the sulphur, volume and density above, at the consumption you expect in port. A published stay of under two hours is exempt — confirm that for the call.</p>
-      <div class="form-grid cols3">
-        <div class="field"><label>Arrival at berth</label><input type="datetime-local" id="co_euArrive"></div>
-        <div class="field"><label>Departure from berth</label><input type="datetime-local" id="co_euDepart"></div>
-        <div class="field"><label>Consumption in port (MT/hr)</label><input type="number" step="0.001" min="0" id="co_euCons" placeholder="e.g. 0.17"></div>
-        <div class="field"><label>Change back — hours before departure</label><input type="number" step="0.25" min="0" id="co_euBack" value="0"></div>
-        <div class="field" style="align-self:end;"><button type="button" class="primary small" id="btnCoEu" style="width:100%;">Plan the port call</button></div>
       </div>
-      <div class="hint" id="coEuResult">Fill the arrival, the departure and the port consumption.</div>
-      <div class="btn-row"><button type="button" class="ghost small" id="btnCoEuPrint">Print port call plan</button></div>
     </div>
-    <div class="panel" id="changeoverLogPanel">
-      <h2>Fuel Changeover Record — Appendix VI log</h2>
+    <div class="panel" id="changeoverLogPanel" data-ec="3 4">
+      <h2 id="coLogTitle">Fuel Changeover Record — Appendix VI log</h2>
       <p class="hint">The record of each changeover as it was carried out (MARPOL Annex VI Reg. 14.6): date, local time and UTC, position, and the quantity of compliant fuel in each tank, signed by the officer in charge. One record per ECA passage or EU port call, in the company's log layout. The tank columns follow this ship's distillate tanks (ORB Vessel Setup &rarr; Fuel oil tanks, Bunker service: Distillate).</p>
-      <div class="btn-row" style="margin-bottom:6px;"><button type="button" class="ghost small" id="btnCoToRecord">Start an ECA record from the plan above</button></div>
+      <div class="btn-row" data-ec="3" style="margin-bottom:6px;"><button type="button" class="ghost small" id="btnCoToRecord">Start an ECA record from the plan (step 2)</button></div>
       <div id="changeoverLogHost"></div>
     </div>
+    <div class="es-nav no-print" id="ecaNav"><button type="button" class="btn" id="ecaBack">‹ Back</button><span class="es-hint" id="ecaHint"></span><button type="button" class="btn primary" id="ecaNext">Next ›</button></div>
   </div>
 
   <!-- RANGE TOTALS -->
@@ -15221,7 +15244,7 @@ function renderCoFuelCheck(res){
 function renderCoEu(){
   const out = document.getElementById('coEuResult');
   if (!out || !window.FuelChangeoverLog) return;
-  _lastCoEu = null;
+  _lastCoEu = null; _ecaPreviewDirty = true;
   const base = readChangeoverForm();
   const cons = coNum('co_euCons');
   const arr = document.getElementById('co_euArrive')?.value;
@@ -15238,6 +15261,7 @@ function renderCoEu(){
   });
   if (!plan.ok){ out.textContent = plan.reason; out.className = 'hint'; return; }
   _lastCoEu = Object.assign({ res, input: base }, plan);
+  _ecaPreviewDirty = true; if (typeof ecaStep !== 'undefined' && ecaStep === 2) setTimeout(() => updateCoPreviews(true), 0);
   const when = (ms) => new Date(ms).toLocaleString(undefined, { month:'short', day:'2-digit', hour:'2-digit', minute:'2-digit' });
   const hmm = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; };
   const lines = [
@@ -15307,6 +15331,7 @@ function renderChangeover(){
   const consumers = typeof changeoverConsumers === 'function' ? changeoverConsumers() : [];
   const res = computeFuelChangeoverMulti(input, consumers);
   _lastChangeover = res.ok ? Object.assign({ input }, res) : null;
+  _ecaPreviewDirty = true; if (typeof ecaStep !== 'undefined' && ecaStep === 2) setTimeout(() => updateCoPreviews(true), 0);
   renderCoConsumerTable(res);
   const usingList = !!res.perConsumer;
 
@@ -15360,6 +15385,45 @@ function renderChangeover(){
     const mins = changeoverThermalMinutes(120, 40);
     thermal.innerHTML = `<strong>Temperature.</strong> Coming off heated residual, bring the fuel temperature down no faster than about ${CHANGEOVER_MAX_RAMP_C_PER_MIN} °C/min — roughly ${Math.round(mins)} minutes from 120 °C to 40 °C. On a changeover shorter than that, the ramp sets the pace, not the dilution. Keep the viscosity inside the engine maker's range at the injectors throughout.`;
   }
+}
+
+/** The sheet a print function would send to the printer, without printing: the print function is run with the printer call held back. */
+function captureSheetHtml(run){
+  let got = null; const real = window.printPortraitPages;
+  window.printPortraitPages = (list) => { got = Array.isArray(list) ? list[0] : list; };
+  try{ run(); } finally { window.printPortraitPages = real; }
+  return got;
+}
+/** A sheet shown as it will print, in a frame the size of the paper scaled to the width of the box. */
+function sheetPreviewFrame(host, sheetHtml, landscape){
+  if (!host) return;
+  host.innerHTML = '';
+  const wMm = landscape ? 297 : 210, hMm = landscape ? 210 : 297;
+  const inner = landscape
+    ? `<div class="pr-page-landscape"><div class="pr-page-landscape-inner">${sheetHtml}</div></div>`
+    : `<div class="pr-page-portrait"><div class="pr-page-portrait-inner">${sheetHtml}</div></div>`;
+  const docHtml = landscape ? buildPrintDocumentHtmlLandscapeFull(inner) : buildPrintDocumentHtmlPortrait(inner);
+  const wrap = document.createElement('div'); wrap.className = 'co-prevwrap';
+  const fr = document.createElement('iframe'); fr.setAttribute('title', 'Print preview'); fr.setAttribute('scrolling', 'no');
+  fr.style.cssText = `width:${wMm}mm;height:${hMm}mm;`;
+  wrap.appendChild(fr); host.appendChild(wrap);
+  const fit = () => {
+    const w = wrap.clientWidth || host.clientWidth || 700; const px = wMm * 96 / 25.4;
+    const k = Math.min(1, w / px); fr.style.transform = `scale(${k})`; wrap.style.height = Math.round(hMm * 96 / 25.4 * k) + 'px';
+  };
+  fr.addEventListener('load', () => { try{ (landscape ? fitPrintLandscapeRoot : fitPrintPortraitRoot)(fr.contentDocument); }catch(_e){} fit(); });
+  fr.srcdoc = docHtml; fit();
+  window.addEventListener('resize', () => { if (wrap.isConnected) fit(); });
+}
+
+/* The plan as it will print, shown on the page (step 2 of the ECA page). */
+let _ecaPreviewDirty = true;
+function updateCoPreviews(force){
+  if (!force && typeof ecaStep !== 'undefined' && ecaStep !== 2){ _ecaPreviewDirty = true; return; }
+  _ecaPreviewDirty = false;
+  const a = document.getElementById('coPlanPreview'), b = document.getElementById('coEuPreview');
+  try{ if (a){ if (_lastChangeover) sheetPreviewFrame(a, captureSheetHtml(() => printChangeoverPlan(_lastChangeover)), false); else a.innerHTML = '<div class="hint">Nothing to preview yet: fill in the figures in step 1 and press Calculate.</div>'; } }catch(_e){ if (a) a.innerHTML = ''; }
+  try{ if (b){ if (_lastCoEu) sheetPreviewFrame(b, captureSheetHtml(() => printCoEuPlan()), false); else b.innerHTML = '<div class="hint">No port call planned. Fill in the arrival and departure in step 1 and press Plan the port call.</div>'; } }catch(_e){ if (b) b.innerHTML = ''; }
 }
 
 /* ---- Where the stock actually went ----------------------------------------
@@ -16940,6 +17004,7 @@ document.getElementById('btnCoToSetup')?.addEventListener('click', ()=>{
    and where the list is kept (setup.changeoverRecords, merged by id like the other
    per-ship lists, with a tombstone on delete). */
 let _changeoverLogUi = null;
+let _ecaStepRestored = false;
 const CO_FORM_KEY = 'voyage-changeover-form';
 
 function changeoverRecords(){
@@ -17083,13 +17148,19 @@ function changeoverLogApi(){
         }
       }catch(err){ console.warn(err); alert('Could not open the e-ORB entry: ' + err.message); }
     },
+    preview: (el, html)=> sheetPreviewFrame(el, '<div class="pr-sheet">' + html + '</div>', true),
+    onReports: ()=>{ try{ ecaSetStep(4); }catch(_e){} },
+    onOpen: ()=>{ try{ ecaSetStep(3); }catch(_e){} },
     lastForm: ()=>{ try{ return JSON.parse(localStorage.getItem(CO_FORM_KEY) || '{}'); }catch(_e){ return {}; } },
     rememberForm: (f)=>{ try{ localStorage.setItem(CO_FORM_KEY, JSON.stringify(f || {})); }catch(_e){} }
   };
 }
 
 function renderChangeoverLog(){
-  try{ restoreCoDraft(); }catch(_e){}   /* the calculator above keeps its figures; this runs each time the ECA page opens */
+  try{ restoreCoDraft(); }catch(_e){}
+  try{
+    if (!_ecaStepRestored){ _ecaStepRestored = true; let st = 1; try{ st = Number(localStorage.getItem('chengEcaStep')) || 1; }catch(_e){} ecaBuildSteps(); ecaSetStep(st, { quiet: true }); }
+  }catch(_e){}   /* the calculator above keeps its figures; this runs each time the ECA page opens */
   const host = document.getElementById('changeoverLogHost');
   if (!host || !window.FuelChangeoverLog) return;
   if (!_changeoverLogUi) _changeoverLogUi = FuelChangeoverLog.mount(host, changeoverLogApi());
@@ -17115,6 +17186,58 @@ document.getElementById('btnCoToRecord')?.addEventListener('click', async ()=>{
   if (_changeoverLogUi) _changeoverLogUi.select(rec.id);
   document.getElementById('changeoverLogPanel')?.scrollIntoView({ block: 'start' });
 });
+
+/* ---- The ECA page as four steps: 1 data entry, 2 plan preview and print, 3 record of the operation, 4 reports ---- */
+var ecaStep = 1;
+const ECA_STEPS = [
+  { n: 1, label: 'Data entry', hint: 'The figures for the changeover: sulphur, volume, consumption, crossing and the port call.' },
+  { n: 2, label: 'Plan & print', hint: 'The calculated plan, as it prints. Print it, or start the record from it.' },
+  { n: 3, label: 'Record', hint: 'Record the operation as it is carried out: time, position and the tank quantities.' },
+  { n: 4, label: 'Reports', hint: 'Saved records: preview, print again, edit or delete.' }
+];
+let _ecaStepsBuilt = false;
+function ecaBuildSteps(){
+  if (_ecaStepsBuilt) return;
+  const page = document.getElementById('page-eca');
+  if (!page) return;
+  const bar = document.createElement('nav');
+  bar.id = 'ecaSteps'; bar.className = 'es-bar no-print'; bar.setAttribute('aria-label', 'Fuel changeover steps');
+  bar.innerHTML = ECA_STEPS.map(x => `<button type="button" class="es-btn" data-eca="${x.n}" title="${x.hint}"><span class="es-n">${x.n}</span>${x.label}</button>`).join('');
+  page.insertBefore(bar, page.firstChild);
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-eca]'); if (b) ecaSetStep(Number(b.dataset.eca)); });
+  document.getElementById('ecaBack')?.addEventListener('click', () => ecaSetStep(ecaStep - 1));
+  document.getElementById('ecaNext')?.addEventListener('click', () => ecaSetStep(ecaStep + 1));
+  _ecaStepsBuilt = true;
+}
+function ecaSetStep(n, opts){
+  n = Math.max(1, Math.min(4, Number(n) || 1));
+  ecaBuildSteps();
+  ecaStep = n;
+  try{ localStorage.setItem('chengEcaStep', String(n)); }catch(_e){}
+  const page = document.getElementById('page-eca');
+  if (!page) return;
+  [1, 2, 3, 4].forEach(k => page.classList.toggle('ec-' + k, k === n));
+  page.querySelectorAll('#ecaSteps .es-btn').forEach(b => {
+    const k = Number(b.dataset.eca);
+    b.classList.toggle('is-on', k === n);
+    if (k === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  });
+  const back = document.getElementById('ecaBack'), next = document.getElementById('ecaNext'), hint = document.getElementById('ecaHint');
+  if (back) back.disabled = n <= 1;
+  if (next) next.hidden = n >= 4;
+  if (hint) hint.textContent = ECA_STEPS[n - 1].hint;
+  const title = document.getElementById('coLogTitle');
+  if (title) title.textContent = n === 4 ? 'Saved records — preview, print and reprint' : 'Fuel Changeover Record — Appendix VI log';
+  if (n === 2) updateCoPreviews(true);
+  if (n >= 3){
+    if (!_changeoverLogUi && typeof renderChangeoverLog === 'function') renderChangeoverLog();
+    if (_changeoverLogUi) _changeoverLogUi.setView(n === 4 ? 'reports' : 'record');
+  }
+  if (!(opts && opts.quiet)){ try{ document.getElementById('ecaSteps').scrollIntoView({ block: 'start', behavior: 'smooth' }); }catch(_e){} }
+}
+document.getElementById('btnCoCalc')?.addEventListener('click', () => { if (_lastChangeover) ecaSetStep(2); });
+document.getElementById('btnCoEu')?.addEventListener('click', () => { if (_lastCoEu) ecaSetStep(2); });
+document.getElementById('btnCoToRecord2')?.addEventListener('click', () => { document.getElementById('btnCoToRecord')?.click(); ecaSetStep(3); });
 
 document.getElementById('btnCoPrint')?.addEventListener('click', ()=>{
   if (!_lastChangeover){

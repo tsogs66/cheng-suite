@@ -819,6 +819,8 @@ input.ccp-bound{cursor:pointer}
       }
       close();
       try { el.blur(); } catch (_) {}
+      /* The picker was opened by the keypad's Next key: carry on to the field after it, so the keypad flow is not broken. */
+      if (navOpened === el) { navOpened = null; focusAfter(el); }
     }
 
     function onKey(ev) {
@@ -919,6 +921,22 @@ input.ccp-bound{cursor:pointer}
     } catch (_) {}
   }
 
+  /* The keypad's Next key lands on these read-only fields like on any other field, but a read-only field has no keypad, so the keypad
+     just closed and the picker stayed shut. On a touch screen, arriving by Next / Tab (not by a tap) opens the picker; when it closes
+     the next field after it takes the focus, so Next carries on down the form. */
+  let lastPointerAt = 0;
+  let navOpened = null;
+  function isCoarse() { try { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (_) { return false; } }
+  function focusAfter(el) {
+    const all = Array.prototype.slice.call(document.querySelectorAll('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])'))
+      .filter((n) => n.offsetParent !== null || n === el);
+    const i = all.indexOf(el);
+    const next = i >= 0 ? all[i + 1] : null;
+    if (!next) return;
+    if (next.classList && next.classList.contains('ccp-bound') && isCoarse()) { navOpened = next; open(next); return; }
+    try { next.focus(); } catch (_) { /* gone */ }
+  }
+
   function bindInput(el) {
     if (!el || el.dataset.ccpBound === '1') return;
     el.dataset.ccpBound = '1';
@@ -935,6 +953,14 @@ input.ccp-bound{cursor:pointer}
       ev.preventDefault();
       open(el);
     });
+    el.addEventListener('focus', (ev) => {
+      if (!isCoarse() || active) return;
+      if (Date.now() - lastPointerAt < 700) return;                      /* a tap: the click opens it */
+      const from = ev.relatedTarget;
+      if (!from || !/^(INPUT|TEXTAREA|SELECT)$/.test(from.tagName || '')) return;   /* not from another field: page load or a script */
+      navOpened = el;
+      open(el);
+    });
     /* Opening on every focus painted a full-screen overlay the first time a
        page with a time field loaded, and nothing on the sheet could be typed. */
   }
@@ -947,13 +973,17 @@ input.ccp-bound{cursor:pointer}
   function install() {
     ensureCss();
     enhance(document);
+    window.addEventListener('pointerdown', () => { lastPointerAt = Date.now(); }, true);
+    window.addEventListener('touchstart', () => { lastPointerAt = Date.now(); }, { capture: true, passive: true });
     if (!document.documentElement._ccpEscBound) {
       document.documentElement._ccpEscBound = true;
       /* Safety net: Escape always clears a stuck overlay even if active was lost. */
       window.addEventListener('keydown', (ev) => {
         if (ev.key !== 'Escape') return;
         if (!document.querySelector('.ccp-overlay')) return;
+        const from = navOpened; navOpened = null;
         close();
+        if (from) focusAfter(from);
       }, true);
     }
     const mo = new MutationObserver((muts) => {

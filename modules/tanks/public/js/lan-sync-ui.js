@@ -96,7 +96,31 @@
       </div>`;
     }
 
+    /* Drawing again replaces every field. The one the cursor is in (the Next key may have moved it while the last change was
+       still being saved) is found again by its id or its code, so the keypad stays open and the text typed stays. */
+    const FIELDS = 'input, textarea, select, button';
+    function focusKey() {
+      const a = document.activeElement;
+      if (!a || !host.contains(a) || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return null;
+      const i = Array.prototype.indexOf.call(host.querySelectorAll(FIELDS), a);
+      return i < 0 ? null : { i, tag: a.tagName, a: a.selectionStart, b: a.selectionEnd, v: a.value, type: a.type };
+    }
+    function restoreFocus(k) {
+      if (!k) return;
+      const el = host.querySelectorAll(FIELDS)[k.i];
+      if (!el || el.tagName !== k.tag) return;
+      try {
+        if ((el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && el.type === k.type && !/^(checkbox|radio)$/.test(el.type) && k.v && el.value !== k.v) el.value = k.v;
+        el.focus();
+        if (k.a != null && el.setSelectionRange && !/^(checkbox|radio)$/.test(el.type)) el.setSelectionRange(k.a, k.b);
+      } catch (_) { /* a field that cannot take a selection */ }
+    }
     function draw() {
+      const keep = focusKey();
+      drawNow();
+      restoreFocus(keep);
+    }
+    function drawNow() {
       const s = state;
       if (!s) { host.innerHTML = '<div class="section-title" style="margin-top:0">Live sync (Wi-Fi / hotspot)</div><p style="color:var(--text-faint)">Not available here.</p>'; return; }
       const pair = s.pairing
