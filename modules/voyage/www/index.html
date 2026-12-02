@@ -361,6 +361,9 @@
   #page-spares.sp-2 [data-sp]:not([data-sp~="2"]),
   #page-spares.sp-3 [data-sp]:not([data-sp~="3"]),
   #page-spares.sp-4 [data-sp]:not([data-sp~="4"]) { display:none !important; }
+  #page-spares.sp-1 .panel.sp-modal[data-sp], #page-spares.sp-2 .panel.sp-modal[data-sp], #page-spares.sp-3 .panel.sp-modal[data-sp], #page-spares.sp-4 .panel.sp-modal[data-sp]{display:block !important; position:fixed; z-index:2001; top:8px; left:50%; transform:translateX(-50%); width:min(720px, calc(100vw - 16px)); max-height:calc(100% - 16px); overflow-y:auto; margin:0; box-shadow:0 12px 48px rgba(0,0,0,.55);}
+  #spEditBack{position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,.55);}
+  #spEditBack[hidden]{display:none !important;}
   .sp-ctl{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0;}
   .sp-ctl input[type=search]{flex:1 1 260px; min-width:0;}
   .sp-ctl select{flex:0 1 220px; min-width:0;}
@@ -6466,7 +6469,8 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <button type="button" role="tab" data-sptab="4">4 Print &amp; saved</button>
     </div>
     <datalist id="rqPortList"></datalist>
-    <div class="panel" data-sp="1">
+    <div id="spEditBack" hidden></div>
+    <div class="panel" data-sp="1" id="spFormPanel">
       <h2 id="reqFormTitle">Requisition</h2>
       <div class="hint">Spare requisitions and store requisitions for this ship. A line stays on the sent list while it is sent, for follow up, or for receiving. Mark it received and it moves to the received list. The photo or PDF stays with the line on this device.</div>
       <div class="form-grid cols3" style="margin-top:14px;">
@@ -18484,6 +18488,7 @@ function clearReqForm(){
   if (title) title.textContent = 'Requisition';
   const cancel = document.getElementById('btnReqCancel');
   if (cancel) cancel.hidden = true;
+  spEditModal(false);
   renderReqPending();
 }
 function closeReqViewer(){
@@ -18732,9 +18737,21 @@ function loadReqForEdit(id){
   const cancel = document.getElementById('btnReqCancel');
   if (cancel) cancel.hidden = false;
   renderReqPending();
-  const form = document.getElementById('reqFormTitle');
-  if (form){ try { form.scrollIntoView({ behavior:'smooth', block:'start' }); } catch (_) {} }
+  spEditModal(true);
 }
+/* Editing a saved line opens the form over the list the engineer is on, so the
+   page, the tab, the search and the scroll position stay where they were. */
+function spEditModal(on){
+  const panel = document.getElementById('spFormPanel'), back = document.getElementById('spEditBack');
+  if (!panel || !back) return;
+  panel.classList.toggle('sp-modal', !!on);
+  back.hidden = !on;
+  if (on){ try{ panel.scrollTop = 0; }catch(_e){} }
+}
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && document.getElementById('spFormPanel')?.classList.contains('sp-modal')){ e.stopPropagation(); clearReqForm(); }
+}, true);
+document.getElementById('spEditBack')?.addEventListener('click', function(){ clearReqForm(); });
 async function deleteRequisition(id){
   if (!id) return;
   if (!confirm('Delete this requisition and its files?')) return;
