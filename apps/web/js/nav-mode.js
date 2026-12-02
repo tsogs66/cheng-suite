@@ -82,14 +82,26 @@
     return (viewOf(view).innerWidth || 0) < 1100;
   }
 
+  function typingNow(doc) {
+    try {
+      var a = doc.activeElement;
+      for (var d = 0; a && a.tagName === 'IFRAME' && d < 3; d++) a = a.contentDocument && a.contentDocument.activeElement;
+      return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !/^(checkbox|radio|button|submit|range|file)$/i.test(a.type || ''));
+    } catch (e) { return false; }
+  }
+
   function apply(doc) {
     var document = doc || (root && root.document);
     if (!document || !document.documentElement) return;
     var html = document.documentElement;
     html.classList.toggle('use-bottom-nav', wantsBottomNav());
     html.classList.toggle('phone-panes', wantsPhonePanes());
-    html.classList.toggle('short-landscape', wantsShortLandscape());
-    html.classList.toggle('noon-steps', wantsNoonSteps());
+    /* A soft keypad shortens the window. While a text box is focused the
+       height-based layout choices stay as they were. */
+    if (!typingNow(document)) {
+      html.classList.toggle('short-landscape', wantsShortLandscape());
+      html.classList.toggle('noon-steps', wantsNoonSteps());
+    }
     html.classList.toggle('sounding-cards', wantsSoundingCards());
     if (wantsBottomNav() && (coarsePointer() || nativePhone())) {
       html.classList.add('is-mobile-chrome');

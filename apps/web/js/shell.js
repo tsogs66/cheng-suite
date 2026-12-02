@@ -1453,8 +1453,22 @@
   function coarse(){
     try { return window.matchMedia('(hover: none) and (pointer: coarse)').matches; } catch (_e) { return false; }
   }
+  /* A soft keyboard shortens the viewport, which on a tablet held upright makes it wider than tall and on one held sideways
+     makes it shorter than 500 px: either way the bar jumped between the bottom and the left edge while a box was being
+     typed in. While a text box has the focus the layout is left as it was, unless the screen itself turned. */
+  var frozenFor = null;
+  function typingNow(){
+    var a = document.activeElement;
+    for (var depth = 0; a && a.tagName === 'IFRAME' && depth < 3; depth++) {   /* the box may be inside an embedded page */
+      try { a = a.contentDocument && a.contentDocument.activeElement; } catch (_e) { a = null; }
+    }
+    return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !/^(checkbox|radio|button|submit|range|file)$/i.test(a.type || ''));
+  }
   function apply(){
     try{
+      var screenKey = (screen.width || 0) + 'x' + (screen.height || 0);
+      if (frozenFor === screenKey && typingNow()) return;
+      frozenFor = screenKey;
       var w = window.innerWidth || 0, h = window.innerHeight || 0;
       var touch = document.documentElement.classList.contains('use-bottom-nav');
       var rail = !!(touch && w > h && w >= 600 && w < 1366 && h >= 500);
