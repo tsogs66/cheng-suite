@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+'use strict';
+/* Spares page in four tabs: 1 requisition data, 2 status, 3 receiving queue (tick sent requisitions, one port and date for all of
+   them, search and sort), 4 print, save and saved summaries. Skips when Chrome or playwright-core is missing. */
+const http = require('http'), fs = require('fs'), path = require('path');
+const chrome = ['/usr/bin/google-chrome', '/usr/local/bin/google-chrome', '/usr/bin/chromium', '/opt/pw-browsers/chromium'].find((p) => { try { return fs.existsSync(p) && fs.statSync(p).isFile(); } catch (e) { return false; } });
+let pw = null; try { pw = require('playwright-core'); } catch (e) { /* skipped */ }
+if (!chrome || !pw) { console.log('spares tabs e2e: skipped (' + (!chrome ? 'no Chrome' : 'no playwright-core') + ')'); process.exit(0); }
+const root = path.join(__dirname, '..', 'modules/voyage/www');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' };
+const srv = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
+let fails = 0; const ck = (l, a, e) => { const ok = JSON.stringify(a) === JSON.stringify(e); console.log((ok ? '  ok   ' : '  FAIL ') + l + (ok ? '' : ': expected ' + JSON.stringify(e) + ' got ' + JSON.stringify(a))); if (!ok) fails++; };
+srv.listen(0, async () => {
+  const port = srv.address().port; const b = await pw.chromium.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox'] });
+  const ctx = await b.newContext({ viewport: { width: 1100, height: 1300 } });
+  await ctx.addInitScript(() => { window.print = () => {}; });
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.accept());
+  await p.goto(`http://localhost:${port}/voyage_manager.html`); await p.waitForTimeout(1200);
+  await p.evaluate(() => document.getElementById('loginGate')?.setAttribute('hidden', ''));
+  await p.evaluate(async () => { await installTestFleet({ switchToFirst: true }); }); await p.waitForTimeout(3500);
+  await p.evaluate(() => { document.getElementById('chengLicenseLock')?.remove(); switchTab('spares'); }); await p.waitForTimeout(1200);
+  const vis = (sel) => p.evaluate((s) => [...document.querySelectorAll(s)].some((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }), sel);
+  const tab = async (n) => { await p.click(`[data-sptab="${n}"]`); await p.waitForTimeout(500); };
+  console.log('== tabs');
+  ck('tab 1 is the requisition form only', [await vis('#rq_desc'), await vis('#reqBody'), await vis('#reqQSrcBody'), await vis('#btnReqPrint')].join(), 'true,false,false,false');
+  const add = async (kind, status, sent, desc) => {
+    await p.selectOption('#rq_kind', kind); await p.selectOption('#rq_status', status);
+    await p.evaluate(([s, d]) => { document.getElementById('rq_sent').value = s; document.getElementById('rq_desc').value = d; }, [sent, desc]);
+    await p.click('#btnReqSave'); await p.waitForTimeout(500);
+  };
+  await add('spare', 'sent', '2026-11-03', 'Fuel pump plunger');
+  await add('spare', 'follow-up', '2026-10-20', 'Exhaust valve spindle');
+  await add('store', 'sent', '2026-11-18', 'Paint 40 L');
+  await add('spare', 'sent', '2026-11-25', 'O-rings assorted');
+  await tab(2);
+  ck('tab 2 shows the status counts and the lists', [await vis('#reqSummary'), await vis('#reqBody'), await vis('#reqReceivedBody'), await vis('#rq_desc')].join(), 'true,true,true,false');
+  const rowsOf = (sel) => p.evaluate((s) => [...document.querySelectorAll(s + ' tr:not(.empty-row) td.req-desc')].map((e) => e.textContent), sel);
+  ck('the sent list holds the four, newest first', await rowsOf('#reqBody'), ['O-rings assorted', 'Paint 40 L', 'Fuel pump plunger', 'Exhaust valve spindle']);
+  await p.fill('#spQ2', 'paint'); await p.waitForTimeout(300);
+  ck('search by description', await rowsOf('#reqBody'), ['Paint 40 L']);
+  await p.fill('#spQ2', '2026-11-03'); await p.waitForTimeout(300);
+  ck('search by date sent (year-month-day)', await rowsOf('#reqBody'), ['Fuel pump plunger']);
+  await p.fill('#spQ2', '25/11'); await p.waitForTimeout(300);
+  ck('search by date sent (day/month)', await rowsOf('#reqBody'), ['O-rings assorted']);
+  await p.fill('#spQ2', ''); await p.selectOption('#spSort2', 'desc-asc'); await p.waitForTimeout(300);
+  ck('sort by description A to Z', await rowsOf('#reqBody'), ['Exhaust valve spindle', 'Fuel pump plunger', 'O-rings assorted', 'Paint 40 L']);
+  await p.selectOption('#spSort2', 'sent-asc'); await p.waitForTimeout(300);
+  ck('sort by date sent, oldest first', await rowsOf('#reqBody'), ['Exhaust valve spindle', 'Fuel pump plunger', 'Paint 40 L', 'O-rings assorted']);
+  console.log('== receiving queue');
+  await tab(3);
+  ck('tab 3 shows the sent lines to tick, the queue and the port / date fields', [await vis('#reqQSrcBody'), await vis('#rqQPort'), await vis('#rqQDate'), await vis('#reqBody')].join(), 'true,true,true,false');
+  ck('the search and the sort follow from tab 2', await p.evaluate(() => document.getElementById('spSort3').value), 'sent-asc');
+  await p.selectOption('#spSort3', 'auto'); await p.waitForTimeout(200);
+  await p.evaluate(() => { const rows = [...document.querySelectorAll('#reqQSrcBody tr')]; rows.forEach((r) => { if (/Paint|O-rings/.test(r.textContent)) { const c = r.querySelector('[data-q-pick]'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); } }); });
+  await p.click('#btnQAdd'); await p.waitForTimeout(400);
+  ck('two ticked lines went to the queue', await rowsOf('#reqQueueBody'), ['O-rings assorted', 'Paint 40 L']);
+  ck('and are marked in the list', await p.evaluate(() => document.querySelectorAll('#reqQSrcBody tr.req-queued').length), 2);
+  ck('the tab names the queue length', await p.evaluate(() => document.getElementById('spN3').textContent), '2');
+  await p.fill('#rqQPort', 'Singapore'); await p.fill('#rqQDate', '2026-12-05');
+  await p.click('#btnQApply'); await p.waitForTimeout(800);
+  ck('the queue is empty after receiving', await rowsOf('#reqQueueBody'), []);
+  await tab(2);
+  ck('both are on the received list', await rowsOf('#reqReceivedBody'), ['O-rings assorted', 'Paint 40 L']);
+  const recv = await p.evaluate(() => [...document.querySelectorAll('#reqReceivedBody tr:not(.empty-row)')].map((r) => [...r.children].slice(3, 6).map((c) => c.textContent).join('|')));
+  ck('with the one port and date on each', recv.every((x) => /2026-12-05\|Singapore$/.test(x)), true);
+  await p.fill('#spQ2', 'singapore'); await p.waitForTimeout(300);
+  ck('search by port finds them', await rowsOf('#reqReceivedBody'), ['O-rings assorted', 'Paint 40 L']);
+  await p.fill('#spQ2', '05/12/2026'); await p.waitForTimeout(300);
+  ck('search by date received', (await rowsOf('#reqReceivedBody')).length, 2);
+  await p.fill('#spQ2', ''); await p.waitForTimeout(200);
+  console.log('== print and saved');
+  await tab(4);
+  ck('tab 4 shows print, preview and saved summaries', [await vis('#btnReqPrint'), await vis('#rpPreview iframe'), await vis('#reqSavedBody'), await vis('#reqBody')].join(), 'true,true,true,false');
+  await p.fill('#rpName', 'After Singapore'); await p.click('#btnRpSave'); await p.waitForTimeout(600);
+  ck('a saved summary is listed', await p.evaluate(() => [...document.querySelectorAll('#reqSavedBody tr:not(.empty-row)')].map((r) => r.children[1].textContent)), ['After Singapore']);
+  await p.selectOption('#rpWhat', 'sent'); await p.waitForTimeout(500);
+  await p.fill('#rpName', 'Sent only'); await p.click('#btnRpSave'); await p.waitForTimeout(600);
+  ck('and a second one (sent list only)', await p.evaluate(() => document.querySelectorAll('#reqSavedBody tr:not(.empty-row)').length), 2);
+  await p.evaluate(() => document.querySelector('[data-rr-view]').click()); await p.waitForTimeout(800);
+  ck('View shows it', await vis('#rpSavedPreview iframe'), true);
+  const html = await p.evaluate(() => { const f = document.querySelector('#rpSavedPreview iframe'); try { return f.contentDocument.body.innerHTML; } catch (e) { return ''; } });
+  ck('the sheet has the Port column', /Port/.test(html), true);
+  await p.evaluate(() => document.querySelector('[data-rr-print]').click()); await p.waitForTimeout(800);
+  ck('no page errors', errs, []);
+  await tab(1); await p.evaluate(() => document.querySelector('[data-req-edit]') || 0);
+  await b.close(); srv.close(); console.log(fails ? fails + ' FAILED' : 'spares tabs e2e: all ok'); process.exit(fails ? 1 : 0);
+});

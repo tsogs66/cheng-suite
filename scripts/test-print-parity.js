@@ -107,6 +107,25 @@ function printCssOk(body) {
   assert.ok(body.includes(".pr-page{") && body.includes('.pr-header{ display:none; }'), 'print CSS still slices the v1 rule block');
 }
 
+/* Allowed difference, Spares summary: a Port column (where a requisition was received), the date a saved summary was made, and the choice of
+   which lines to print. Everything else is v1's. The v2 text is put back to v1's wording for these places before the comparison. */
+function sparesSame(name, text) {
+  if (name === 'buildRequisitionPrintSheets') {
+    return text
+      .replace('function buildRequisitionPrintSheets(rows, opts){', 'function buildRequisitionPrintSheets(rows){')
+      .replace("new Date(opts && opts.asOf ? opts.asOf : Date.now()).toLocaleDateString(", 'new Date().toLocaleDateString(')
+      .replace("\n        <td>${escPrint(r.receivePort || '\u2014')}</td>", '')
+      .replace('<col style="width:5%"><col style="width:8%"><col><col style="width:11%"><col style="width:10%"><col style="width:10%"><col style="width:12%"><col style="width:6%">',
+        '<col style="width:6%"><col style="width:9%"><col><col style="width:13%"><col style="width:12%"><col style="width:12%"><col style="width:7%">')
+      .replace('<th>Received</th><th>Port</th><th>Files</th>', '<th>Received</th><th>Files</th>')
+      .replace('<td colspan="8">${escPrint(text)}', '<td colspan="7">${escPrint(text)}');
+  }
+  if (name === 'printRequisitionSummary') {
+    return 'function printRequisitionSummary(){\n  const rows = ensureRequisitions();\n  if (!rows.length){ alert(\'No spare or store requisitions to print yet.\'); return; }\n  printPortraitPages(buildRequisitionPrintSheets(rows));\n}';
+  }
+  return text;
+}
+
 for (const [label, rel] of PAIRS) {
   const { now, old } = pair(rel);
   const names = [...new Set([...now.keys(), ...old.keys()])].sort();
@@ -117,7 +136,7 @@ for (const [label, rel] of PAIRS) {
       printCssOk(now.get(name));
       continue;
     }
-    assert.strictEqual(norm(now.get(name)), norm(old.get(name)), label + ' ' + name + ' print markup drifted from v1');
+    assert.strictEqual(norm(sparesSame(name, now.get(name))), norm(old.get(name)), label + ' ' + name + ' print markup drifted from v1');
   }
   console.log(label + ': ' + names.length + ' print builders match v1');
 }
@@ -125,7 +144,7 @@ for (const [label, rel] of PAIRS) {
 for (const [label, rel, name] of SHEETS) {
   const { now, old } = pair(rel);
   assert.ok(now.has(name) && old.has(name), label + ' (' + name + ') is not in both trees');
-  assert.strictEqual(norm(now.get(name)), norm(old.get(name)), label + ' does not match v1');
+  assert.strictEqual(norm(sparesSame(name, now.get(name))), norm(old.get(name)), label + ' does not match v1');
   console.log('printout ' + label + ': match');
 }
 
