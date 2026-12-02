@@ -315,7 +315,7 @@
       if (st.showNames && st.k >= 5) { c.save(); c.font = '600 11px sans-serif'; c.textAlign = 'center'; for (const id of PASSAGE_NAMES) { const q = PASSAGE_AT[id], x = X(q[0] + Math.round((st.lon - q[0]) / 360) * 360), y = Y(q[1]); if (x < 0 || x > st.w || y < 0 || y > st.h) continue; c.fillStyle = '#ffd666'; c.beginPath(); c.arc(x, y, 3, 0, 6.3); c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(8,24,38,.85)'; c.strokeText(q[2], x, y - 7); c.fillText(q[2], x, y - 7); } c.restore(); }
       // routes
       st.routes.forEach(r => {
-        const P = unwrap(r.path); if (P.length < 2) return;
+        const P = unwrap(r.manual && !r.rhumb && r.path.length < 400 ? r.path.reduce((o, q, i) => (i ? o.concat(gcSample(r.path[i - 1], q, 1.5).slice(1)) : [q.slice()]), []) : r.path); if (P.length < 2) return; /* your own great-circle legs are arcs, rhumb-line legs and the automatic route stay straight */
         [-360, 0, 360].forEach(off => {
           c.lineJoin = 'round'; c.lineCap = 'round';
           c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 5; c.beginPath(); P.forEach((p, i) => { const x = X(p[1] + off), y = Y(p[0]); if (i) c.lineTo(x, y); else c.moveTo(x, y); }); c.stroke();
@@ -340,7 +340,7 @@
       [-360, 0, 360].forEach(off => {
         c.lineJoin = 'round'; c.lineCap = 'round';
         for (let i = 1; i < pts.length; i++) {
-          const seg = gcSample(pts[i - 1], pts[i], 1.5), Us = unwrapNear(seg, U);
+          const seg = E.rhumb ? [pts[i - 1].slice(), pts[i].slice()] : gcSample(pts[i - 1], pts[i], 1.5), Us = unwrapNear(seg, U); /* a rhumb-line (loxodrome) leg is straight on the chart */
           const chk = E.crosses ? E.crosses(pts[i - 1], pts[i]) : { land: false, near: false };
           c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 5; c.setLineDash([]);
           c.beginPath(); Us.forEach((p, k) => { const x = X(p[1] + off), y = Y(p[0]); if (k) c.lineTo(x, y); else c.moveTo(x, y); }); c.stroke();
@@ -353,7 +353,7 @@
         });
         // + in the middle of each leg, then the waypoints
         for (let i = 1; i < pts.length; i++) {
-          const h = midOf(pts[i - 1], pts[i]); const x = X(h[1] + nearOffset(h[1], U) + off), y = Y(h[0]);
+          const h = E.rhumb ? rhMid(pts[i - 1], pts[i]) : midOf(pts[i - 1], pts[i]); const x = X(h[1] + nearOffset(h[1], U) + off), y = Y(h[0]);
           c.fillStyle = 'rgba(255,255,255,.85)'; c.strokeStyle = '#000'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, 5, 0, 6.3); c.fill(); c.stroke();
           c.strokeStyle = '#000'; c.beginPath(); c.moveTo(x - 3, y); c.lineTo(x + 3, y); c.moveTo(x, y - 3); c.lineTo(x, y + 3); c.stroke();
         }
@@ -366,6 +366,8 @@
     }
     /** The great-circle half-way point of a leg. */
     const midOf = (a, b) => gcMid(a, b);
+    /** The half-way point of a rhumb-line leg: the middle of the straight line on the chart. */
+    function rhMid(a, b) { let dl = b[1] - a[1]; if (dl > 180) dl -= 360; if (dl < -180) dl += 360; const ya = my(a[0]), yb = my(b[0]); return [myInv((ya + yb) / 2), wrapLon(a[1] + dl / 2)]; }
     function gcMid(a, b) {
       const la1 = a[0] * rad, lo1 = a[1] * rad, la2 = b[0] * rad, lo2 = b[1] * rad;
       const bx = Math.cos(la2) * Math.cos(lo2 - lo1), by = Math.cos(la2) * Math.sin(lo2 - lo1);
@@ -402,7 +404,7 @@
           if (Math.hypot(X(U[U.length - 1][1] + off) - px, Y(E.to.lat) - py) <= R) return { end: 'to' };
         }
         for (let i = E.wps.length - 1; i >= 0; i--) if (Math.hypot(X(U[i + 1][1] + off) - px, Y(E.wps[i][0]) - py) <= R) return { wp: i };
-        for (let i = 1; i < pts.length; i++) { const h = gcMid(pts[i - 1], pts[i]); if (Math.hypot(X(h[1] + nearOffset(h[1], U) + off) - px, Y(h[0]) - py) <= R - 3) return { mid: i - 1 }; }
+        for (let i = 1; i < pts.length; i++) { const h = st.edit.rhumb ? rhMid(pts[i - 1], pts[i]) : gcMid(pts[i - 1], pts[i]); if (Math.hypot(X(h[1] + nearOffset(h[1], U) + off) - px, Y(h[0]) - py) <= R - 3) return { mid: i - 1 }; }
       }
       return null;
     }
@@ -456,13 +458,14 @@
       state: () => ({ lon: st.lon, y: st.y, k: st.k }),
       /** Edit one route: see the header of this file. */
       edit(cfg) {
-        st.edit = { from: Object.assign({}, cfg.from), to: Object.assign({}, cfg.to), color: cfg.color, wps: (cfg.wps || []).map(w => w.slice()), sel: -1, dirty: false, ecaRuns: [], onChange: cfg.onChange, onCommit: cfg.onCommit, onSelect: cfg.onSelect, onHistory: cfg.onHistory, moveEnds: !!cfg.moveEnds, crosses: cfg.crosses, undo: [], redo: [] };
+        st.edit = { from: Object.assign({}, cfg.from), to: Object.assign({}, cfg.to), color: cfg.color, wps: (cfg.wps || []).map(w => w.slice()), sel: -1, dirty: false, ecaRuns: [], onChange: cfg.onChange, onCommit: cfg.onCommit, onSelect: cfg.onSelect, onHistory: cfg.onHistory, moveEnds: !!cfg.moveEnds, rhumb: !!cfg.rhumb, crosses: cfg.crosses, undo: [], redo: [] };
         changed();
         const editApi = {
           get: () => st.edit ? st.edit.wps.map(w => w.slice()) : [],
           set: (w, ends) => { if (st.edit) { pushHist(); st.edit.wps = (w || []).map(p => p.slice()); if (ends) { if (ends.from) st.edit.from = Object.assign({}, st.edit.from, ends.from); if (ends.to) st.edit.to = Object.assign({}, st.edit.to, ends.to); } st.edit.sel = -1; st.edit.dirty = true; changed(); } },
           ends: () => st.edit ? { from: Object.assign({}, st.edit.from), to: Object.assign({}, st.edit.to) } : null,
           undo: undoEdit, redo: redoEdit, canUndo: () => !!(st.edit && st.edit.undo.length), canRedo: () => !!(st.edit && st.edit.redo.length),
+          setRhumb: (on) => { if (st.edit) { st.edit.rhumb = !!on; draw(); } }, rhumb: () => !!(st.edit && st.edit.rhumb),
           removeSelected, selected: () => st.edit ? st.edit.sel : -1, dirty: () => !!(st.edit && st.edit.dirty),
           stop: () => { st.edit = null; st.drag = null; host._seaEdit = null; draw(); },
         };
