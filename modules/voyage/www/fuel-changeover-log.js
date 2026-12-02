@@ -159,6 +159,16 @@
     return bag ? num(bag[col.id]) : null;
   }
 
+  /** Total of the tank figures a stage holds for the columns listed (null when none is filled). */
+  function robTotal(stage, cols) {
+    var sum = 0, any = false;
+    (cols || []).forEach(function (col) { var v = robOf(stage, col); if (v != null) { sum += v; any = true; } });
+    return any ? Math.round(sum * 1000) / 1000 : null;
+  }
+
+  /** The stages that burn residual fuel when they are entered: the commencement of the changeover (the HFO valve is still open). */
+  function consIsResidual(kind, no) { return kind !== 'eu' && no === 1; }
+
   /* -------------------------------------------------------------- records */
 
   function blankStage(no, ctx) {
@@ -388,6 +398,7 @@
     '.fcl-tbl td.dt b,.fcl-tbl td.ps b{font-weight:600;}' +
     '.fcl-tbl td.dt i,.fcl-tbl td.ps i{font-style:normal;display:inline-block;min-width:7mm;color:#5a6578;font-size:8px;text-transform:uppercase;letter-spacing:.05em;}' +
     '.fcl-tbl td.cs{font-weight:600;}' +
+    '.fcl-tbl td.cs small.res{display:block;font-family:Inter,Arial,sans-serif;font-weight:400;font-size:8px;color:#7a5a2a;margin-top:.6mm;}' +
     '.fcl-tbl td.sg{font-family:Inter,Arial,sans-serif;font-size:9px;line-height:1.3;}' +
     '.fcl-tbl td.na{color:#aab3c0;}' +
     '.fcl-sig{width:20mm;max-height:9mm;display:block;margin:0 auto 1mm;}' +
@@ -417,8 +428,8 @@
     var defs = stagesFor(kind);
     var nCols = Math.max(1, cols.length);
     var withCons = kind === 'eca';
-    var stageW = 25, dtW = 17, consW = withCons ? 6 : 0, sigW = 11;
-    var tankW = Math.max(4, Math.floor((100 - stageW - dtW - consW - sigW) / nCols * 10) / 10);
+    var stageW = 23, dtW = 16, consW = withCons ? 7 : 0, totW = 6, sigW = 11;
+    var tankW = Math.max(4, Math.floor((100 - stageW - dtW - consW - totW - sigW) / nCols * 10) / 10);
 
     /* Printed wording: shorter than the entry screen's, same five steps. */
     var PRINT_LABEL = {
@@ -453,7 +464,8 @@
       var span = (compliant.length ? 1 : 0) + (other.length ? 1 : 0);
       var top = '<tr><th rowspan="2" style="width:' + stageW + '%">Stage and when to make the entry</th>' +
         '<th rowspan="2" style="width:' + dtW + '%">Date, time &amp; position</th>' +
-        (withCons ? '<th rowspan="2" style="width:' + consW + '%">Total cons.<small>MT</small></th>' : '');
+        (withCons ? '<th rowspan="2" style="width:' + consW + '%">Total cons.<small>MT</small></th>' : '') +
+        '<th rowspan="2" style="width:' + totW + '%">Total ROB<small>listed tanks, MT</small></th>';
       if (compliant.length) top += '<th class="grp" colspan="' + compliant.length + '">Compliant fuel (0.10 % S) in tanks — MT</th>';
       if (other.length) top += '<th class="grp other" colspan="' + other.length + '">Non-compliant fuel in tanks — MT</th>';
       top += '<th rowspan="2" style="width:' + sigW + '%">Officer in charge</th></tr>';
@@ -487,7 +499,8 @@
       var pl = PRINT_LABEL[def.no - 1] || [def.label, def.note];
       return '<tr><td class="st"><b>' + def.no + '</b>' + esc(pl[0]) + (pl[1] ? '<small>' + esc(pl[1]) + '</small>' : '') + '</td>' +
         '<td class="dt">' + (dt || '') + '</td>' +
-        (withCons ? (st.totalCons != null ? '<td class="cs">' + esc(fmt(st.totalCons)) + '</td>' : '<td class="na">—</td>') : '') +
+        (withCons ? (st.totalCons != null ? '<td class="cs">' + esc(fmt(st.totalCons)) + (consIsResidual(kind, def.no) ? '<small class="res">residual fuel</small>' : '') + '</td>' : '<td class="na">—</td>') : '') +
+        (function () { var t = robTotal(st, cols); return t == null ? '<td class="na">—</td>' : '<td class="cs">' + esc(fmt(t)) + '</td>'; })() +
         (cells || '<td class="na">—</td>') + '<td class="sg">' + sig + '</td></tr>';
     }
 
@@ -515,7 +528,7 @@
       '<table class="fcl-tbl">' + head() + '<tbody>' + defs.map(rowFor).join('') + '</tbody></table>' +
       '<div class="fcl-basis"><b>Basis.</b> ' + esc(NOTE[kind]) +
       ' Quantities are the compliant fuel held in each tank at that stage, from the tank soundings' +
-      (withCons ? '; total consumption is the ship’s fuel burned in the log report made at that stage.' : '.') + '</div>' +
+      (withCons ? '; total consumption is the ship’s fuel burned in the log report made at that stage (at commencement it is residual fuel), and total ROB is the sum of the tanks listed.' : '; total ROB is the sum of the tanks listed.') + '</div>' +
       (fine.length ? '<div class="fcl-fine">' + fine.join('') + '</div>' : '') +
       (c.signatoryHtml ? c.signatoryHtml : '') + '</div>';
   }
@@ -551,7 +564,16 @@
     '.fcl-ui .fcl-warn.error{border-left-color:#c0392b;background:rgba(192,57,43,.14);}' +
     '.fcl-ui .fcl-warn.ok{border-left-color:#2e9d6a;background:rgba(46,157,106,.10);}' +
     '.fcl-ui button{min-height:40px;}' +
-    '.fcl-ui .fcl-tanks{font-size:12px;opacity:.85;margin:4px 0 8px;}';
+    '.fcl-ui .fcl-tanks{font-size:12px;opacity:.85;margin:4px 0 8px;}' +
+    '.fcl-ui .fcl-total{margin:8px 0 2px;font-size:14px;}' +
+    '.fcl-ui .fcl-res{color:#d9a441;font-style:normal;font-size:12px;}' +
+    '.fcl-ui .fcl-list{width:100%;border-collapse:collapse;font-size:13px;}' +
+    '.fcl-ui .fcl-list th,.fcl-ui .fcl-list td{padding:7px 8px;border-bottom:1px solid var(--line,#3a4a5a);text-align:left;vertical-align:middle;}' +
+    '.fcl-ui .fcl-list tr.fcl-on td{background:rgba(217,164,65,.10);}' +
+    '.fcl-ui .fcl-acts{white-space:nowrap;}' +
+    '.fcl-ui .fcl-acts button{margin:0 3px 3px 0;}' +
+    '.fcl-ui .fcl-previewlabel{margin:14px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;}' +
+    '.fcl-ui .fcl-preview{margin:4px 0;}';
 
   function mount(host, api) {
     if (!host || !api) return null;
@@ -560,6 +582,7 @@
     }
     var selectedId = null;
     var includeResidual = false;
+    var view = 'record';   /* 'record' = the stages being filled in; 'reports' = the saved records, preview and printing */
     var timer = null;
 
     function records() { return (api.records() || []).filter(function (r) { return r && r.id; }); }
@@ -621,9 +644,32 @@
         : '<span class="fcl-nolog">No “' + esc(ECA_STAGE_OPS[def.no]) + '” entry in the voyage log yet.</span>';
       var info = (st.reportAt
         ? '<div class="fcl-loginfo">Report <b>' + esc(st.reportAt) + '</b> · total consumption <b>' +
-          (live == null ? '—' : esc(fmt(live)) + ' MT') + '</b></div>'
+          (live == null ? '—' : esc(fmt(live)) + ' MT') + '</b>' + (consIsResidual(rec.kind, def.no) ? ' <em class="fcl-res">(residual fuel — the HFO valve is still open at commencement)</em>' : '') + '</div>'
         : '');
       return '<div class="fcl-row fcl-logrow">' + sel + '</div>' + info;
+    }
+
+    function totalText(st, cols) {
+      var t = robTotal(st, cols);
+      return 'Total ROB of the tanks listed: <b>' + (t == null ? '—' : esc(fmt(t)) + ' MT') + '</b>';
+    }
+    /** Update what depends on the figures typed, without drawing the form again (that would close the keypad and lose the cursor). */
+    function refreshLive(rec, st) {
+      var box = host.querySelector('[data-fcl-stage="' + st.no + '"]');
+      if (box) {
+        var u = box.querySelector('[data-fcl-utc]');
+        if (u) { var utc = utcFromLocal(st.dateLT, st.timeLT, st.offsetMin); u.value = utc ? utc.replace('T', ' ') : ''; }
+        var tot = box.querySelector('[data-fcl-total]');
+        if (tot) tot.innerHTML = totalText(st, tankColumns(api.tanks(), rec, { includeResidual: includeResidual }));
+      }
+      var wbox = host.querySelector('[data-fcl-warnings]');
+      if (wbox) wbox.innerHTML = warningsHtml(rec);
+    }
+    function warningsHtml(rec) {
+      var warnings = validate(rec, api.tanks());
+      return warnings.length
+        ? warnings.map(function (w) { return '<div class="fcl-warn ' + w.level + '" role="alert">⚠ ' + esc(w.msg) + '</div>'; }).join('')
+        : '<div class="fcl-warn ok">No problems found in this record.</div>';
     }
 
     function stageHtml(rec, def) {
@@ -638,7 +684,7 @@
         '<div class="field"><label>Date (local)</label><input type="date" data-fcl="dateLT" value="' + esc(st.dateLT) + '"></div>' +
         '<div class="field"><label>Time (local)</label><input type="time" data-fcl="timeLT" value="' + esc(st.timeLT) + '"></div>' +
         '<div class="field"><label>Local − UTC (hours)</label><input type="number" step="0.5" data-fcl="offsetH" value="' + esc(num(st.offsetMin) == null ? '' : st.offsetMin / 60) + '"></div>' +
-        '<div class="field"><label>UTC</label><input type="text" readonly value="' + esc(utc ? utc.replace('T', ' ') : '') + '"></div></div>' +
+        '<div class="field"><label>UTC</label><input type="text" readonly data-fcl-utc value="' + esc(utc ? utc.replace('T', ' ') : '') + '"></div></div>' +
         '<div class="fcl-row"><div class="fcl-pos">Latitude <input data-fcl="latDeg" inputmode="decimal" placeholder="deg" value="' + esc(st.latDeg) + '">° ' +
         '<input data-fcl="latMin" inputmode="decimal" placeholder="min" value="' + esc(st.latMin) + '">\' ' +
         '<select data-fcl="latHem"><option' + (st.latHem === 'N' ? ' selected' : '') + '>N</option><option' + (st.latHem === 'S' ? ' selected' : '') + '>S</option></select></div>' +
@@ -646,18 +692,22 @@
         '<input data-fcl="lonMin" inputmode="decimal" placeholder="min" value="' + esc(st.lonMin) + '">\' ' +
         '<select data-fcl="lonHem"><option' + (st.lonHem === 'E' ? ' selected' : '') + '>E</option><option' + (st.lonHem === 'W' ? ' selected' : '') + '>W</option></select></div></div>' +
         tankInputs(st, cols) +
+        '<div class="fcl-total" data-fcl-total>' + totalText(st, cols) + '</div>' +
         '<div class="fcl-grid" style="margin-top:8px;">' +
         '<div class="field"><label>Officer in charge — name</label><input data-fcl="signName" value="' + esc(st.signName) + '"></div>' +
         '<div class="field"><label>Rank</label><input data-fcl="signRank" value="' + esc(st.signRank) + '"></div>' +
         '<div class="field"><label>Remarks</label><input data-fcl="remarks" value="' + esc(st.remarks) + '"></div></div>' +
         '<div class="fcl-row"><button type="button" class="ghost small" data-fcl-act="now">Set time to now</button>' +
-        '<button type="button" class="ghost small" data-fcl-act="fillrob">Fill tanks from tank ROB</button>' +
+        (def.no === 1
+          ? '<button type="button" class="ghost small" data-fcl-act="fillrob" title="Take the quantity in each tank from the tank ROB">Get tank ROB</button>'
+          : '<button type="button" class="ghost small" data-fcl-act="copyprev" title="Copy the tank quantities of the step before">Copy ROB from previous step</button>') +
         (api.partThreeAvailable && api.partThreeAvailable() && partThreeValues(rec, st, api.density ? api.density() : 890)
           ? '<button type="button" class="ghost small" data-fcl-act="to-orb">Add to ORB Part III C (item 4)</button>' : '') +
         '</div></div>';
     }
 
     function render() {
+      if (view === 'reports') { renderReports(); return; }
       var list = records().slice().sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
       if (!selectedId && list.length) selectedId = list[0].id;
       var rec = current();
@@ -676,7 +726,6 @@
         return;
       }
       var kind = rec.kind === 'eu' ? 'eu' : 'eca';
-      var warnings = validate(rec, tanks);
       h += '<div class="fcl-grid"><div class="field"><label>Title / area or port</label><input data-fcl-top="title" value="' + esc(rec.title || '') + '" placeholder="e.g. North American ECA, Rotterdam"></div>' +
         '<div class="field"><label>Company</label><input data-fcl-form="company" value="' + esc((rec.form && rec.form.company) || '') + '" placeholder="Company name on the form"></div>' +
         '<div class="field"><label>Prepared by</label><input data-fcl-form="preparedBy" value="' + esc((rec.form && rec.form.preparedBy) || '') + '"></div>' +
@@ -689,13 +738,42 @@
           '<span class="fcl-nolog">Takes the time, position and total consumption of each ECA report in the log.</span></div>';
       }
       h += stagesFor(kind).map(function (d) { return stageHtml(rec, d); }).join('');
-      h += warnings.length
-        ? warnings.map(function (w) { return '<div class="fcl-warn ' + w.level + '" role="alert">⚠ ' + esc(w.msg) + '</div>'; }).join('')
-        : '<div class="fcl-warn ok">No problems found in this record.</div>';
-      h += '<div class="fcl-row"><button type="button" class="primary small" data-fcl-act="print">Print log</button>' +
-        '<button type="button" class="ghost small" data-fcl-act="print-blank">Print blank form</button>' +
-        '<button type="button" class="ghost small" data-fcl-act="delete">Delete record</button></div>';
+      h += '<div data-fcl-warnings>' + warningsHtml(rec) + '</div>';
+      if (api.onReports) h += '<div class="fcl-row"><button type="button" class="primary small" data-fcl-act="goreports">Preview and print this record</button></div>';
       host.innerHTML = '<div class="fcl-ui">' + h + '</div>';
+    }
+
+    function stagesFilled(r) {
+      return (r.stages || []).filter(function (s) { return s && (s.dateLT || s.timeLT || Object.keys(s.rob || {}).length || Object.keys(s.resid || {}).length); }).length;
+    }
+    function renderReports() {
+      var list = records().slice().sort(function (a, b) { return String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')); });
+      if (!list.length) {
+        host.innerHTML = '<div class="fcl-ui"><div class="hint">No changeover record has been saved yet. Record an operation in the step before; it is kept as you type.</div></div>';
+        return;
+      }
+      if (!selectedId || !list.some(function (r) { return r.id === selectedId; })) selectedId = list[0].id;
+      var rec = current();
+      var rows = list.map(function (r) {
+        var printed = (r.printedAt || []);
+        var on = r.id === selectedId;
+        return '<tr' + (on ? ' class="fcl-on"' : '') + '><td>' + esc((r.updatedAt || r.createdAt || '').slice(0, 16).replace('T', ' ')) + '</td>' +
+          '<td>' + esc(KIND_LABELS[r.kind] || 'Record') + '</td><td>' + esc(r.title || '—') + '</td>' +
+          '<td>' + stagesFilled(r) + ' of ' + stagesFor(r.kind).length + '</td>' +
+          '<td>' + (printed.length ? esc(printed.length + ' × · last ' + String(printed[printed.length - 1]).slice(0, 16).replace('T', ' ')) : 'not printed') + '</td>' +
+          '<td class="fcl-acts"><button type="button" class="ghost small" data-fcl-act="view" data-fcl-id="' + esc(r.id) + '">View</button>' +
+          '<button type="button" class="ghost small" data-fcl-act="print" data-fcl-id="' + esc(r.id) + '">Print</button>' +
+          '<button type="button" class="ghost small" data-fcl-act="open" data-fcl-id="' + esc(r.id) + '">Edit</button>' +
+          '<button type="button" class="ghost small" data-fcl-act="delete" data-fcl-id="' + esc(r.id) + '">Delete</button></td></tr>';
+      }).join('');
+      var h = '<div class="table-scroll"><table class="fcl-list"><thead><tr><th>Saved</th><th>Type</th><th>Area / port</th><th>Stages filled</th><th>Printed</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<div class="fcl-row"><button type="button" class="primary small" data-fcl-act="print" data-fcl-id="' + esc(rec.id) + '">Print this record</button>' +
+        '<button type="button" class="ghost small" data-fcl-act="print-blank" data-fcl-id="' + esc(rec.id) + '">Print blank form</button></div>' +
+        '<div class="fcl-previewlabel">Preview — what Print sends to the printer</div>' +
+        '<div class="fcl-preview" data-fcl-preview></div>';
+      host.innerHTML = '<div class="fcl-ui">' + h + '</div>';
+      var pv = host.querySelector('[data-fcl-preview]'), html = buildLogHtml(rec, printCtx()) + planNotesHtml(rec);
+      if (api.preview) api.preview(pv, html); else pv.innerHTML = html;
     }
 
     function stageOf(rec, el) {
@@ -738,13 +816,15 @@
         else st[f] = el.value;
       }
       persist(rec);
-      render();
+      /* Not render(): drawing the form again on every field would drop the field the cursor moved to and close the keypad. */
+      refreshLive(rec, st);
     });
 
     host.addEventListener('click', function (e) {
       var btn = e.target.closest ? e.target.closest('[data-fcl-act]') : null;
       if (!btn) return;
       var act = btn.getAttribute('data-fcl-act');
+      if (btn.getAttribute('data-fcl-id')) selectedId = btn.getAttribute('data-fcl-id');
       var rec = current();
       if (act === 'new-eca' || act === 'new-eu') {
         var r = newRecord(act === 'new-eu' ? 'eu' : 'eca', ctxNew());
@@ -752,7 +832,14 @@
         api.save(list); render(); return;
       }
       if (!rec) return;
-      if (act === 'print') { api.print(buildLogHtml(rec, printCtx()) + planNotesHtml(rec)); return; }
+      if (act === 'goreports') { if (api.onReports) api.onReports(); return; }
+      if (act === 'view') { render(); return; }
+      if (act === 'open') { view = 'record'; render(); if (api.onOpen) api.onOpen(); return; }
+      if (act === 'print') {
+        rec.printedAt = (rec.printedAt || []).concat(new Date().toISOString()).slice(-20);
+        persist(rec);
+        api.print(buildLogHtml(rec, printCtx()) + planNotesHtml(rec)); render(); return;
+      }
       if (act === 'print-blank') {
         var blank = newRecord(rec.kind, {}); blank.title = rec.title; blank.form = rec.form;
         api.print(buildLogHtml(blank, printCtx())); return;
@@ -799,23 +886,37 @@
       }
       if (act === 'fillrob') {
         var dens = (api.density ? api.density() : 890) / 1000;
-        st.rob = st.rob || {}; st.tankNames = st.tankNames || {};
-        tankColumns(api.tanks(), rec, { includeResidual: false }).forEach(function (col) {
-          var t = ((api.tanks().distillate) || []).filter(function (x) { return x.id === col.id; })[0];
-          if (t && num(t.robM3) != null) { st.rob[col.id] = Math.round(Number(t.robM3) * dens * 100) / 100; st.tankNames[col.id] = col.name; }
+        st.rob = st.rob || {}; st.resid = st.resid || {}; st.tankNames = st.tankNames || {};
+        tankColumns(api.tanks(), rec, { includeResidual: includeResidual }).forEach(function (col) {
+          var pool = (col.group === 'other' ? (api.tanks().residual) : (api.tanks().distillate)) || [];
+          var t = pool.filter(function (x) { return x.id === col.id; })[0];
+          if (t && num(t.robM3) != null) {
+            var d = col.group === 'other' ? 0.95 : dens;   /* residual fuel is about 0.95 t/m³ */
+            (col.group === 'other' ? st.resid : st.rob)[col.id] = Math.round(Number(t.robM3) * d * 100) / 100; st.tankNames[col.id] = col.name;
+          }
         });
+        persist(rec); render();
+      }
+      if (act === 'copyprev') {
+        var prev = (rec.stages || []).filter(function (x) { return x.no === st.no - 1; })[0];
+        if (!prev || (!Object.keys(prev.rob || {}).length && !Object.keys(prev.resid || {}).length)) {
+          if (api.notify) api.notify('The step before has no tank quantities yet.'); else alert('The step before has no tank quantities yet.');
+          return;
+        }
+        st.rob = Object.assign({}, prev.rob || {}); st.resid = Object.assign({}, prev.resid || {});
+        st.tankNames = Object.assign({}, st.tankNames || {}, prev.tankNames || {});
         persist(rec); render();
       }
     });
 
     render();
-    return { render: render, select: function (id) { selectedId = id; render(); } };
+    return { render: render, select: function (id) { selectedId = id; render(); }, setView: function (v) { view = v === 'reports' ? 'reports' : 'record'; render(); }, getView: function () { return view; } };
   }
 
   root.FuelChangeoverLog = {
     ECA_STAGES: ECA_STAGES, EU_STAGES: EU_STAGES, REQUIRED_STAGES: REQUIRED_STAGES, KIND_LABELS: KIND_LABELS,
     stagesFor: stagesFor, utcFromLocal: utcFromLocal, formatPosition: formatPosition, positionComplete: positionComplete,
-    tankColumns: tankColumns, robOf: robOf, newRecord: newRecord, blankStage: blankStage,
+    tankColumns: tankColumns, robOf: robOf, robTotal: robTotal, consIsResidual: consIsResidual, newRecord: newRecord, blankStage: blankStage,
     validate: validate, compareToPlan: compareToPlan, partThreeValues: partThreeValues, ecaFuelCheck: ecaFuelCheck, euBerthPlan: euBerthPlan, buildLogHtml: buildLogHtml, planNotesHtml: planNotesHtml,
     mount: mount
   };
