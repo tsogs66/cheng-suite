@@ -1525,6 +1525,11 @@ tr.bp-row-done td.fr-calc, tr.bp-row-done th.fr-tank-name { opacity: .72; }
 .bs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
 .bs-grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 760px) { .bs-grid2 { grid-template-columns: minmax(0, 1fr); } }
+/* two columns: main block and, under it, the second-fuel block, with the long block on the right; stacked on a phone in reading order */
+.bs-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "a b" "c b"; grid-template-rows: auto 1fr; gap: 14px 18px; align-items: start; }
+.bs-split > .bs-a { grid-area: a; } .bs-split > .bs-b { grid-area: b; } .bs-split > .bs-c { grid-area: c; padding-top: 4px; border-top: 1px dashed rgba(255,255,255,.14); }
+.bs-split > .bs-c .section-title { margin-top: 6px; }
+@media (max-width: 760px) { .bs-split { grid-template-columns: minmax(0, 1fr); grid-template-areas: "a" "b" "c"; grid-template-rows: auto; } }
 .bs-onecol { grid-template-columns: minmax(0, 1fr); }
 .bs-onecol > .fr-field-wide { grid-column: auto; }
 .bs-below { margin-top: 18px; }
@@ -3826,3 +3831,14 @@ html.chengaio-embed.use-bottom-nav .main { padding-bottom: 12px !important; }
 .bk-ops-label{font-size:.7rem;letter-spacing:.08em;opacity:.7}
 .bk-ops-name{margin-right:4px}
 .bk-ops-panel{margin:0 0 10px}
+
+/* Daily Soundings in four steps: step 1 shows only what is typed, step 2 the tank table worked out */
+.fuel-report-page .fr-steps { margin-bottom: 10px; }
+.fuel-report-page.fr-s1 .fr-calc, .fuel-report-page.fr-s1 .fr-calc-head, .fuel-report-page.fr-s1 .fr-sheet tfoot, .fuel-report-page.fr-s1 .fr-more-btn { display: none !important; }
+.fuel-report-page .fr-stepnav { display: flex; justify-content: space-between; gap: 10px; margin: 12px 0 4px; }
+.fuel-report-page .fr-stepnav [hidden] { display: none !important; }
+.fuel-report-page [data-frs][hidden] { display: none !important; }
+.fuel-report-page .fr-s4-actions .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.fuel-report-page .fr-header-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.fuel-report-page .fr-header-grid .fr-field-wide { grid-column: span 2; }
+.fuel-report-page .fr-s4-actions #frLockBar { margin-top: 10px; }
