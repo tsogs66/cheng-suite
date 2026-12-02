@@ -86,7 +86,7 @@ check('and says text/csv rather than letting it default to JSON',
   /mime:\s*'text\/csv'/.test(dl.slice(0, 700)), true);
 const callLines = code.split('\n').filter(l => /[^.\w]downloadCSV\s*\(/.test(l)
   && !/function\s+downloadCSV/.test(l));
-check('all three CSV exports await it', callLines.length, 3);
+check('all four CSV exports await it', callLines.length, 4);
 for (const l of callLines) {
   check(`awaited: ${l.trim().slice(0, 44)}`, /await\s+downloadCSV\(/.test(l), true);
 }

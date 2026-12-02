@@ -353,10 +353,22 @@
 
 
   /* ---- Consumption trends page ---- */
-  #page-trends .tr-subtabs{display:flex; gap:2px; margin:0 0 12px; overflow-x:auto; -webkit-overflow-scrolling:touch; border-bottom:1px solid var(--line);}
-  #page-trends .tr-subtabs button{flex:0 0 auto; min-height:42px; padding:10px 16px; background:none; border:0; border-bottom:2px solid transparent; color:var(--paper-dim); font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; white-space:nowrap;}
-  #page-trends .tr-subtabs button:hover{color:var(--paper);}
-  #page-trends .tr-subtabs button.on{color:var(--brass); border-bottom-color:var(--brass);}
+  #page-trends .tr-subtabs, #page-spares .tr-subtabs{display:flex; gap:2px; margin:0 0 12px; overflow-x:auto; -webkit-overflow-scrolling:touch; border-bottom:1px solid var(--line);}
+  #page-trends .tr-subtabs button, #page-spares .tr-subtabs button{flex:0 0 auto; min-height:42px; padding:10px 16px; background:none; border:0; border-bottom:2px solid transparent; color:var(--paper-dim); font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; white-space:nowrap;}
+  #page-trends .tr-subtabs button:hover, #page-spares .tr-subtabs button:hover{color:var(--paper);}
+  #page-trends .tr-subtabs button.on, #page-spares .tr-subtabs button.on{color:var(--brass); border-bottom-color:var(--brass);}
+  #page-spares.sp-1 [data-sp]:not([data-sp~="1"]),
+  #page-spares.sp-2 [data-sp]:not([data-sp~="2"]),
+  #page-spares.sp-3 [data-sp]:not([data-sp~="3"]),
+  #page-spares.sp-4 [data-sp]:not([data-sp~="4"]) { display:none !important; }
+  .sp-ctl{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0;}
+  .sp-ctl input[type=search]{flex:1 1 260px; min-width:0;}
+  .sp-ctl select{flex:0 1 220px; min-width:0;}
+  .sp-n{display:inline-block; min-width:18px; padding:0 6px; margin-left:4px; border-radius:9px; background:var(--brass); color:#1a1205; font-size:11px; line-height:18px; text-align:center;}
+  .sp-n:empty{display:none;}
+  .sp-tag{display:inline-block; margin-left:6px; padding:0 6px; border:1px solid var(--brass); border-radius:3px; color:var(--brass); font-size:11px;}
+  #page-spares tr.req-queued td{opacity:.6;}
+  #reqQSrcBody td.req-desc, #reqQueueBody td.req-desc, #reqSavedBody td.req-desc{white-space:normal; min-width:160px; max-width:320px;}
   #page-trends [data-trpane][hidden]{display:none !important;}
   #page-trends .tr-tools{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; align-items:end;}
   #page-trends .tr-chart{position:relative; width:100%; min-height:200px;}
@@ -6446,14 +6458,17 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
     </div>
   </div>
 
-  <div class="page" id="page-spares">
-    <div class="panel">
+  <div class="page sp-1" id="page-spares">
+    <div class="tr-subtabs" id="spTabs" role="tablist" aria-label="Spares and stores">
+      <button type="button" role="tab" data-sptab="1" class="on">1 Requisition data</button>
+      <button type="button" role="tab" data-sptab="2">2 Status <span class="sp-n" id="spN2"></span></button>
+      <button type="button" role="tab" data-sptab="3">3 Receiving queue <span class="sp-n" id="spN3"></span></button>
+      <button type="button" role="tab" data-sptab="4">4 Print &amp; saved</button>
+    </div>
+    <datalist id="rqPortList"></datalist>
+    <div class="panel" data-sp="1">
       <h2 id="reqFormTitle">Requisition</h2>
       <div class="hint">Spare requisitions and store requisitions for this ship. A line stays on the sent list while it is sent, for follow up, or for receiving. Mark it received and it moves to the received list. The photo or PDF stays with the line on this device.</div>
-      <div class="stat-strip cols4" id="reqSummary"></div>
-      <div class="btn-row">
-        <button type="button" class="ghost small" id="btnReqPrint">Print summary</button>
-      </div>
       <div class="form-grid cols3" style="margin-top:14px;">
         <div class="field"><label>Kind</label>
           <select id="rq_kind">
@@ -6471,6 +6486,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         </div>
         <div class="field"><label>Sent date</label><input type="date" id="rq_sent"></div>
         <div class="field"><label>Receive date</label><input type="date" id="rq_received"></div>
+        <div class="field"><label>Port received</label><input type="text" id="rq_port" list="rqPortList" placeholder="Where it was received" autocomplete="off"></div>
         <div class="field span2"><label>Description</label><textarea id="rq_desc" rows="3" placeholder="What was requested"></textarea></div>
       </div>
       <div class="btn-row" style="align-items:center;">
@@ -6483,25 +6499,39 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         <button type="button" class="ghost small" id="btnReqCancel" hidden>Cancel edit</button>
       </div>
     </div>
-    <div class="panel">
+    <div class="panel" data-sp="2">
+      <h2>Requisition status</h2>
+      <div class="stat-strip cols4" id="reqSummary"></div>
+      <div class="sp-ctl">
+        <input type="search" id="spQ2" placeholder="Search description, date sent or received, port" aria-label="Search the list" autocomplete="off">
+        <select id="spSort2" aria-label="Sort the list">
+          <option value="auto">Newest first</option>
+          <option value="sent-desc">Date sent: newest</option><option value="sent-asc">Date sent: oldest</option>
+          <option value="recv-desc">Date received: newest</option><option value="recv-asc">Date received: oldest</option>
+          <option value="desc-asc">Description A to Z</option><option value="desc-desc">Description Z to A</option>
+        </select>
+        <span class="hint" id="spCount2"></span>
+      </div>
+    </div>
+    <div class="panel" data-sp="2">
       <h2>Sent</h2>
-      <div class="hint">Still with the supplier: sent, for follow up, or for receiving.</div>
+      <div class="hint">Still with the supplier: sent, for follow up, or for receiving. To receive several at once, use the receiving queue.</div>
       <div class="table-scroll">
         <table>
           <thead><tr>
-            <th>Kind</th><th>Description</th><th>Status</th><th>Sent</th><th>Received</th><th>Files</th><th></th>
+            <th>Kind</th><th>Description</th><th>Status</th><th>Sent</th><th>Received</th><th>Port</th><th>Files</th><th></th>
           </tr></thead>
           <tbody id="reqBody"></tbody>
         </table>
       </div>
     </div>
-    <div class="panel">
+    <div class="panel" data-sp="2">
       <h2>Received</h2>
-      <div class="hint">Arrived on board. A spare or store requisition moves here when its status is Received.</div>
+      <div class="hint">Arrived on board. A line moves here when its status is Received; the port and date it was received are kept with it.</div>
       <div class="table-scroll">
         <table>
           <thead><tr>
-            <th>Kind</th><th>Description</th><th>Status</th><th>Sent</th><th>Received</th><th>Files</th><th></th>
+            <th>Kind</th><th>Description</th><th>Status</th><th>Sent</th><th>Received</th><th>Port</th><th>Files</th><th></th>
           </tr></thead>
           <tbody id="reqReceivedBody"></tbody>
         </table>
@@ -6515,6 +6545,70 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
           <button type="button" class="ghost small" id="btnReqViewerClose">Close</button>
         </div>
       </div>
+    </div>
+    <div class="panel" data-sp="3">
+      <h2>Receiving queue</h2>
+      <div class="hint">Tick the requisitions that arrived together and add them to the queue. Set the port and the receiving date once below; they are put on every requisition in the queue when you mark them received.</div>
+      <div class="sp-ctl">
+        <input type="search" id="spQ3" placeholder="Search description, date sent or received, port" aria-label="Search the list" autocomplete="off">
+        <select id="spSort3" aria-label="Sort the list">
+          <option value="auto">Newest first</option>
+          <option value="sent-desc">Date sent: newest</option><option value="sent-asc">Date sent: oldest</option>
+          <option value="recv-desc">Date received: newest</option><option value="recv-asc">Date received: oldest</option>
+          <option value="desc-asc">Description A to Z</option><option value="desc-desc">Description Z to A</option>
+        </select>
+        <span class="hint" id="spCount3"></span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th><input type="checkbox" id="spSelAll" aria-label="Select all shown"></th><th>Kind</th><th>Description</th><th>Status</th><th>Sent</th></tr></thead>
+          <tbody id="reqQSrcBody"></tbody>
+        </table>
+      </div>
+      <div class="btn-row"><button type="button" class="primary small" id="btnQAdd">Add ticked to queue</button></div>
+    </div>
+    <div class="panel" data-sp="3">
+      <h2>In the queue <span class="sp-n" id="spQueueCount"></span></h2>
+      <div class="form-grid cols3">
+        <div class="field"><label>Port of receiving</label><input type="text" id="rqQPort" list="rqPortList" placeholder="e.g. Singapore" autocomplete="off"></div>
+        <div class="field"><label>Receiving date</label><input type="date" id="rqQDate"></div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Kind</th><th>Description</th><th>Sent</th><th></th></tr></thead>
+          <tbody id="reqQueueBody"></tbody>
+        </table>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="primary small" id="btnQApply">Mark the queue as received</button>
+        <button type="button" class="ghost small" id="btnQClear">Empty the queue</button>
+      </div>
+    </div>
+    <div class="panel" data-sp="4">
+      <h2>Print and save</h2>
+      <div class="form-grid cols3">
+        <div class="field"><label>Which lines</label>
+          <select id="rpWhat"><option value="all">All requisitions</option><option value="sent">Sent list only</option><option value="received">Received list only</option></select></div>
+        <div class="field"><label>Name of this summary (to save)</label><input type="text" id="rpName" maxlength="60" placeholder="e.g. Before arrival Singapore"></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="primary small" id="btnReqPrint">Print summary</button>
+        <button type="button" class="ghost small" id="btnRpSave" title="Keep this summary as it is now, to look at or print again later">Save this summary</button>
+        <button type="button" class="ghost small" id="btnRpCsv">Save as a file (CSV)</button>
+      </div>
+      <h3 class="sub" style="margin-top:14px;">Preview</h3>
+      <div id="rpPreview" class="co-preview"></div>
+    </div>
+    <div class="panel" data-sp="4">
+      <h2>Saved summaries</h2>
+      <div class="hint">A saved summary is the list as it was on the day. It can be viewed or printed again whatever has changed since.</div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Saved</th><th>Name</th><th>Lines</th><th>Sent / received</th><th></th></tr></thead>
+          <tbody id="reqSavedBody"></tbody>
+        </table>
+      </div>
+      <div id="rpSavedPreview" class="co-preview"></div>
     </div>
   </div>
 
@@ -15407,11 +15501,23 @@ function sheetPreviewFrame(host, sheetHtml, landscape){
   const fr = document.createElement('iframe'); fr.setAttribute('title', 'Print preview'); fr.setAttribute('scrolling', 'no');
   fr.style.cssText = `width:${wMm}mm;height:${hMm}mm;`;
   wrap.appendChild(fr); host.appendChild(wrap);
+  const pagePx = hMm * 96 / 25.4; let useH = pagePx;
   const fit = () => {
     const w = wrap.clientWidth || host.clientWidth || 700; const px = wMm * 96 / 25.4;
-    const k = Math.min(1, w / px); fr.style.transform = `scale(${k})`; wrap.style.height = Math.round(hMm * 96 / 25.4 * k) + 'px';
+    const k = Math.min(1, w / px);
+    fr.style.height = Math.round(useH) + 'px';
+    fr.style.transform = `scale(${k})`; fr.style.marginLeft = Math.max(0, Math.round((w - px * k) / 2)) + 'px';
+    wrap.style.height = Math.round(useH * k) + 'px';
   };
-  fr.addEventListener('load', () => { try{ (landscape ? fitPrintLandscapeRoot : fitPrintPortraitRoot)(fr.contentDocument); }catch(_e){} fit(); });
+  /* a short sheet does not need a whole page of blank paper under it: crop the frame to the sheet */
+  fr.addEventListener('load', () => {
+    try{
+      (landscape ? fitPrintLandscapeRoot : fitPrintPortraitRoot)(fr.contentDocument);
+      const sh = fr.contentDocument.querySelector('.pr-sheet');
+      if (sh){ const r = sh.getBoundingClientRect(); const bottom = r.top + Math.max(r.height, sh.scrollHeight); if (bottom > 120) useH = Math.min(pagePx, Math.ceil(bottom) + 24); }
+    }catch(_e){}
+    fit();
+  });
   fr.srcdoc = docHtml; fit();
   window.addEventListener('resize', () => { if (wrap.isConnected) fit(); });
 }
@@ -18206,6 +18312,54 @@ function bindSparesUi(){
   document.getElementById('btnReqViewerClose')?.addEventListener('click', closeReqViewer);
   document.getElementById('btnReqDownload')?.addEventListener('click', downloadReqFile);
   document.getElementById('btnReqPrint')?.addEventListener('click', printRequisitionSummary);
+  document.getElementById('spTabs')?.addEventListener('click', function(e){ const b = e.target.closest('[data-sptab]'); if (b) spSetTab(b.dataset.sptab); });
+  ['2', '3'].forEach(function(n){
+    document.getElementById('spQ' + n)?.addEventListener('input', function(e){ reqViewState().q = e.target.value; spLsSet(REQ_VIEW_KEY, reqViewState()); renderRequisitions(); });
+    document.getElementById('spSort' + n)?.addEventListener('change', function(e){ reqViewState().sort = e.target.value; spLsSet(REQ_VIEW_KEY, reqViewState()); renderRequisitions(); });
+  });
+  document.getElementById('spSelAll')?.addEventListener('change', function(e){
+    const on = e.target.checked;
+    document.querySelectorAll('#reqQSrcBody [data-q-pick]:not(:disabled)').forEach(function(c){ c.checked = on; _reqPick[c.dataset.qPick] = on; });
+  });
+  document.getElementById('reqQSrcBody')?.addEventListener('change', function(e){
+    const c = e.target.closest('[data-q-pick]'); if (!c) return;
+    _reqPick[c.dataset.qPick] = c.checked;
+    const all = document.getElementById('spSelAll');
+    if (all){ const boxes = document.querySelectorAll('#reqQSrcBody [data-q-pick]:not(:disabled)'); all.checked = !!boxes.length && Array.prototype.every.call(boxes, function(x){ return x.checked; }); }
+  });
+  document.getElementById('btnQAdd')?.addEventListener('click', function(){
+    const queue = reqQueueIds();
+    const picked = Object.keys(_reqPick).filter(function(id){ return _reqPick[id] && queue.indexOf(id) < 0; });
+    if (!picked.length){ alert('Tick the requisitions that arrived first.'); return; }
+    setReqQueue(queue.concat(picked)); _reqPick = {};
+    renderReqQueue();
+    showToast(picked.length + ' added to the receiving queue');
+  });
+  document.getElementById('reqQueueBody')?.addEventListener('click', function(e){
+    const d = e.target.closest('[data-q-del]'); if (!d) return;
+    setReqQueue(reqQueueIds().filter(function(id){ return id !== d.dataset.qDel; })); renderReqQueue();
+  });
+  document.getElementById('btnQClear')?.addEventListener('click', function(){ setReqQueue([]); renderReqQueue(); });
+  document.getElementById('btnQApply')?.addEventListener('click', function(){ applyReqQueue(); });
+  ['rqQPort', 'rqQDate'].forEach(function(id){
+    document.getElementById(id)?.addEventListener('input', function(){ spLsSet(REQ_QMETA_KEY, { port: document.getElementById('rqQPort')?.value || '', date: document.getElementById('rqQDate')?.value || '' }); });
+  });
+  document.getElementById('rpWhat')?.addEventListener('change', renderReqOutTab);
+  document.getElementById('btnRpSave')?.addEventListener('click', function(){ saveReqReport(); });
+  document.getElementById('btnRpCsv')?.addEventListener('click', function(){ saveReqCsv(); });
+  document.getElementById('reqSavedBody')?.addEventListener('click', function(e){
+    const v = e.target.closest('[data-rr-view]'), p = e.target.closest('[data-rr-print]'), d = e.target.closest('[data-rr-del]');
+    const find = function(id){ return ensureReqReports().find(function(r){ return r.id === id; }); };
+    if (v){ const r = find(v.dataset.rrView); if (r) reqPreviewPages(document.getElementById('rpSavedPreview'), r.rows || [], { asOf: r.savedAt }); }
+    if (p){ const r = find(p.dataset.rrPrint); if (r && (r.rows || []).length) printPortraitPages(buildRequisitionPrintSheets(r.rows, { asOf: r.savedAt })); }
+    if (d){
+      if (!confirm('Delete this saved summary?')) return;
+      state.setup.requisitionReports = ensureReqReports().filter(function(r){ return r.id !== d.dataset.rrDel; });
+      saveSetup().catch(function(){}); renderReqOutTab();
+      const pv = document.getElementById('rpSavedPreview'); if (pv) pv.innerHTML = '';
+    }
+  });
+  spSetTab(spLs(SP_TAB_KEY, '1') || '1', { quiet: true });
   if (typeof ChengCamera !== 'undefined') {
     ChengCamera.wireTakePictureButton(document.getElementById('btnReqPhoto'), {
       fileInput: document.getElementById('rq_file'),
@@ -18318,6 +18472,8 @@ function clearReqForm(){
   const received = document.getElementById('rq_received');
   const desc = document.getElementById('rq_desc');
   const file = document.getElementById('rq_file');
+  const portF = document.getElementById('rq_port');
+  if (portF) portF.value = '';
   if (kind) kind.value = 'spare';
   if (status) status.value = 'sent';
   if (sent) sent.value = localIsoDate();
@@ -18384,6 +18540,7 @@ function reqRowHtml(row){
     + '<td>' + escHtml(reqStatusLabel(row.status)) + '</td>'
     + '<td>' + escHtml(row.sentDate || '—') + '</td>'
     + '<td>' + escHtml(row.receiveDate || '—') + '</td>'
+    + '<td>' + escHtml(row.receivePort || '—') + '</td>'
     + '<td>' + fileBtns + '</td>'
     + '<td><button type="button" class="ghost small" data-req-edit="' + escAttr(row.id) + '">Edit</button> <button type="button" class="ghost small" data-req-del="' + escAttr(row.id) + '">Delete</button></td>'
     + '</tr>';
@@ -18392,7 +18549,7 @@ function renderReqTable(body, rows, emptyText){
   if (!body) return;
   body.innerHTML = rows.length
     ? rows.map(reqRowHtml).join('')
-    : '<tr class="empty-row"><td colspan="7">' + escHtml(emptyText) + '</td></tr>';
+    : '<tr class="empty-row"><td colspan="8">' + escHtml(emptyText) + '</td></tr>';
 }
 function renderRequisitions(){
   const rows = ensureRequisitions();
@@ -18404,8 +18561,18 @@ function renderRequisitions(){
     }).join('');
   }
   const lists = requisitionLists(rows);
-  renderReqTable(document.getElementById('reqBody'), lists.sent, 'Nothing on the sent list.');
-  renderReqTable(document.getElementById('reqReceivedBody'), lists.received, 'Nothing on the received list.');
+  const open = lists.sent, done = lists.received;
+  const sentRows = reqViewRows(open, 'sent'), recvRows = reqViewRows(done, 'received');
+  renderReqTable(document.getElementById('reqBody'), sentRows, open.length ? 'Nothing matches the search.' : 'Nothing on the sent list.');
+  renderReqTable(document.getElementById('reqReceivedBody'), recvRows, done.length ? 'Nothing matches the search.' : 'Nothing on the received list.');
+  reqSyncControls(rows.length, sentRows.length + recvRows.length);
+  const ports = {};
+  rows.forEach(function(r){ if (r.receivePort) ports[r.receivePort] = 1; });
+  const dl = document.getElementById('rqPortList');
+  if (dl) dl.innerHTML = Object.keys(ports).sort().map(function(p){ return '<option value="' + escAttr(p) + '"></option>'; }).join('');
+  renderReqQueue();
+  const n2 = document.getElementById('spN2'); if (n2) n2.textContent = open.length ? String(open.length) : '';
+  if (spTab === '4') renderReqOutTab();
 }
 /* One split for the page and the printout, so the sheet lists exactly what the
    engineer sees on screen. */
@@ -18434,7 +18601,7 @@ function requisitionTally(rows){
 /* Tally first, then the sent list (what still needs chasing), then the received
    list. Both lists run through one paginator so a long log breaks across pages
    at full size instead of being shrunk onto one. */
-function buildRequisitionPrintSheets(rows){
+function buildRequisitionPrintSheets(rows, opts){
   const tally = requisitionTally(rows);
   const lists = requisitionLists(rows);
   const items = lists.sent.map(function(r, i){ return { list: 'sent', no: i + 1, row: r }; })
@@ -18469,7 +18636,7 @@ function buildRequisitionPrintSheets(rows){
     { label: 'For Follow Up', value: String(tally.byStatus['follow-up']) },
     { label: 'Received', value: String(tally.received) }
   ]);
-  const asOf = new Date().toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const asOf = new Date(opts && opts.asOf ? opts.asOf : Date.now()).toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' });
   const metaCells = [
     { label: 'Vessel', value: escPrint(state.setup.vesselName || '—') },
     { label: 'Voyage No.', value: escPrint(state.setup.voyageNumber || '—') },
@@ -18486,17 +18653,18 @@ function buildRequisitionPrintSheets(rows){
         <td>${escPrint(reqStatusLabel(r.status))}</td>
         <td>${escPrint(r.sentDate || '—')}</td>
         <td>${escPrint(r.receiveDate || '—')}</td>
+        <td>${escPrint(r.receivePort || '—')}</td>
         <td>${fileCount(r)}</td>
       </tr>`;
   };
   const listTable = function(rowsHtml){
     return `<table class="pr-table pr-req-table">
-        <colgroup><col style="width:6%"><col style="width:9%"><col><col style="width:13%"><col style="width:12%"><col style="width:12%"><col style="width:7%"></colgroup>
-        <tr><th>No.</th><th>Kind</th><th>Description</th><th>Status</th><th>Sent</th><th>Received</th><th>Files</th></tr>
+        <colgroup><col style="width:5%"><col style="width:8%"><col><col style="width:11%"><col style="width:10%"><col style="width:10%"><col style="width:12%"><col style="width:6%"></colgroup>
+        <tr><th>No.</th><th>Kind</th><th>Description</th><th>Status</th><th>Sent</th><th>Received</th><th>Port</th><th>Files</th></tr>
         ${rowsHtml}
       </table>`;
   };
-  const emptyTable = function(text){ return listTable(`<tr><td colspan="7">${escPrint(text)}</td></tr>`); };
+  const emptyTable = function(text){ return listTable(`<tr><td colspan="8">${escPrint(text)}</td></tr>`); };
   const LIST_TITLES = {
     sent: `Sent — Still With The Supplier (${lists.sent.length})`,
     received: `Received — On Board (${lists.received.length})`
@@ -18528,9 +18696,16 @@ function buildRequisitionPrintSheets(rows){
     </div>`;
   });
 }
-function printRequisitionSummary(){
+function reqRowsFor(what){
   const rows = ensureRequisitions();
-  if (!rows.length){ alert('No spare or store requisitions to print yet.'); return; }
+  if (what === 'sent') return rows.filter(function(r){ return (r.status || 'sent') !== 'received'; });
+  if (what === 'received') return rows.filter(function(r){ return (r.status || 'sent') === 'received'; });
+  return rows;
+}
+function printRequisitionSummary(){
+  const what = document.getElementById('rpWhat')?.value || 'all';
+  const rows = reqRowsFor(what);
+  if (!rows.length){ alert(ensureRequisitions().length ? 'There are no lines in that list to print.' : 'No spare or store requisitions to print yet.'); return; }
   printPortraitPages(buildRequisitionPrintSheets(rows));
 }
 function loadReqForEdit(id){
@@ -18547,6 +18722,8 @@ function loadReqForEdit(id){
   const sent = document.getElementById('rq_sent');
   const received = document.getElementById('rq_received');
   const desc = document.getElementById('rq_desc');
+  const portF = document.getElementById('rq_port');
+  if (portF) portF.value = row.receivePort || '';
   if (sent) sent.value = row.sentDate || '';
   if (received) received.value = row.receiveDate || '';
   if (desc) desc.value = row.description || '';
@@ -18591,6 +18768,7 @@ async function saveRequisitionFromForm(){
     status: status,
     sentDate: document.getElementById('rq_sent')?.value || '',
     receiveDate: receiveDate,
+    receivePort: (document.getElementById('rq_port')?.value || '').trim(),
     files: _reqFiles.map(function(f){
       return { id:f.id, filename:f.filename, mime:f.mime, dataUrl:f.dataUrl };
     }),
@@ -18616,6 +18794,197 @@ async function saveRequisitionFromForm(){
   clearReqForm();
   renderRequisitions();
   showToast('Requisition saved');
+}
+/* ---------- Spares page in four tabs: data, status, receiving queue, print and saved ---------- */
+var spTab = '1';
+const SP_TAB_KEY = 'chengSparesTab', REQ_VIEW_KEY = 'chengReqView', REQ_QUEUE_KEY = 'chengReqQueue', REQ_QMETA_KEY = 'chengReqQueueMeta';
+function spLs(key, fallback){ try{ const v = JSON.parse(localStorage.getItem(key) || 'null'); return v == null ? fallback : v; }catch(_e){ return fallback; } }
+function spLsSet(key, v){ try{ localStorage.setItem(key, JSON.stringify(v)); }catch(_e){ /* storage blocked: kept for this session only */ } }
+function spSetTab(n, opts){
+  n = ['1', '2', '3', '4'].indexOf(String(n)) >= 0 ? String(n) : '1';
+  spTab = n;
+  try{ localStorage.setItem(SP_TAB_KEY, n); }catch(_e){}
+  const page = document.getElementById('page-spares');
+  if (!page) return;
+  ['1', '2', '3', '4'].forEach(function(k){ page.classList.toggle('sp-' + k, k === n); });
+  page.querySelectorAll('#spTabs [data-sptab]').forEach(function(b){
+    const on = b.dataset.sptab === n; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  if (n === '4') renderReqOutTab();
+  if (!(opts && opts.quiet)){ try{ document.getElementById('spTabs').scrollIntoView({ block: 'start', behavior: 'smooth' }); }catch(_e){} }
+}
+/* One search and one sort for the lists of tabs 2 and 3 (what is typed in one shows in the other). */
+function reqViewState(){
+  if (!reqViewState.v) reqViewState.v = Object.assign({ q: '', sort: 'auto' }, spLs(REQ_VIEW_KEY, {}));
+  return reqViewState.v;
+}
+function reqDateForms(iso){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return '';
+  const mon = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'][Number(m[2]) - 1] || '';
+  return [iso, m[3] + '/' + m[2] + '/' + m[1], m[2] + '/' + m[3] + '/' + m[1], m[3] + '-' + m[2] + '-' + m[1], m[3] + '.' + m[2] + '.' + m[1],
+    Number(m[3]) + ' ' + mon + ' ' + m[1], mon + ' ' + Number(m[3]), m[3] + '/' + m[2], m[2] + '/' + m[3]].join(' ');
+}
+function reqMatches(row, q){
+  const terms = String(q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) return true;
+  const hay = [row.description, row.receivePort, reqKindLabel(row.kind), reqStatusLabel(row.status), reqDateForms(row.sentDate), reqDateForms(row.receiveDate)].join(' ').toLowerCase();
+  return terms.every(function(t){ return hay.indexOf(t) >= 0; });
+}
+function reqSortRows(rows, sort, list){
+  const dateCmp = function(field, dir){
+    return function(a, b){
+      const x = a[field] || '', y = b[field] || '';
+      if (!x !== !y) return x ? -1 : 1;                       /* a line without that date goes last */
+      if (x !== y) return (x < y ? -1 : 1) * dir;
+      return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    };
+  };
+  const descCmp = function(dir){ return function(a, b){ return String(a.description || '').localeCompare(String(b.description || ''), undefined, { sensitivity: 'base', numeric: true }) * dir; }; };
+  const by = { 'sent-desc': dateCmp('sentDate', -1), 'sent-asc': dateCmp('sentDate', 1), 'recv-desc': dateCmp('receiveDate', -1), 'recv-asc': dateCmp('receiveDate', 1),
+    'desc-asc': descCmp(1), 'desc-desc': descCmp(-1) }[sort];
+  if (!by) return reqSortByDate(rows, list === 'received' ? 'receiveDate' : 'sentDate');
+  return rows.slice().sort(by);
+}
+function reqViewRows(rows, list){
+  const v = reqViewState();
+  return reqSortRows(rows.filter(function(r){ return reqMatches(r, v.q); }), v.sort, list);
+}
+function reqSyncControls(total, shown){
+  const v = reqViewState();
+  ['2', '3'].forEach(function(n){
+    const q = document.getElementById('spQ' + n), so = document.getElementById('spSort' + n), c = document.getElementById('spCount' + n);
+    if (q && document.activeElement !== q && q.value !== v.q) q.value = v.q;
+    if (so && so.value !== v.sort) so.value = v.sort;
+    if (c) c.textContent = v.q.trim() ? (n === '3' ? '' : shown + ' of ' + total + ' lines match') : '';
+  });
+}
+/* ---- receiving queue ---- */
+function reqQueueIds(){
+  const rows = ensureRequisitions();
+  const ok = {};
+  rows.forEach(function(r){ if ((r.status || 'sent') !== 'received') ok[r.id] = 1; });
+  const ids = (spLs(REQ_QUEUE_KEY, []) || []).filter(function(id, i, a){ return ok[id] && a.indexOf(id) === i; });
+  return ids;
+}
+function setReqQueue(ids){ spLsSet(REQ_QUEUE_KEY, ids); }
+var _reqPick = {};
+function renderReqQueue(){
+  const rows = ensureRequisitions();
+  const queue = reqQueueIds();
+  const inQ = {}; queue.forEach(function(id){ inQ[id] = 1; });
+  const src = reqViewRows(rows.filter(function(r){ return (r.status || 'sent') !== 'received'; }), 'sent');
+  const body = document.getElementById('reqQSrcBody');
+  if (body){
+    body.innerHTML = src.length ? src.map(function(r){
+      const q = !!inQ[r.id];
+      return '<tr' + (q ? ' class="req-queued"' : '') + '><td><input type="checkbox" data-q-pick="' + escAttr(r.id) + '"' + (q ? ' disabled' : (_reqPick[r.id] ? ' checked' : '')) + ' aria-label="Select"></td>'
+        + '<td>' + escHtml(reqKindLabel(r.kind)) + '</td><td class="req-desc">' + escHtml(r.description || '') + (q ? ' <span class="sp-tag">in queue</span>' : '') + '</td>'
+        + '<td>' + escHtml(reqStatusLabel(r.status)) + '</td><td>' + escHtml(r.sentDate || '—') + '</td></tr>';
+    }).join('') : '<tr class="empty-row"><td colspan="5">' + (reqViewState().q.trim() ? 'Nothing matches the search.' : 'No requisition is waiting to be received.') + '</td></tr>';
+  }
+  const all = document.getElementById('spSelAll');
+  if (all){ const pickable = src.filter(function(r){ return !inQ[r.id]; }); all.checked = !!pickable.length && pickable.every(function(r){ return _reqPick[r.id]; }); }
+  const qb = document.getElementById('reqQueueBody');
+  const byId = {}; rows.forEach(function(r){ byId[r.id] = r; });
+  if (qb){
+    qb.innerHTML = queue.length ? queue.map(function(id){
+      const r = byId[id];
+      return '<tr><td>' + escHtml(reqKindLabel(r.kind)) + '</td><td class="req-desc">' + escHtml(r.description || '') + '</td><td>' + escHtml(r.sentDate || '—') + '</td>'
+        + '<td><button type="button" class="ghost small" data-q-del="' + escAttr(id) + '">Remove</button></td></tr>';
+    }).join('') : '<tr class="empty-row"><td colspan="4">The queue is empty. Tick requisitions above and add them.</td></tr>';
+  }
+  const meta = spLs(REQ_QMETA_KEY, {});
+  const port = document.getElementById('rqQPort'), date = document.getElementById('rqQDate');
+  if (port && document.activeElement !== port && !port.value) port.value = meta.port || '';
+  if (date && !date.value) date.value = meta.date || localIsoDate();
+  const n3 = document.getElementById('spN3'); if (n3) n3.textContent = queue.length ? String(queue.length) : '';
+  const qc = document.getElementById('spQueueCount'); if (qc) qc.textContent = queue.length ? String(queue.length) : '';
+}
+async function applyReqQueue(){
+  const ids = reqQueueIds();
+  if (!ids.length){ alert('The queue is empty. Tick the requisitions that arrived and add them to the queue first.'); return; }
+  const port = (document.getElementById('rqQPort')?.value || '').trim();
+  const date = document.getElementById('rqQDate')?.value || localIsoDate();
+  const list = ensureRequisitions();
+  const before = {};
+  const now = new Date().toISOString();
+  ids.forEach(function(id){
+    const r = list.find(function(x){ return x.id === id; });
+    if (!r) return;
+    before[id] = Object.assign({}, r);
+    r.status = 'received'; r.receiveDate = date; r.receivePort = port; r.updatedAt = now;
+  });
+  try { await saveSetup(); }
+  catch (_) {
+    Object.keys(before).forEach(function(id){ const i = list.findIndex(function(x){ return x.id === id; }); if (i >= 0) list[i] = before[id]; });
+    alert('The requisitions could not be stored on this device.');
+    renderRequisitions();
+    return;
+  }
+  setReqQueue([]); _reqPick = {};
+  spLsSet(REQ_QMETA_KEY, { port: port, date: '' });
+  const dateEl = document.getElementById('rqQDate'); if (dateEl) dateEl.value = '';
+  renderRequisitions();
+  showToast(ids.length + ' requisition' + (ids.length === 1 ? '' : 's') + ' marked received' + (port ? ' at ' + port : '') + ' on ' + date);
+}
+/* ---- print, save, saved summaries ---- */
+function ensureReqReports(){
+  if (!Array.isArray(state.setup.requisitionReports)) state.setup.requisitionReports = [];
+  return state.setup.requisitionReports;
+}
+function reqSnapshotRows(rows){
+  return rows.map(function(r){
+    return { id: r.id, kind: r.kind, description: r.description, status: r.status, sentDate: r.sentDate, receiveDate: r.receiveDate, receivePort: r.receivePort || '',
+      createdAt: r.createdAt, files: (r.files || []).map(function(f){ return { id: f.id, filename: f.filename }; }) };
+  });
+}
+function reqPreviewPages(host, rows, opts){
+  if (!host) return;
+  host.innerHTML = '';
+  if (!rows.length){ host.innerHTML = '<div class="hint">No lines to show.</div>'; return; }
+  const sheets = buildRequisitionPrintSheets(rows, opts);
+  sheets.slice(0, 3).forEach(function(html){ const d = document.createElement('div'); d.style.marginBottom = '10px'; host.appendChild(d); sheetPreviewFrame(d, html, false); });
+  if (sheets.length > 3){ const n = document.createElement('div'); n.className = 'hint'; n.textContent = 'The first 3 of ' + sheets.length + ' pages are shown; Print sends all of them.'; host.appendChild(n); }
+}
+function renderReqOutTab(){
+  const what = document.getElementById('rpWhat')?.value || 'all';
+  reqPreviewPages(document.getElementById('rpPreview'), reqRowsFor(what));
+  const body = document.getElementById('reqSavedBody');
+  if (!body) return;
+  const list = ensureReqReports().slice().sort(function(a, b){ return String(b.savedAt || '').localeCompare(String(a.savedAt || '')); });
+  body.innerHTML = list.length ? list.map(function(r){
+    const sent = (r.rows || []).filter(function(x){ return (x.status || 'sent') !== 'received'; }).length;
+    const when = String(r.savedAt || '').slice(0, 16).replace('T', ' ');
+    return '<tr><td>' + escHtml(when) + '</td><td class="req-desc">' + escHtml(r.name || '—') + '</td><td>' + (r.rows || []).length + '</td><td>' + sent + ' / ' + ((r.rows || []).length - sent) + '</td>'
+      + '<td><button type="button" class="ghost small" data-rr-view="' + escAttr(r.id) + '">View</button> <button type="button" class="ghost small" data-rr-print="' + escAttr(r.id) + '">Print</button> <button type="button" class="ghost small" data-rr-del="' + escAttr(r.id) + '">Delete</button></td></tr>';
+  }).join('') : '<tr class="empty-row"><td colspan="5">Nothing saved yet. Use Save this summary above.</td></tr>';
+}
+async function saveReqReport(){
+  const what = document.getElementById('rpWhat')?.value || 'all';
+  const rows = reqRowsFor(what);
+  if (!rows.length){ alert('There are no lines in that list to save.'); return; }
+  const nameEl = document.getElementById('rpName');
+  const label = { all: 'All requisitions', sent: 'Sent list', received: 'Received list' }[what] || 'All requisitions';
+  const rec = { id: 'rr_' + Date.now().toString(36), savedAt: new Date().toISOString(), name: ((nameEl && nameEl.value) || '').trim() || label, what: what, rows: reqSnapshotRows(rows) };
+  const list = ensureReqReports();
+  list.unshift(rec);
+  if (list.length > 40) list.length = 40;
+  try { await saveSetup(); }
+  catch (_) { list.shift(); alert('The summary could not be stored on this device.'); return; }
+  if (nameEl) nameEl.value = '';
+  renderReqOutTab();
+  showToast('Summary saved');
+}
+async function saveReqCsv(){
+  const rows = reqRowsFor(document.getElementById('rpWhat')?.value || 'all');
+  if (!rows.length){ alert('There are no lines in that list to save.'); return; }
+  const q = function(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+  const header = ['Kind', 'Description', 'Status', 'Date sent', 'Date received', 'Port received', 'Files'];
+  const lines = reqSortRows(rows, 'sent-desc', 'sent').map(function(r){
+    return [q(reqKindLabel(r.kind)), q(r.description), q(reqStatusLabel(r.status)), q(r.sentDate), q(r.receiveDate), q(r.receivePort), (r.files || []).length];
+  });
+  try{ await downloadCSV('requisitions-' + localIsoDate() + '.csv', header, lines); }catch(e){ alert('The file could not be saved: ' + (e && e.message ? e.message : e)); }
 }
 /* ---------- Consumption trends page ---------- */
 const TRENDS = { hidden: {} };
