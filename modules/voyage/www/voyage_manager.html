@@ -878,6 +878,15 @@
     margin-top:6px;
   }
   #logFmRevGrid .unit-box{min-width:0;}
+  /* The cards of a row share their rows, so heading, note and first box sit at the same height in each. */
+  @media (min-width:640px){
+    #logFmRevGrid.log-fm-rev-grid{row-gap:10px;}
+    #logFmRevGrid > .unit-box{grid-row:span 7; display:grid; grid-template-rows:subgrid; row-gap:0; align-content:start;}
+    #meMeterFields, #geMeterFields{display:contents;}
+    #logFmRevGrid .unit-box .field{display:flex; flex-direction:column; justify-content:flex-end;}
+    #vsFuelConsMiscFwRow > .unit-box > h3{min-height:2.6em;}
+    #vsFuelConsMiscFwRow > .unit-box > .unit-note{min-height:4.2em;}
+  }
   /* Voyage Summary: Weather above Engine Room & Tanks (T/C + Others under cylinders) */
   .vs-weather-others-row{
     display:grid;
@@ -4641,18 +4650,18 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         <p class="unit-note">Fuel burned by each unit, extra diesel oil, and fresh water. Override a fuel figure only when the meter calculation is wrong.</p>
         <div class="unit-group cols3" id="vsFuelConsMiscFwRow">
           <div class="unit-box">
-            <h3>Fuel Cons. (by unit — edit to override)</h3>
+            <h3>Fuel Cons. by unit</h3>
             <p class="unit-note">Fuel burned by each unit. Edit a figure only to override the meter calculation.</p>
             <div id="vsFuelConsBox"></div>
           </div>
           <div class="unit-box">
-            <h3>Misc. Cons. (manual, added to Consumption)</h3>
+            <h3>Misc. Cons. (manual)</h3>
             <p class="unit-note">Extra diesel oil that is not on a unit meter. It is added to consumption.</p>
             <div class="field"><label>MDO/MGO</label><input type="number" step="0.01" id="vs_misc_mdomgo" value="0"></div>
             <div class="field"><label>LS MGO</label><input type="number" step="0.01" id="vs_misc_lsmgo" value="0"></div>
           </div>
           <div class="unit-box">
-            <h3>Boiler / Incinerator Extra D.O. (added to Consumption)</h3>
+            <h3>Boiler / Incinerator Extra D.O.</h3>
             <p class="unit-note">Extra diesel oil for the boiler or incinerator, added to consumption.</p>
             <div class="field"><label>Boiler — MDO/MGO</label><input type="number" step="0.01" id="vs_blrExtra_mdomgo" value="0"></div>
             <div class="field"><label>Boiler — LS MGO</label><input type="number" step="0.01" id="vs_blrExtra_lsmgo" value="0"></div>
@@ -42015,9 +42024,14 @@ function askText(opts){
       while (cell.parentElement && cell.parentElement !== document.body){
         var p = cell.parentElement;
         if (cell !== c && flexOrGrid(p)){
-          var m = containers.get(p); if (!m){ m = new Map(); containers.set(p, m); }
-          if (!m.has(cell)) m.set(cell, c);
-          break;
+          /* A field made of a label and one unit box is itself a flex box; its parent is the row to line up. */
+          var withCtl = 0, ks = p.children;
+          for (var z = 0; z < ks.length; z++){ if (ks[z].querySelector(CTRL) || ks[z].matches(CTRL)) withCtl++; }
+          if (withCtl >= 2){
+            var m = containers.get(p); if (!m){ m = new Map(); containers.set(p, m); }
+            if (!m.has(cell)) m.set(cell, c);
+            break;
+          }
         }
         cell = p;
       }
@@ -42043,6 +42057,9 @@ function askText(opts){
             var el = null, kids = x.cell.children;
             for (var q = 0; q < kids.length; q++){ if (visible(kids[q])){ el = kids[q]; break; } }
             if (!el){ el = x.c; while (el.parentElement && el.parentElement !== x.cell) el = el.parentElement; }
+            /* A card starts with its heading: that stays level across the cards (their rows are shared by CSS),
+               so it is never pushed down to line the boxes up. */
+            if (el && /^(H1|H2|H3|H4)$/.test(el.tagName)) return;
             moves.push({ el: el, c: x.c, target: max });
           });
         });
