@@ -30,9 +30,11 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? 'PASS ' : 'FAIL ') +
     const go = async (n) => { await f.evaluate((x) => document.querySelector('[data-fr-step="' + x + '"]').click(), n); await page.waitForTimeout(500); };
     ck('four steps are offered', await f.evaluate(() => document.querySelectorAll('[data-fr-step]').length), 4);
     ck('step 1 shows the readings and no worked-out columns', [await vis('.fr-header-grid'), await vis('.fr-sheet input[data-field="reading"]'), await vis('.fr-sheet input[data-field="tempC"]'), await vis('.fr-sheet select[data-field="method"]'), await vis('.fr-sheet input[data-field="unitValue"]'), await vis('.fr-calc-head')].join(), 'true,true,true,true,true,false');
+    ck('step 1 has Get from last After-bunkering, and the page head has no button block', [await vis('#fr-get-after'), await f.evaluate(() => ![...document.querySelectorAll('.page-head .btn-row')].some((x) => x.offsetParent && x.querySelector('button:not(#fr-main-menu)')))].join() === 'true,true');
     await go(2); ck('step 2 shows the tank table worked out, not the header', [await vis('.fr-calc-head'), await vis('.fr-header-grid')].join(), 'true,false');
     await go(3); ck('step 3 shows totals against the log book, lubes and received', [await vis('.fr-grades'), await vis('[data-lube]'), await vis('.fr-sheet')].join(), 'true,true,false');
-    await go(4); ck('step 4 shows save, print, submit and the saved reports', [await vis('[data-fr-proxy="fr-print-save"]'), await vis('#fr-submit'), await vis('#fr-history-panel')].join(), 'true,true,true');
+    await go(2); ck('step 2 has no Get from last After-bunkering', !(await vis('#fr-get-after')));
+    await go(4); ck('step 4 shows save, print, submit and the saved reports', [await vis('#fr-print-save'), await vis('#fr-submit'), await vis('#fr-history-panel')].join() === 'true,true,true');
     await f.evaluate(() => document.querySelector('[data-fr-go="-1"]').click()); await page.waitForTimeout(300);
     ck('Back goes to step 3', await f.evaluate(() => document.querySelector('[data-fr-step="3"]').hasAttribute('aria-current')), true);
     console.log('== Bunker Summary');

@@ -239,33 +239,31 @@ const FuelReport = (() => {
       + '<button type="button" class="btn small ghost" data-bk-op="new" title="Clear the plan, soundings and summary and start the next delivery">New delivery</button>'
       + '</div><div class="bk-ops-panel no-print" id="bk-ops-panel" hidden></div>';
   }
-  /* In the five-step view the page's own buttons (Capture from photo, Print & Save, Save only, Print only, New plan ...)
-     sit in the same row as the delivery buttons, under the steps, instead of in a block of their own: the page starts
-     two rows higher. The buttons are moved, not copied, so they keep working. */
-  function foldBunkerActions() {
+  /* The page's buttons go where their action belongs: reading the tanks in (Capture from photo, Get data ...) sits at the
+     top of the sounding sheet, save / print / new at the end of the page, instead of a block of buttons under the title. */
+  function placeActions(main) {
     try {
-      if (!(typeof isBunkerOpsEmbed === 'function' && isBunkerOpsEmbed())) return;
-      const ops = document.querySelector('.bk-ops');
-      if (!ops) return;
-      let box = ops.querySelector('.bk-ops-act');
-      if (!box) { box = document.createElement('span'); box.className = 'bk-ops-act'; ops.appendChild(box); }
-      document.querySelectorAll('.page-head .btn-row').forEach((row) => {
-        if (row.closest('.bk-ops')) return;
-        const kids = [...row.children].filter((k) => !/menu/i.test(k.id || '') );
-        if (!kids.length) return;
-        kids.forEach((k) => box.appendChild(k));
-        row.hidden = true;
-      });
-      /* Buttons that sit loose in other page-head blocks (a lone button, not a row) */
-      document.querySelectorAll('.page-head > .btn, .page-head > button').forEach((k) => { box.appendChild(k); });
+      const head = main.querySelector('.page-head'), row = head && head.querySelector('.btn-row'), wrap = main.querySelector('.fuel-report-page');
+      if (!row || !wrap || wrap.dataset.actionsPlaced) return;
+      wrap.dataset.actionsPlaced = '1';
+      const btns = [...row.children].filter((b) => !/menu/i.test(b.id || ''));
+      const isInput = (b) => /capture|get-data|^pre-get$|get-after/.test(b.id || '');
+      const ins = btns.filter(isInput), outs = btns.filter((b) => !isInput(b));
+      if (ins.length) {
+        const bar = document.createElement('div'); bar.className = 'bk-inputbar no-print';
+        ins.forEach((b) => bar.appendChild(b));
+        wrap.insertBefore(bar, wrap.firstChild);
+      }
+      if (outs.length) {
+        const panel = document.createElement('div'); panel.className = 'form-panel no-print bk-actions';
+        panel.innerHTML = '<div class="section-title" style="margin-top:0">Save and print</div><div class="btn-row"></div>';
+        outs.forEach((b) => panel.querySelector('.btn-row').appendChild(b));
+        const hist = [...wrap.querySelectorAll('.form-panel')].reverse().find((x) => x.querySelector(':scope > .saved-reports-fold'));
+        if (hist) wrap.insertBefore(panel, hist); else wrap.appendChild(panel);
+      }
+      if (!row.children.length) row.hidden = true;
     } catch (_e) { /* the buttons stay where they were */ }
   }
-  (function watchBunkerActions() {
-    let queued = false;
-    const again = () => { if (queued) return; queued = true; Promise.resolve().then(() => { queued = false; foldBunkerActions(); }); };
-    const start = () => { try { new MutationObserver(again).observe(document.body, { childList: true, subtree: true }); again(); } catch (_e) { /* old browser */ } };
-    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-  })();
   function bunkerNavHtml(active) {
     const inAio = typeof isAioEmbedded === 'function' && isAioEmbedded();
     const ops = typeof isBunkerOpsEmbed === 'function' && isBunkerOpsEmbed();
@@ -363,27 +361,22 @@ const FuelReport = (() => {
         <h1>${aioHead ? 'Daily Soundings' : 'Fuel Oil Report'}</h1>
         <div class="desc">${aioHead ? 'Fuel oil report · Monitoring · weight in air · ASTM 54B / 56' : 'Tank condition sheet — soundings, VCF/WCF and weight in air per fuel tank'}</div>
       </div>
-      <div class="btn-row">
-        <button class="btn primary" id="fr-print-save">PRINT &amp; SAVE</button>
-        <button class="btn" id="fr-save">Save only</button>
-        <button class="btn" id="fr-get-after" title="Start from the soundings of the last After-bunkering report">Get from last After-bunkering</button>
-        <button class="btn" id="fr-print-only">Print only</button>
-        ${(typeof isAioEmbedded === 'function' && isAioEmbedded()) ? '' : '<button class="btn" id="fr-main-menu">MAIN MENU</button>'}
-      </div>
+      ${(typeof isAioEmbedded === 'function' && isAioEmbedded()) ? '' : '<div class="btn-row"><button class="btn" id="fr-main-menu">MAIN MENU</button></div>'}
     </div>`;
 
     const wrap = document.createElement('div');
     wrap.className = 'fuel-report-page';
     wrap.innerHTML = `
       ${frStepsHtml()}
+      <div class="bk-inputbar no-print" data-frs="1"><button class="btn" id="fr-get-after" title="Start from the soundings of the last After-bunkering report">Get from last After-bunkering</button></div>
       <div data-frs="1">${renderHeaderPanel()}</div>
       <div data-frs="1 2">${view.computed.sections.map((s) => renderSectionPanel(s)).join('')}</div>
       <div data-frs="3">${renderGradesPanel()}${renderQuantitiesPanel()}</div>
       <div data-frs="4">
         <div class="form-panel no-print fr-s4-actions"><div class="section-title" style="margin-top:0">Save and print</div>
-          <div class="btn-row"><button type="button" class="btn primary" data-fr-proxy="fr-print-save">PRINT &amp; SAVE</button>
-            <button type="button" class="btn" data-fr-proxy="fr-save">Save only</button>
-            <button type="button" class="btn" data-fr-proxy="fr-print-only">Print only</button></div></div>
+          <div class="btn-row"><button type="button" class="btn primary" id="fr-print-save">PRINT &amp; SAVE</button>
+            <button type="button" class="btn" id="fr-save">Save only</button>
+            <button type="button" class="btn" id="fr-print-only">Print only</button></div></div>
         ${renderHistoryPanel(bundle.reportHistory || [])}
         ${renderCalcSheetPanel()}
         <div class="fr-preview-label no-print">Print preview — this is the document PRINT &amp; SAVE sends to the printer</div>
@@ -408,7 +401,7 @@ const FuelReport = (() => {
     bindBunkerNav(main);
     refreshComputed();
     if (restoredDraft) scheduleDraft();
-    if (window.TankCardCapture) TankCardCapture.addButton('.page-head .btn-row', 'fr-capture', 'report', () => currentBundle());
+    if (window.TankCardCapture) TankCardCapture.addButton('.bk-inputbar', 'fr-capture', 'report', () => currentBundle());
   }
 
   function renderHeaderPanel() {
@@ -2230,6 +2223,7 @@ const FuelReport = (() => {
     flushDraft,
     bunkerNavHtml,
     bindBunkerNav,
+    placeActions,
     printReport,
     buildPrintPages,
     recompute,
