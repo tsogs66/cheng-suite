@@ -47,20 +47,23 @@ const stored = () => JSON.parse(fs.readFileSync(planFile(), 'utf8'));
     const hasLine = (f) => f.evaluate(() => !!document.getElementById('bp-remove-distillate'));
 
     let f = await open();
-    const rows = () => f.evaluate(() => {
-      const ops = document.querySelector('.bk-ops');
+    const where = () => f.evaluate(() => {
       const ids = ['bp-print-save', 'bp-save', 'bp-print-only', 'bp-new'];
-      const r = ops ? ops.getBoundingClientRect() : null;
-      return { ops: !!ops, inOps: ids.map((i) => !!(ops && ops.querySelector('#' + i))), headVisible: !![...document.querySelectorAll('.page-head .btn-row')].find((x) => x.offsetParent), opsTop: r ? Math.round(r.bottom) : -1, firstPanel: Math.round((document.querySelector('.fuel-report-page') || document.body).getBoundingClientRect().top) };
+      const bar = document.querySelector('.bk-actions');
+      const head = [...document.querySelectorAll('.page-head .btn-row')].find((x) => x.offsetParent && x.querySelector('button:not([id$="-menu"])'));
+      const r = (document.querySelector('.fuel-report-page') || document.body).getBoundingClientRect();
+      const nav = document.querySelector('.bk-ops');
+      return { inBar: ids.map((i) => !!(bar && bar.querySelector('#' + i))), headHasButtons: !!head, firstPanelGap: Math.round(r.top - (nav ? nav.getBoundingClientRect().bottom : 0)) };
     });
-    let r = await rows();
-    check('the delivery row exists', r.ops);
-    check('Print & Save, Save only, Print only and New plan are in it', r.inOps.every(Boolean), JSON.stringify(r.inOps));
-    check('the old button block is gone', !r.headVisible);
-    check('the page starts close under the delivery row (title only between)', r.firstPanel - r.opsTop < 90, String(r.firstPanel - r.opsTop));
+    let r = await where();
+    check('Print & Save, Save only, Print only and New plan are in the save-and-print panel', r.inBar.every(Boolean), JSON.stringify(r.inBar));
+    check('no button block under the title', !r.headHasButtons);
+    check('the page starts close under the delivery row (title only between)', r.firstPanelGap < 90, String(r.firstPanelGap));
+    await f.evaluate(() => document.getElementById('bp-save').scrollIntoView({ block: 'center' }));
     await f.click('#bp-save'); await page.waitForTimeout(2500); f = await frame();
     check('Save only still saves the plan', fs.existsSync(planFile()));
-    check('the buttons are still in the row after the page refreshed', (await rows()).inOps.every(Boolean));
+    check('the buttons are still in the panel after the page refreshed', (await where()).inBar.every(Boolean));
+    check('Capture from photo sits at the top of the sheet', await f.evaluate(() => { const c = document.getElementById('bp-capture'); return !c || !!c.closest('.bk-inputbar'); }));
     check('no page errors', errors.length === 0, errors.join(' | '));
     await browser.close();
   } finally { srv.kill(); }

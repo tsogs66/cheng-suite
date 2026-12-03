@@ -582,6 +582,7 @@ const BunkerReports = (() => {
       ${c.sections.map((s) => UI.sheetTableHtml(s, view.pre.rows)).join('')}`;
     main.appendChild(wrap);
     UI.bindBunkerNav(main);
+    UI.placeActions(main);
     UI.bindSectionMove(wrap, view.pre.rows, () => { prePending = view.pre; navigate('bunker-pre'); });
     if (typeof UI.bindSheetPopups === 'function') {
       UI.bindSheetPopups(wrap, () => view.pre.rows, () => view.preComputed || computePre(), () => { refreshPre(); schedulePreSave(); });
@@ -1173,6 +1174,7 @@ const BunkerReports = (() => {
     if (c.monitoring.clock.running || c.monitoring.tanksFilling) startClockTicker();
     startRemoteWatch();
     if (window.TankCardCapture) TankCardCapture.addButton('.page-head .btn-row', 'bp-capture', 'monitoring', bundle);
+    UI.placeActions(main);
   }
 
   /** The whole delivery's plan worked out for printing and saving. */
@@ -3035,6 +3037,7 @@ const BunkerReports = (() => {
     refreshAfter();
     if (afterFromPending) scheduleDraft('bunker-after');
     if (window.TankCardCapture) TankCardCapture.addButton('.page-head .btn-row', 'ba-capture', 'after', bundle);
+    UI.placeActions(main);
   }
 
   function afterHeaderPanel() {
@@ -3398,6 +3401,7 @@ const BunkerReports = (() => {
     bindSummaryEvents(wrap);
     window.BunkerOps.bindReceipts(wrap);
     UI.bindBunkerNav(main);
+    UI.placeActions(main);
     hookDraft(wrap, 'bunker-summary');
     refreshSummary();
     if (summaryFromPending) scheduleDraft('bunker-summary');
