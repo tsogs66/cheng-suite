@@ -362,6 +362,9 @@
   #page-spares.sp-3 [data-sp]:not([data-sp~="3"]),
   #page-spares.sp-4 [data-sp]:not([data-sp~="4"]) { display:none !important; }
   #page-spares.sp-1 .panel.sp-modal[data-sp], #page-spares.sp-2 .panel.sp-modal[data-sp], #page-spares.sp-3 .panel.sp-modal[data-sp], #page-spares.sp-4 .panel.sp-modal[data-sp]{display:block !important; position:fixed; z-index:2001; top:8px; left:50%; transform:translateX(-50%); width:min(720px, calc(100vw - 16px)); max-height:calc(100% - 16px); overflow-y:auto; margin:0; box-shadow:0 12px 48px rgba(0,0,0,.55);}
+  #spBulkPanel:not(.sp-modal){display:none !important;}
+  .sp-bulk-bar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0;}
+  .sp-bulk-bar select{flex:0 1 260px; min-width:0;}
   #spEditBack{position:fixed; inset:0; z-index:2000; background:rgba(0,0,0,.55);}
   #spEditBack[hidden]{display:none !important;}
   .sp-ctl{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:8px 0;}
@@ -6503,6 +6506,18 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         <button type="button" class="ghost small" id="btnReqCancel" hidden>Cancel edit</button>
       </div>
     </div>
+    <div class="panel" data-sp="2" id="spBulkPanel">
+      <h2>Edit ticked lines</h2>
+      <div class="hint" id="spBulkInfo"></div>
+      <div class="form-grid cols3" style="margin-top:14px;">
+        <div class="field"><label>Port received</label><input type="text" id="bulk_port" list="rqPortList" placeholder="Leave empty to keep each line's port" autocomplete="off"></div>
+        <div class="field"><label>Receive date</label><input type="date" id="bulk_date"></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="primary small" id="btnBulkSave">Apply to all ticked</button>
+        <button type="button" class="ghost small" id="btnBulkCancel">Cancel</button>
+      </div>
+    </div>
     <div class="panel" data-sp="2">
       <h2>Requisition status</h2>
       <div class="stat-strip cols4" id="reqSummary"></div>
@@ -6531,11 +6546,17 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
     </div>
     <div class="panel" data-sp="2">
       <h2>Received</h2>
-      <div class="hint">Arrived on board. A line moves here when its status is Received; the port and date it was received are kept with it.</div>
+      <div class="hint">Arrived on board. A line moves here when its status is Received; the port and date it was received are kept with it. Tick lines, or pick a received date, to change their port or date together.</div>
+      <div class="sp-bulk-bar">
+        <select id="rcvDateSel" aria-label="Tick every line received on a date"><option value="">Tick all received on…</option></select>
+        <button type="button" class="primary small" id="btnRcvBulk" disabled>Edit ticked</button>
+        <button type="button" class="ghost small" id="btnRcvNone" disabled>Clear ticks</button>
+        <span class="hint" id="rcvPickN"></span>
+      </div>
       <div class="table-scroll">
         <table>
           <thead><tr>
-            <th>Kind</th><th>Description</th><th>Status</th><th>Sent</th><th>Received</th><th>Port</th><th>Files</th><th></th>
+            <th><input type="checkbox" id="rcvAll" aria-label="Tick all received lines"></th><th>Kind</th><th>Description</th><th>Status</th><th>Sent</th><th>Received</th><th>Port</th><th>Files</th><th></th>
           </tr></thead>
           <tbody id="reqReceivedBody"></tbody>
         </table>
@@ -18531,7 +18552,7 @@ function reqSortByDate(rows, field){
     return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
   });
 }
-function reqRowHtml(row){
+function reqRowHtml(row, pickable){
   const files = Array.isArray(row.files) ? row.files : [];
   const fileBtns = files.length
     ? files.map(function(f){
@@ -18540,6 +18561,7 @@ function reqRowHtml(row){
     : '—';
   const cls = row.status === 'follow-up' ? ' class="req-follow"' : '';
   return '<tr' + cls + '>'
+    + (pickable ? '<td><input type="checkbox" data-rcv-pick="' + escAttr(row.id) + '"' + (_rcvPick[row.id] ? ' checked' : '') + ' aria-label="Tick this line"></td>' : '')
     + '<td>' + escHtml(reqKindLabel(row.kind)) + '</td>'
     + '<td class="req-desc">' + escHtml(row.description || '') + '</td>'
     + '<td>' + escHtml(reqStatusLabel(row.status)) + '</td>'
@@ -18550,11 +18572,11 @@ function reqRowHtml(row){
     + '<td><button type="button" class="ghost small" data-req-edit="' + escAttr(row.id) + '">Edit</button> <button type="button" class="ghost small" data-req-del="' + escAttr(row.id) + '">Delete</button></td>'
     + '</tr>';
 }
-function renderReqTable(body, rows, emptyText){
+function renderReqTable(body, rows, emptyText, pickable){
   if (!body) return;
   body.innerHTML = rows.length
-    ? rows.map(reqRowHtml).join('')
-    : '<tr class="empty-row"><td colspan="8">' + escHtml(emptyText) + '</td></tr>';
+    ? rows.map(function(r){ return reqRowHtml(r, pickable); }).join('')
+    : '<tr class="empty-row"><td colspan="' + (pickable ? 9 : 8) + '">' + escHtml(emptyText) + '</td></tr>';
 }
 function renderRequisitions(){
   const rows = ensureRequisitions();
@@ -18569,7 +18591,8 @@ function renderRequisitions(){
   const open = lists.sent, done = lists.received;
   const sentRows = reqViewRows(open, 'sent'), recvRows = reqViewRows(done, 'received');
   renderReqTable(document.getElementById('reqBody'), sentRows, open.length ? 'Nothing matches the search.' : 'Nothing on the sent list.');
-  renderReqTable(document.getElementById('reqReceivedBody'), recvRows, done.length ? 'Nothing matches the search.' : 'Nothing on the received list.');
+  renderReqTable(document.getElementById('reqReceivedBody'), recvRows, done.length ? 'Nothing matches the search.' : 'Nothing on the received list.', true);
+  renderRcvBulkBar(done, recvRows);
   reqSyncControls(rows.length, sentRows.length + recvRows.length);
   const ports = {};
   rows.forEach(function(r){ if (r.receivePort) ports[r.receivePort] = 1; });
@@ -18739,6 +18762,55 @@ function loadReqForEdit(id){
   renderReqPending();
   spEditModal(true);
 }
+/* ---- change the port or date of several received lines together ---- */
+var _rcvPick = {};
+function renderRcvBulkBar(all, shown){
+  const ids = {}; all.forEach(function(r){ ids[r.id] = 1; });
+  Object.keys(_rcvPick).forEach(function(id){ if (!ids[id]) delete _rcvPick[id]; });
+  const sel = document.getElementById('rcvDateSel');
+  if (sel){
+    const dates = {}; all.forEach(function(r){ if (r.receiveDate) dates[r.receiveDate] = (dates[r.receiveDate] || 0) + 1; });
+    sel.innerHTML = '<option value="">Tick all received on…</option>' + Object.keys(dates).sort().reverse().map(function(d){
+      return '<option value="' + escAttr(d) + '">' + escHtml(d + ' (' + dates[d] + ')') + '</option>'; }).join('');
+    sel.value = '';
+  }
+  const n = Object.keys(_rcvPick).filter(function(k){ return _rcvPick[k]; }).length;
+  const info = document.getElementById('rcvPickN'); if (info) info.textContent = n ? n + ' ticked' : '';
+  const b1 = document.getElementById('btnRcvBulk'), b2 = document.getElementById('btnRcvNone');
+  if (b1) b1.disabled = !n;
+  if (b2) b2.disabled = !n;
+  const allBox = document.getElementById('rcvAll');
+  if (allBox){ const vis = shown.length; const on = shown.filter(function(r){ return _rcvPick[r.id]; }).length; allBox.checked = !!vis && on === vis; allBox.indeterminate = on > 0 && on < vis; }
+}
+function rcvPicked(){ return Object.keys(_rcvPick).filter(function(k){ return _rcvPick[k]; }); }
+function rcvBulkOpen(){
+  const ids = rcvPicked(); if (!ids.length) return;
+  const panel = document.getElementById('spBulkPanel'), back = document.getElementById('spEditBack');
+  if (!panel || !back) return;
+  const rows = ensureRequisitions().filter(function(r){ return ids.indexOf(r.id) >= 0; });
+  const ports = {}, dates = {}; rows.forEach(function(r){ ports[r.receivePort || ''] = 1; dates[r.receiveDate || ''] = 1; });
+  const one = function(o){ const k = Object.keys(o); return k.length === 1 ? k[0] : ''; };
+  document.getElementById('bulk_port').value = one(ports);
+  document.getElementById('bulk_date').value = one(dates);
+  document.getElementById('spBulkInfo').textContent = rows.length + ' line' + (rows.length === 1 ? '' : 's') + ' ticked. What you leave empty stays as it is on each line.';
+  panel.classList.add('sp-modal'); back.hidden = false; try{ panel.scrollTop = 0; }catch(_e){}
+}
+function rcvBulkClose(){
+  document.getElementById('spBulkPanel')?.classList.remove('sp-modal');
+  const back = document.getElementById('spEditBack'); if (back) back.hidden = true;
+}
+async function rcvBulkApply(){
+  const ids = rcvPicked(); if (!ids.length){ rcvBulkClose(); return; }
+  const port = (document.getElementById('bulk_port').value || '').trim();
+  const date = document.getElementById('bulk_date').value || '';
+  if (!port && !date){ alert('Enter a port or a date to apply.'); return; }
+  const list = ensureRequisitions(), snapshot = list.map(function(r){ return Object.assign({}, r); });
+  const stamp = new Date().toISOString();
+  list.forEach(function(r){ if (ids.indexOf(r.id) < 0) return; if (port) r.receivePort = port; if (date) r.receiveDate = date; r.updatedAt = stamp; });
+  try { await saveSetup(); }
+  catch (_) { state.setup.requisitions = snapshot; alert('The changes could not be stored.'); renderRequisitions(); return; }
+  const n = ids.length; _rcvPick = {}; rcvBulkClose(); renderRequisitions(); showToast(n + ' requisition' + (n === 1 ? '' : 's') + ' updated');
+}
 /* Editing a saved line opens the form over the list the engineer is on, so the
    page, the tab, the search and the scroll position stay where they were. */
 function spEditModal(on){
@@ -18749,9 +18821,23 @@ function spEditModal(on){
   if (on){ try{ panel.scrollTop = 0; }catch(_e){} }
 }
 document.addEventListener('keydown', function(e){
-  if (e.key === 'Escape' && document.getElementById('spFormPanel')?.classList.contains('sp-modal')){ e.stopPropagation(); clearReqForm(); }
+  if (e.key === 'Escape' && document.getElementById('spBulkPanel')?.classList.contains('sp-modal')){ e.stopPropagation(); rcvBulkClose(); }
+  else if (e.key === 'Escape' && document.getElementById('spFormPanel')?.classList.contains('sp-modal')){ e.stopPropagation(); clearReqForm(); }
 }, true);
-document.getElementById('spEditBack')?.addEventListener('click', function(){ clearReqForm(); });
+document.getElementById('spEditBack')?.addEventListener('click', function(){ clearReqForm(); rcvBulkClose(); });
+document.getElementById('page-spares')?.addEventListener('change', function(e){
+  const t = e.target;
+  if (t.matches && t.matches('[data-rcv-pick]')){ _rcvPick[t.dataset.rcvPick] = t.checked; renderRequisitions(); }
+  else if (t.id === 'rcvAll'){ document.querySelectorAll('#reqReceivedBody [data-rcv-pick]').forEach(function(c){ _rcvPick[c.dataset.rcvPick] = t.checked; }); renderRequisitions(); }
+  else if (t.id === 'rcvDateSel' && t.value){
+    ensureRequisitions().forEach(function(r){ if (r.status === 'received' && r.receiveDate === t.value) _rcvPick[r.id] = true; });
+    renderRequisitions();
+  }
+});
+document.getElementById('btnRcvBulk')?.addEventListener('click', rcvBulkOpen);
+document.getElementById('btnRcvNone')?.addEventListener('click', function(){ _rcvPick = {}; renderRequisitions(); });
+document.getElementById('btnBulkSave')?.addEventListener('click', rcvBulkApply);
+document.getElementById('btnBulkCancel')?.addEventListener('click', rcvBulkClose);
 async function deleteRequisition(id){
   if (!id) return;
   if (!confirm('Delete this requisition and its files?')) return;
