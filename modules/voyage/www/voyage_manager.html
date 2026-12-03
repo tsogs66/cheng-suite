@@ -2545,6 +2545,16 @@
     html .vs-ge-blr-inc-grid > .vs-blr-inc-row .vs-blr-box,
     html .vs-ge-blr-inc-grid > .vs-blr-inc-row .vs-inc-box,
     html .vs-ge-blr-inc-grid > #vsGeRuntimeFields > .unit-box{grid-column:auto !important; grid-row:1 !important; min-width:0;}
+    /* The five cards share their rows: a heading that wraps in one card moves the boxes of all of them,
+       so the same box sits at the same height in every card. */
+    html:not(#_) .vs-ge-blr-inc-grid{row-gap:0 !important;}
+    html:not(#_) .vs-ge-blr-inc-grid > .vs-blr-inc-row .vs-blr-box,
+    html:not(#_) .vs-ge-blr-inc-grid > .vs-blr-inc-row .vs-inc-box,
+    html:not(#_) .vs-ge-blr-inc-grid > #vsGeRuntimeFields > .unit-box{
+      grid-row:1 / span 8 !important; display:grid; grid-template-rows:subgrid; row-gap:6px; align-content:start;
+    }
+    html:not(#_) .vs-ge-blr-inc-grid .unit-box > *{margin-top:0; margin-bottom:0; min-width:0;}
+    html:not(#_) .vs-ge-blr-inc-grid .unit-box > .field{display:flex; flex-direction:column; justify-content:flex-end;}
     html .vs-ge-blr-inc-grid .unit-box .field label{font-size:12px; line-height:1.2;}
     html .vs-ge-blr-inc-grid .unit-box .field input{font-size:12px; padding:6px 7px; min-height:34px;}
   }
@@ -30244,6 +30254,11 @@ document.getElementById('logEntryFormPanel').addEventListener('change', () => { 
     const ok = await addSave.apply(this, arguments);
     if (ok && (!opts || opts.interactive !== false) && esStep === 1 && esSummaryOpen()) esSetStep(2, { quiet: true });
     esVsDirty = false;
+    /* What step 1 holds now is what the saved watch holds: nothing is waiting to be filed. */
+    if (ok){
+      try { esBaseFields = esFormSnapshot(); } catch (_) {}
+      setTimeout(() => { try { esBaseFields = esFormSnapshot(); esUpdateStale(); } catch (_) {} }, 400);
+    }
     esRender();
     return ok;
   };

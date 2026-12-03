@@ -239,6 +239,33 @@ const FuelReport = (() => {
       + '<button type="button" class="btn small ghost" data-bk-op="new" title="Clear the plan, soundings and summary and start the next delivery">New delivery</button>'
       + '</div><div class="bk-ops-panel no-print" id="bk-ops-panel" hidden></div>';
   }
+  /* In the five-step view the page's own buttons (Capture from photo, Print & Save, Save only, Print only, New plan ...)
+     sit in the same row as the delivery buttons, under the steps, instead of in a block of their own: the page starts
+     two rows higher. The buttons are moved, not copied, so they keep working. */
+  function foldBunkerActions() {
+    try {
+      if (!(typeof isBunkerOpsEmbed === 'function' && isBunkerOpsEmbed())) return;
+      const ops = document.querySelector('.bk-ops');
+      if (!ops) return;
+      let box = ops.querySelector('.bk-ops-act');
+      if (!box) { box = document.createElement('span'); box.className = 'bk-ops-act'; ops.appendChild(box); }
+      document.querySelectorAll('.page-head .btn-row').forEach((row) => {
+        if (row.closest('.bk-ops')) return;
+        const kids = [...row.children].filter((k) => !/menu/i.test(k.id || '') );
+        if (!kids.length) return;
+        kids.forEach((k) => box.appendChild(k));
+        row.hidden = true;
+      });
+      /* Buttons that sit loose in other page-head blocks (a lone button, not a row) */
+      document.querySelectorAll('.page-head > .btn, .page-head > button').forEach((k) => { box.appendChild(k); });
+    } catch (_e) { /* the buttons stay where they were */ }
+  }
+  (function watchBunkerActions() {
+    let queued = false;
+    const again = () => { if (queued) return; queued = true; Promise.resolve().then(() => { queued = false; foldBunkerActions(); }); };
+    const start = () => { try { new MutationObserver(again).observe(document.body, { childList: true, subtree: true }); again(); } catch (_e) { /* old browser */ } };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  })();
   function bunkerNavHtml(active) {
     const inAio = typeof isAioEmbedded === 'function' && isAioEmbedded();
     const ops = typeof isBunkerOpsEmbed === 'function' && isBunkerOpsEmbed();
