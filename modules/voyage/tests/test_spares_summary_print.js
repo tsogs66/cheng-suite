@@ -140,7 +140,7 @@ check('every line printed once', sentNos === 25 && recvNos === 15, `${sentNos} /
 check('numbering runs per list (sent ends 25, received 15)', /<td>25<\/td>\s*<td>Spare/.test(all) && /<td>15<\/td>\s*<td>Store/.test(all));
 
 console.log('\nPage wiring');
-check('Print summary button on the spares page', /id="page-spares"[\s\S]{0,9000}id="btnReqPrint"/.test(HTML));
+check('Print summary button on the spares page', /id="page-spares"[\s\S]{0,16000}id="btnReqPrint"/.test(HTML));
 check('button wired to printRequisitionSummary', HTML.includes("getElementById('btnReqPrint')?.addEventListener('click', printRequisitionSummary)"));
 check('prints through the portrait page printer', /function printRequisitionSummary\(\)\{[\s\S]{0,600}printPortraitPages\(buildRequisitionPrintSheets\(rows\)\)/.test(HTML));
 check('screen and print share one list split', /function renderRequisitions\(\)\{[\s\S]{0,700}requisitionLists\(rows\)/.test(HTML));

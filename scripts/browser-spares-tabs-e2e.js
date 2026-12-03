@@ -61,7 +61,7 @@ srv.listen(0, async () => {
   ck('the queue is empty after receiving', await rowsOf('#reqQueueBody'), []);
   await tab(2);
   ck('both are on the received list', await rowsOf('#reqReceivedBody'), ['O-rings assorted', 'Paint 40 L']);
-  const recv = await p.evaluate(() => [...document.querySelectorAll('#reqReceivedBody tr:not(.empty-row)')].map((r) => [...r.children].slice(3, 6).map((c) => c.textContent).join('|')));
+  const recv = await p.evaluate(() => [...document.querySelectorAll('#reqReceivedBody tr:not(.empty-row)')].map((r) => [...r.children].slice(4, 7).map((c) => c.textContent).join('|')));
   ck('with the one port and date on each', recv.every((x) => /2026-12-05\|Singapore$/.test(x)), true);
   await p.fill('#spQ2', 'singapore'); await p.waitForTimeout(300);
   ck('search by port finds them', await rowsOf('#reqReceivedBody'), ['O-rings assorted', 'Paint 40 L']);
@@ -82,6 +82,17 @@ srv.listen(0, async () => {
   ck('the sheet has the Port column', /Port/.test(html), true);
   await p.evaluate(() => document.querySelector('[data-rr-print]').click()); await p.waitForTimeout(800);
   ck('no page errors', errs, []);
+  console.log('== change port and date of several received lines together');
+  await tab(2);
+  ck('the date list offers the received date', await p.evaluate(() => [...document.querySelectorAll('#rcvDateSel option')].map((o) => o.value).filter(Boolean)), ['2026-12-05']);
+  await p.selectOption('#rcvDateSel', '2026-12-05'); await p.waitForTimeout(300);
+  ck('picking it ticks both lines', await p.evaluate(() => document.querySelectorAll('#reqReceivedBody [data-rcv-pick]:checked').length), 2);
+  await p.click('#btnRcvBulk'); await p.waitForTimeout(300);
+  ck('the edit form opens with the shared port and date', await p.evaluate(() => [document.getElementById('bulk_port').value, document.getElementById('bulk_date').value].join('|')), 'Singapore|2026-12-05');
+  await p.fill('#bulk_port', 'Fujairah'); await p.fill('#bulk_date', '2026-12-07'); await p.click('#btnBulkSave'); await p.waitForTimeout(700);
+  const rc2 = await p.evaluate(() => [...document.querySelectorAll('#reqReceivedBody tr:not(.empty-row)')].map((r) => [...r.children].slice(4, 7).map((c) => c.textContent).join('|')));
+  ck('both lines carry the new port and date', rc2.every((x) => /2026-12-07\|Fujairah$/.test(x)) && rc2.length === 2, true);
+  ck('ticks are cleared and the form is closed', [await vis('#btnBulkSave'), await p.evaluate(() => document.querySelectorAll('#reqReceivedBody [data-rcv-pick]:checked').length)].join(), 'false,0');
   console.log('== edit a saved line without leaving the list');
   await tab(2); await p.fill('#spQ2', ''); await p.waitForTimeout(200);
   await p.evaluate(() => window.scrollTo(0, 120)); const y0 = await p.evaluate(() => Math.round(window.scrollY));
