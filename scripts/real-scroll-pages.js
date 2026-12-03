@@ -720,8 +720,13 @@ module.exports = async function realPages({ browser, root, outDir }) {
       const btn = document.querySelector('#homePaneNav [data-pane="engine"]');
       if (btn) btn.click();
     });
-    await page.waitForTimeout(400);
-    const speed = await page.locator('#homeEngineStats').innerText().catch(() => '');
+    /* The figures arrive after the pane opens; give them time instead of reading at a fixed moment. */
+    let speed = '';
+    for (let i = 0; i < 30; i++) {
+      await page.waitForTimeout(250);
+      speed = await page.locator('#homeEngineStats').innerText().catch(() => '');
+      if (/12\.4/.test(speed)) break;
+    }
     await page.locator('#homeEnginePanel').screenshot({ path: path.join(outDir, 'engine-800x1280.png') }).catch(() => page.screenshot({ path: path.join(outDir, 'engine-800x1280.png') }));
     const speedOk = /12\.40 kn/.test(speed) || /12\.4 kn/.test(speed);
     results.push({ page: 'engine', zoom: 1, pass: speedOk, notes: speedOk ? '' : speed.slice(0, 180) });
