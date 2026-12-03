@@ -3845,3 +3845,11 @@ html.chengaio-embed.use-bottom-nav .main { padding-bottom: 12px !important; }
 .fuel-report-page .fr-header-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .fuel-report-page .fr-header-grid .fr-field-wide { grid-column: span 2; }
 .fuel-report-page .fr-s4-actions #frLockBar { margin-top: 10px; }
+
+/* Five-step bunkering view: the page buttons share the delivery row under the steps */
+.bk-ops-act{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto}
+.bk-ops-act .btn{min-height:36px;padding-top:6px;padding-bottom:6px}
+html.bunker-ops-embed .page-head .desc{display:none}
+html.bunker-ops-embed .page-head{margin-bottom:6px}
+html.bunker-ops-embed .page-head h1{margin-bottom:0}
+.page-head .btn-row[hidden]{display:none !important}
