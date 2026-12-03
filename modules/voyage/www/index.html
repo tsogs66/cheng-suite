@@ -879,11 +879,13 @@
   }
   #logFmRevGrid .unit-box{min-width:0;}
   /* The cards of a row share their rows, so heading, note and first box sit at the same height in each. */
-  @media (min-width:640px){
+  @supports (grid-template-rows: subgrid){
     #logFmRevGrid.log-fm-rev-grid{row-gap:10px;}
     #logFmRevGrid > .unit-box{grid-row:span 7; display:grid; grid-template-rows:subgrid; row-gap:0; align-content:start;}
     #meMeterFields, #geMeterFields{display:contents;}
     #logFmRevGrid .unit-box .field{display:flex; flex-direction:column; justify-content:flex-end;}
+  }
+  @media (min-width:640px){
     #vsFuelConsMiscFwRow > .unit-box > h3{min-height:2.6em;}
     #vsFuelConsMiscFwRow > .unit-box > .unit-note{min-height:4.2em;}
   }
@@ -2556,6 +2558,7 @@
     html .vs-ge-blr-inc-grid > #vsGeRuntimeFields > .unit-box{grid-column:auto !important; grid-row:1 !important; min-width:0;}
     /* The five cards share their rows: a heading that wraps in one card moves the boxes of all of them,
        so the same box sits at the same height in every card. */
+    @supports (grid-template-rows: subgrid){
     html:not(#_) .vs-ge-blr-inc-grid{row-gap:0 !important;}
     html:not(#_) .vs-ge-blr-inc-grid > .vs-blr-inc-row .vs-blr-box,
     html:not(#_) .vs-ge-blr-inc-grid > .vs-blr-inc-row .vs-inc-box,
@@ -2564,6 +2567,7 @@
     }
     html:not(#_) .vs-ge-blr-inc-grid .unit-box > *{margin-top:0; margin-bottom:0; min-width:0;}
     html:not(#_) .vs-ge-blr-inc-grid .unit-box > .field{display:flex; flex-direction:column; justify-content:flex-end;}
+    }
     html .vs-ge-blr-inc-grid .unit-box .field label{font-size:12px; line-height:1.2;}
     html .vs-ge-blr-inc-grid .unit-box .field input{font-size:12px; padding:6px 7px; min-height:34px;}
   }
@@ -41998,6 +42002,7 @@ function askText(opts){
    given the missing space instead. Re-run when the page changes or is resized. */
 (function(){
   var CTRL = 'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), select, textarea';
+  var SUBGRID = false; try{ SUBGRID = !!(window.CSS && CSS.supports && CSS.supports('grid-template-rows', 'subgrid')); }catch(_e){}
   function visible(e){
     var r = e.getBoundingClientRect();
     if (r.width < 4 || r.height < 4) return false;
@@ -42006,7 +42011,7 @@ function askText(opts){
   }
   function clear(){
     document.querySelectorAll('[data-fa]').forEach(function(e){
-      e.style.marginTop = e.getAttribute('data-fa-prev') || '';
+      e.style[e.getAttribute('data-fa') === 'p' ? 'paddingTop' : 'marginTop'] = e.getAttribute('data-fa-prev') || '';
       e.removeAttribute('data-fa'); e.removeAttribute('data-fa-prev');
     });
   }
@@ -42059,15 +42064,22 @@ function askText(opts){
             if (!el){ el = x.c; while (el.parentElement && el.parentElement !== x.cell) el = el.parentElement; }
             /* A card starts with its heading: that stays level across the cards (their rows are shared by CSS),
                so it is never pushed down to line the boxes up. */
-            if (el && /^(H1|H2|H3|H4)$/.test(el.tagName)) return;
-            moves.push({ el: el, c: x.c, target: max });
+            var prop = 'marginTop';
+            if (el && /^(H1|H2|H3|H4)$/.test(el.tagName)){
+              /* Browsers with subgrid share the card rows in CSS. Older ones (some tablet WebViews) get the space
+                 as padding above the field that holds the box. */
+              if (SUBGRID) return;
+              var host2 = x.c; while (host2.parentElement && host2.parentElement !== x.cell) host2 = host2.parentElement;
+              el = host2; prop = 'paddingTop';
+            }
+            moves.push({ el: el, c: x.c, target: max, prop: prop });
           });
         });
       });
     });
     moves.forEach(function(m){
-      m.el.setAttribute('data-fa', '1');
-      m.el.setAttribute('data-fa-prev', m.el.style.marginTop || '');
+      m.el.setAttribute('data-fa', m.prop === 'paddingTop' ? 'p' : '1');
+      m.el.setAttribute('data-fa-prev', m.el.style[m.prop] || '');
     });
     /* Margins can merge with the label's own margin, so what a margin really moves the box is
        measured, and the rest is added on (twice at most). */
@@ -42075,9 +42087,9 @@ function askText(opts){
       moves.forEach(function(m){
         var err = m.target - m.c.getBoundingClientRect().top;
         if (Math.abs(err) < 0.5) return;
-        var cur = parseFloat(m.el.style.marginTop);
-        if (isNaN(cur)) cur = parseFloat(getComputedStyle(m.el).marginTop) || 0;
-        m.el.style.marginTop = Math.max(0, cur + err) + 'px';
+        var cur = parseFloat(m.el.style[m.prop]);
+        if (isNaN(cur)) cur = parseFloat(getComputedStyle(m.el)[m.prop]) || 0;
+        m.el.style[m.prop] = Math.max(0, cur + err) + 'px';
       });
     }
   }

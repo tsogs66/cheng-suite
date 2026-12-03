@@ -15,7 +15,7 @@ let fails = 0; const ck = (l, a, e) => { const ok = JSON.stringify(a) === JSON.s
 const GROUPS = { 'flowmeters': ['#me_meter', '#ge_meter', '#blr_meter', '#cyl_meter', '#in_revCounter', '#in_fwProd'], 'run hours': ['#vs_blrRuntime', '#vs_incRuntime', '#vs_ge1_runhours', '#vs_ge2_runhours'], 'avg load': ['#vs_blrKw', '#vs_incKw', '#vs_ge1_kw', '#vs_ge2_kw'], 'boiler row': ['#vs_blrPeriod', '#vs_blrCons', '#vsGeArrLabel'] };
 srv.listen(0, async () => {
   const port = srv.address().port; const b = await pw.chromium.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox'] });
-  for (const [label, W, H] of [['tablet portrait', 820, 1180], ['tablet landscape', 1180, 820]]) {
+  for (const [label, W, H] of [['tablet portrait', 820, 1180], ['tablet landscape', 1180, 820], ['phone portrait', 412, 915], ['phone landscape', 915, 412]]) {
     console.log('== ' + label);
     const ctx = await b.newContext({ viewport: { width: W, height: H }, screen: { width: W, height: H }, isMobile: true, hasTouch: true });
     await ctx.addInitScript(([w, h]) => { try { Object.defineProperty(window.screen, 'width', { get: () => w }); Object.defineProperty(window.screen, 'height', { get: () => h }); } catch (e) { /* ignore */ } }, [W, H]);
@@ -29,10 +29,13 @@ srv.listen(0, async () => {
     for (const step of [1, 3]) {
       await p.evaluate((n) => esSetStep(n, { quiet: true }), step); await p.waitForTimeout(900);
       for (const [name, sels] of Object.entries(GROUPS)) {
-        const tops = await p.evaluate((l) => l.map((s) => { const e = document.querySelector(s); return e && e.offsetParent ? Math.round(e.getBoundingClientRect().top) : null; }).filter((x) => x != null), sels);
-        if (tops.length < 2) continue;
-        const row = []; /* only boxes on the same visual row */ tops.forEach((t) => { if (Math.abs(t - tops[0]) < 80) row.push(t); });
-        ck(`step ${step}: ${name} start at the same height`, Math.max(...row) - Math.min(...row) <= 2, true);
+        const pos = await p.evaluate((l) => l.map((s) => { const e = document.querySelector(s); if (!e || !e.offsetParent) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }).filter(Boolean), sels);
+        /* boxes side by side: a different left edge and a top within one row's reach of each other (stacked boxes are not compared) */
+        let worst = 0, pairs = 0;
+        for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) { if (Math.abs(pos[i][0] - pos[j][0]) > 50 && Math.abs(pos[i][1] - pos[j][1]) < 60) { pairs++; worst = Math.max(worst, Math.abs(pos[i][1] - pos[j][1])); } }
+        if (!pairs) continue;
+        const row = [worst];
+        ck(`step ${step}: ${name} start at the same height`, worst <= 2, true);
       }
     }
     ck('no page errors', errs, []);
