@@ -14,6 +14,7 @@ window.ChengProAboutGuide = (function () {
     'Bunkers',
     'e-ORB',
     'Performance',
+    'Converter',
     'Backup and handover'
   ];
 
@@ -23,7 +24,7 @@ window.ChengProAboutGuide = (function () {
       q: 'Where do I start the first time I open ChEng AIO?',
       purpose: 'ChEng AIO is the menu for the whole suite. One license and one active ship are shared by Voyage Chief, Tank Chief, the bunker plans, e-ORB, Spares, and Performance.',
       steps: [
-        'Open the app. On a phone the menu is along the bottom. More puts Notes directly above Setup, with Home, Spares, Backup & Sync, License, and About beside them. On a wide desktop the left sidebar runs Home, Voyage, Tanks, the plans, e-ORB, Performance, then Spares, Notes, Vessel Setup, and Backup & Sync.',
+        'Open the app. On a phone the menu is along the bottom. More puts Notes directly above Setup, with Home, Spares, Backup & Sync, License, and About beside them. On a wide desktop the left sidebar runs Home, Voyage, Tanks, the plans, e-ORB, Performance, then Spares, Converter, Notes, Vessel Setup, and Backup & Sync. Every Next, Back, step or tab button takes you to the top of the page.',
         'Open License. If the Android app asks for a server, enter the ship ChEng AIO address (usually http://the-server:8080), then Save server URL and Test connection.',
         'Enter the email and the key from the office, then Activate this device.',
         'Open Vessel Setup. Type the ship name and IMO, then Create vessel. That ship becomes the active vessel in the top bar.',
@@ -568,7 +569,7 @@ window.ChengProAboutGuide = (function () {
         'Correct the tank readings first. The report copies them.',
         'Open Monitoring, Bunkering, Bunker Summary, Voyage Report, or Sounding.',
         'Check the totals against the tape book.',
-        'Use the page’s Save, and Print when you need paper. On the fuel report, Save keeps the sheet and Print & Save keeps a snapshot and prints.',
+        'Use the page’s Save, and Print when you need paper. They sit where the work ends: step 4 Reports on Daily Soundings, and a Save and print panel at the end of each bunkering page. On the fuel report, Save keeps the sheet and Print & Save keeps a snapshot and prints.',
         'A snapshot is a saved report. Later edits to the live tanks do not rewrite that snapshot.'
       ],
       buttons: [
@@ -603,27 +604,29 @@ window.ChengProAboutGuide = (function () {
     },
     {
       group: 'Spares',
-      q: 'How do I keep a requisition?',
-      purpose: 'Spares is the requisition log for the active ship. A line is a spare requisition or a store requisition. It stays on Sent while the status is Sent, For follow up, or For receiving. Mark it Received and it moves to the Received list. The photo or PDF stays with the line on this device.',
+      q: 'How do I keep, receive and print requisitions?',
+      purpose: 'Spares has four tabs. 1 Requisition data is the form. 2 Status lists what is still Sent and what is Received. 3 Receiving queue receives several lines together with one port and one date. 4 Print & saved prints or saves a summary of the lists. A line stays on the Sent list while its status is Sent, For follow up or For receiving; Received moves it to the Received list. The photo or PDF stays with the line on this device.',
       steps: [
-        'Open Spares from More, or the Spares tab inside Voyage. It is the same page for the active ship.',
-        'Under Requisition, choose Spare requisition or Store requisition. Set the status, the sent date, and the description.',
-        'Set the receive date when the status is Received.',
-        'Attach a PDF or photo with the file field, or Take picture.',
-        'Press Save requisition. Sent, For follow up, and For receiving stay on the Sent list. Received moves the line to the Received list.'
+        'Open Spares from More, or the Spares tab inside Voyage (the same page for the active ship). On tab 1 choose Spare requisition or Store requisition, the status, the sent date and the description. Attach a PDF or photo, or Take picture, and press Save requisition.',
+        'Tab 2: search the lists by description, date sent or received, or port, and sort by date or description. Edit opens the line in a pop-up over the list: Save, Cancel, Escape or a tap outside closes it and you stay where you were.',
+        'Lines that arrived together: tick them on tab 3 and press Add ticked to queue. Type the port and the receiving date once, then press Mark the queue as received. Every line in the queue gets that port and date.',
+        'A port or date written wrongly on several received lines: on tab 2 tick them (or pick a received date to tick them all) and press Edit ticked. What you leave empty stays as it is on each line.',
+        'Tab 4: choose which list to print, give the summary a name if you want to keep it, and press Print summary or Save this summary. Saved summaries can be viewed and printed again.'
       ],
       buttons: [
         'Save requisition — stores the request and its files',
-        'Cancel edit — appears while you are editing and drops the edit',
-        'Take picture — a photo of the requisition or the store papers',
-        'Edit — opens that line in the form',
-        'Delete — removes the line and its files after you confirm',
-        'Download / Close — on an open PDF or photo'
+        'Take picture — a photo of the papers',
+        'Edit — opens that line in a pop-up over the list',
+        'Add ticked to queue / Mark the queue as received / Empty the queue — the receiving queue on tab 3',
+        'Edit ticked — changes the port or date of the ticked received lines together',
+        'Print summary / Save this summary — tab 4',
+        'Delete — removes the line and its files after you confirm'
       ],
       undo: [
-        'A wrong description still in the form: press Cancel edit if you were editing, or change the text before Save requisition.',
-        'A requisition marked Received too early: open it, set the status back to Sent, For follow up, or For receiving, and save. It returns to the Sent list.',
-        'A requisition that should not exist: delete it from its row. The program asks you to confirm. Delete removes the line and its files from this device.'
+        'A wrong description in the pop-up: press Cancel (or Escape) and nothing is changed.',
+        'Marked Received too early: open it, set Sent, For follow up or For receiving, and save. It returns to the Sent list.',
+        'A line put in the queue by mistake: Empty the queue, or tick fewer lines and add again.',
+        'A requisition that should not exist: delete it. The program asks you to confirm. The line and its files leave this device.'
       ]
     },
     {
@@ -700,6 +703,26 @@ window.ChengProAboutGuide = (function () {
         'A wrong hour or distance: type the right figure and press Calculate again. The previous result is only what was on screen.',
         'If Demo from MCR 85% replaced your typing, type your own figures again. The demo is not saved into the log.',
         'Clear inputs before Calculate if you want a clean form.'
+      ]
+    },
+    {
+      group: 'Converter',
+      q: 'How do I convert a unit, check a formula or look up a table?',
+      purpose: 'Converter is a page of its own (Engine & ship, next to Spares). It needs no ship and no connection. Each tab converts one kind of unit: length, distance, area, volume, mass, density, pressure, temperature, speed, flow, power, torque, energy, heating value, viscosity, time, angle and position, and specific consumption. The Formulas tab holds the formulas the program itself uses (engine speed, engine distance, slip, % MCR and power, SFOC, generator load, volume to weight with the 54B factor, ullage and innage, time to bunker, ROB and others). The Tables tab holds Beaufort, Douglas, MARPOL limits, ISO 8217 grades, water density, steam, load line marks, signal flags, the spelling alphabet and Morse.',
+      steps: [
+        'Open Converter. Pick a tab, type the value, and choose the unit it is in. Every other unit of that tab shows at once. Tap a result to copy it.',
+        'Angle & position also changes latitude and longitude between decimal degrees, degrees and minutes, and degrees, minutes and seconds.',
+        'Formulas: find the card, type what you have, and read the answer. Each card shows the formula and the pages that use it. Fill from the active vessel puts the pitch, MCR rpm, MCR kW and SFOC of the ship into the cards that ask for them.',
+        'Tables: pick the table with the buttons above it.'
+      ],
+      buttons: [
+        'Unit tabs — one kind of unit each',
+        'Fill from the active vessel — pitch, MCR and SFOC from Vessel Setup',
+        'Table buttons — Beaufort, Douglas, MARPOL, ISO 8217 and the rest'
+      ],
+      undo: [
+        'Nothing here changes a log, a tank or a vessel. Clear a box to start again.',
+        'The tables are a memory aid. Check the current IMO, class and supplier documents for anything that matters.'
       ]
     },
     {
@@ -808,11 +831,11 @@ window.ChengProAboutGuide = (function () {
       purpose: 'Capture from photo reads a filled Tank Sounding Card or Log Entry Data Card from a photo, on the device, with no internet, and fills the same boxes typing would. You always check every value against a picture of what was read before anything is filled in. Nothing is saved by the capture: you check the page and save it yourself.',
       steps: [
         'Print the card from ChEng AIO (Tank Chief: Tank Sounding Card, Voyage Chief: Log Entry Data Card). The newer cards have four black squares in the corners. Cards printed before this version do not, so reprint them.',
-        'Fill the card by hand. Write each number clearly inside its box, with the decimal point. Tick Ullage or Depth for each tank on the sounding card.',
+        'Fill the card by hand. Write each number clearly inside its box, with the decimal point. Tick Ullage or Innage for each tank on the sounding card.',
         'Open the page the values belong on: Bunkering Plan (monitoring), Tank Monitoring After Bunkering, New Log Entry, or the Voyage Summary of a saved entry, and press Capture from photo.',
         'Take the photo with the card flat, in good light, with all four black squares in the picture. One card half at a time. If the squares are not found, drag the four circles onto them.',
         'Check the list. Each line shows the cut-out of what was written next to what was read. Orange lines were hard to read or look wrong (for example a decimal point that was missed), so check those first. Correct anything, then press Use these values.',
-        'On New Log Entry the date and time, the flowmeter readings, the rev counter and the fresh water ROB are filled. Save the entry, then open its Voyage Summary, press Capture from photo and Use the card read earlier to fill the temperatures, cylinders, turbochargers, auxiliaries, bilge and sludge.',
+        'On New Log Entry the date and time, the flowmeter readings, the rev counter and the fresh water ROB are filled (one line per fresh-water tank, marked with the tank letter, for example P: and S:). Save the entry, then open its Voyage Summary, press Capture from photo and Use the card read earlier to fill the temperatures, cylinders, turbochargers, auxiliaries, bilge and sludge.',
         'On Bunkering Plan each tank\'s sounding goes into that tank\'s row. A tank that is not in the plan is left out, and so is a tank whose card says Ullage when the plan reads it by Innage (or the other way round).',
         'If a value looks wrong after it is filled in, correct it on the page the way you always do.'
       ],

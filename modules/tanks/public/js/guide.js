@@ -127,7 +127,7 @@
         'Correct the tank readings.',
         'Open Monitoring, Bunkering, Bunker Summary, Voyage Report, or Sounding.',
         'Check the totals against the tape book.',
-        'Save the sheet. On the fuel report, Save keeps it and Print & Save keeps a snapshot and prints.',
+        'Save the sheet. On Daily Soundings the saving buttons are in step 4 Reports: Save only keeps it, Print & Save keeps a snapshot and prints, Print only prints. Get from last After-bunkering and Capture from photo are at the top of step 1. Every Next, Back or step button takes you to the top of the page.',
         'On the voyage tank report, Save only stores without printing.'
       ],
       buttons: [
@@ -276,7 +276,7 @@
         "Press Start pumping when the hose is on. The clock times the operation and watches each tank. Reopen transfer restarts it after a stop.",
         "The valve warning sounds when a tank is near its target. Test alarm sounds it at once so you can check the volume.",
         "Press Finish bunkering at the end of the delivery.",
-        "Save only stores the plan; Print & Save stores it and prints; Print only prints without storing. NEW PLAN starts a clean plan."
+        "At the end of the page, in the Save and print panel: Save only stores the plan; Print & Save stores it and prints; Print only prints without storing. NEW PLAN starts a clean plan. Capture from photo is in the bar above the sounding sheet, where the readings go in."
 ],
       buttons: [
         "Fill sequence — spreads the quantity over the tanks",

@@ -16,7 +16,7 @@ const nav = html.slice(html.indexOf('id="mainNav"'), html.indexOf('id="sidebarFo
 const mods = [...nav.matchAll(/data-module="([^"]+)"/g)].map((m) => m[1]);
 const primary = [
   'home', 'voyage', 'tanks', 'bunkerplan', 'bunkeringplan', 'eca', 'eorb',
-  'performance', 'spares', 'notes', 'vessel', 'backup', 'license', 'about',
+  'performance', 'spares', 'converter', 'notes', 'vessel', 'backup', 'license', 'about',
 ];
 assert.deepStrictEqual(mods.slice(0, primary.length), primary);
 const voyagePages = ['summary', 'entry', 'rob', 'consumption', 'voyageabstract', 'rangetotals', 'trends', 'receipts', 'reports', 'reference', 'guide', 'shipsetup', 'voyagesetup', 'setup'];
