@@ -113,12 +113,14 @@
         index = STEPS.findIndex(function (s) { return s.id === t.getAttribute('data-noon-step'); });
         if (index < 0) index = 0;
         paint();
+        if (window.chengGoTop) window.chengGoTop();
         return;
       }
       if (t.getAttribute('data-noon-go')) {
         if (index < STEPS.length - 1) {
           index += 1;
           paint();
+          if (window.chengGoTop) window.chengGoTop();
         } else {
           var save = document.getElementById('btnSaveVoyageSummary') || document.getElementById('btnSaveEntry');
           if (save) save.click();

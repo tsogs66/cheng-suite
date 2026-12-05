@@ -124,7 +124,7 @@ function findTank(bundle, tankId) {
   return fuelTanks(bundle).find((t) => t.id === tankId) || null;
 }
 
-/** Top of a tank's calibration scale — the ullage/dip range the tables cover. */
+/** Top of a tank's calibration scale — the ullage/innage range the tables cover. */
 function scaleTop(tank) {
   return FuelReport.soundingPipeHeight(tank);
 }
@@ -186,7 +186,7 @@ function asUllage(tank, reading) {
    A tape is read one way or the other, and the engineer should not have to flip every figure in his head. */
 const ENTRY_MODES = [
   { id: 'own', label: "Tank's own" },
-  { id: 'dip', label: 'Dip' },
+  { id: 'dip', label: 'Innage' },
   { id: 'ullage', label: 'Ullage' },
 ];
 function entryModeOf(mode) { return mode === 'dip' || mode === 'ullage' ? mode : 'own'; }

@@ -272,7 +272,7 @@
         "Under Sequence choose how to distribute the quantity (for example Equal — all storage) and press Fill sequence. Check each target volume and ullage.",
         "Target all to 85% sets every tank to its 85% limit. Edit a target if a tank must stop earlier.",
         "Type the current sounding of each tank as the fuel comes aboard. Clear current soundings empties those boxes.",
-        "Current soundings entered as lets you type the tape as dip or as ullage for every tank, or each tank in its own method. You can switch at any time during bunkering: the readings already typed are converted, so the levels do not change.",
+        "Current soundings entered as lets you type the tape as innage or as ullage for every tank, or each tank in its own method. You can switch at any time during bunkering: the readings already typed are converted, so the levels do not change.",
         "Press Start pumping when the hose is on. The clock times the operation and watches each tank. Reopen transfer restarts it after a stop.",
         "The valve warning sounds when a tank is near its target. Test alarm sounds it at once so you can check the volume.",
         "Press Finish bunkering at the end of the delivery.",
@@ -788,7 +788,7 @@
      (for example "calorific" finds LCV) are matched too. When no topic has all the words, the closest ones are shown. */
   const SYNONYMS = {
     lcv: 'calorific heating value energy net specific energy mj/kg kj/kg sfoc', sulphur: 'sulfur s% sox', sulfur: 'sulphur', bdn: 'bunker delivery note',
-    blend: 'mix mixed mixing', ullage: 'dip sounding', sounding: 'ullage dip', empty: 'low run out estimate estimated',
+    blend: 'mix mixed mixing', ullage: 'dip innage sounding', sounding: 'ullage dip innage', empty: 'low run out estimate estimated',
     receipt: 'bunker delivery received receipts', interpolation: 'interpolate table book correction trim heel',
     eca: 'seca emission control area changeover', seca: 'eca', 'mt/hr': 'consumption rate hourly', rob: 'remaining on board stock',
     backup: 'restore export save', delete: 'remove erase', edit: 'change correct amend fix', correct: 'edit fix amend change',

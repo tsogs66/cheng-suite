@@ -167,6 +167,7 @@ window.ChengProModules.home = {
         const pane = root.querySelector('.home-pane[data-pane="' + btn.dataset.pane + '"]');
         if (pane && homePanes && document.documentElement.classList.contains('phone-panes')) pane.scrollIntoView({ inline: 'start', block: 'nearest' });
         markPane(btn.dataset.pane);
+        try { window.scrollTo(0, 0); root.scrollTop = 0; } catch (_e) { /* ignore */ }
       });
     });
     if (homePanes) {

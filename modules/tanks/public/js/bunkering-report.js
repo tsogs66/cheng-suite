@@ -743,7 +743,7 @@ const BunkerReports = (() => {
   }
   function setBpView(v, byUser) {
     view.bpView = v;
-    if (byUser) view.bpViewUser = true;
+    if (byUser) { view.bpViewUser = true; if (window.chengGoTop) window.chengGoTop(); }
     const t = document.querySelector('table.bp-sheet');
     if (t) { t.classList.toggle('bp-view-plan', v === 'plan'); t.classList.toggle('bp-view-pump', v === 'pump'); }
     document.querySelectorAll('[data-bp-view]').forEach((b) => b.classList.toggle('primary', b.dataset.bpView === v));
@@ -1323,7 +1323,7 @@ const BunkerReports = (() => {
 
   /** The heading of the current-sounding column, for how it is being typed. */
   function soundLabel(mode) {
-    return mode === 'dip' ? 'DIP' : mode === 'ullage' ? 'ULLAGE' : 'SOUND';
+    return mode === 'dip' ? 'INNAGE' : mode === 'ullage' ? 'ULLAGE' : 'SOUND';
   }
   function soundLabelPrint(mode) {
     return mode === 'dip' ? 'dip' : mode === 'ullage' ? 'ullage' : 'sound';
@@ -1407,7 +1407,7 @@ const BunkerReports = (() => {
           <select id="bp-entry-mode" title="How you read the tape during the transfer. Changing it converts the readings already typed, so the levels stay the same.">
             ${Core.ENTRY_MODES.map((m) => `<option value="${m.id}" ${Core.entryModeOf(view.plan.soundingEntry) === m.id ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}
           </select></label>
-        <span class="hint">Dip or ullage for every tank, or each tank in its own method. Switch at any time during bunkering — the readings already typed are converted, so the levels do not change.</span>
+        <span class="hint">Innage or ullage for every tank, or each tank in its own method. Switch at any time during bunkering — the readings already typed are converted, so the levels do not change.</span>
       </div>
       <div class="hint" id="bp-manual-note" hidden>A tank worked by <b>manual interpolation</b> has no table in the program to turn a
         volume into a level. For those tanks enter the observed volume in <b>m³</b> in the current column
@@ -2330,7 +2330,7 @@ const BunkerReports = (() => {
     }
     const pc = document.getElementById('bp-pick-clear');
     if (pc) pc.onclick = () => { view.pickedTanks = new Set(); wrap.querySelectorAll('[data-pick]').forEach((box) => { box.checked = false; }); };
-    /* Dip or ullage for the current soundings. The readings already typed are converted to the new way, tank by
+    /* Innage or ullage for the current soundings. The readings already typed are converted to the new way, tank by
        tank (dip = pipe height − ullage), so the level in every tank stays what was measured. */
     document.getElementById('bp-entry-mode').onchange = (e) => {
       const next = Core.entryModeOf(e.target.value);

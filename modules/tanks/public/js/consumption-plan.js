@@ -2508,7 +2508,7 @@
       cpsStep = Math.max(1, Math.min(4, Number(n) || 1));
       try { localStorage.setItem(CPS_KEY, String(cpsStep)); } catch (_) { /* storage blocked */ }
       cpsRender();
-      const bar = host.querySelector('.cps-bar'); if (bar && bar.scrollIntoView) bar.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      if (window.chengGoTop) window.chengGoTop(); else { const bar = host.querySelector('.cps-bar'); if (bar && bar.scrollIntoView) bar.scrollIntoView({ block: 'start' }); }
     }
     function cpsInit() {
       const page = host.querySelector('.cp-page'); if (!page) return;

@@ -724,6 +724,17 @@ function bootPageFromQuery(search) {
   return BOOT_PAGES.has(page) ? page : null;
 }
 
+/* Every next / back / step / tab change lands at the top of the page. The page scrolls in more than one place (the document,
+   a .main box, and the ChEng AIO shell that holds it in a frame), so all of them are put at the top. */
+window.chengGoTop = function () {
+  try {
+    window.scrollTo(0, 0);
+    [document.scrollingElement, document.documentElement, document.body].forEach((e) => { if (e) e.scrollTop = 0; });
+    document.querySelectorAll('.main, #main').forEach((e) => { e.scrollTop = 0; });
+    if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'cheng-scroll-top' }, '*');
+  } catch (_e) { /* ignore */ }
+};
+
 function navigate(page, tankId = null) {
   try { if (window.ChengClockPicker) ChengClockPicker.close(); } catch (_) {}
   let next = PAGE_ALIASES[page] || page;
@@ -768,7 +779,7 @@ function navigate(page, tankId = null) {
   closeMobileNav();
   closeMoreSheet();
   render();
-  window.scrollTo(0, 0);
+  window.chengGoTop();
 }
 
 async function persistPart(part, data) {
@@ -2275,11 +2286,11 @@ function renderTankDetail(main, tankId) {
   const existing = getReading(tankId) || {};
   const c = CATS.find((x) => x.id === tank.category);
   /* How this reading was taken. The tank's method is only a default: Monitoring
-     records DIP or ULLAGE per row, and recalculating a dip of 0 as an ullage
+     records INNAGE or ULLAGE per row, and recalculating an innage of 0 as an ullage
      of 0 turned an empty tank full on the overview and the home dashboard. */
-  const methodOf = (m) => (/dip|sound|depth/i.test(String(m || '')) ? 'dip' : 'ullage');
+  const methodOf = (m) => (/dip|innage|sound|depth/i.test(String(m || '')) ? 'dip' : 'ullage');
   const initialMethod = methodOf(existing.entryMethod || tank.soundingMethod || 'sounding');
-  const methodWord = (m) => (m === 'dip' ? 'Dip' : 'Ullage');
+  const methodWord = (m) => (m === 'dip' ? 'Innage' : 'Ullage');
 
   main.innerHTML += `<div class="back-link" id="tank-back-link" role="button" tabindex="0">← Back to ${escapeHtml(c.label)}</div>
   <div class="page-head"><div><h1>${tank.name}</h1>
@@ -2319,7 +2330,7 @@ function renderTankDetail(main, tankId) {
         </select></div>` : ''}
       ${directM3Tank ? '' : `<div class="form-row" id="method-row" style="${initialGT==='volume'?'display:none':''}"><label for="in-method">Measured by</label>
         <select id="in-method">
-          <option value="dip" ${initialMethod==='dip'?'selected':''}>Dip — sounded from the bottom</option>
+          <option value="dip" ${initialMethod==='dip'?'selected':''}>Innage — sounded from the bottom</option>
           <option value="ullage" ${initialMethod==='ullage'?'selected':''}>Ullage — measured from the top</option>
         </select></div>`}
       <div class="form-row"><label id="reading-label">${initialGT==='volume'?'Actual volume (m³)':(methodWord(initialMethod) + ' (cm)')}</label>
@@ -6061,7 +6072,7 @@ function renderAbout(main) {
     <p><a id="about-update-link" href="https://github.com/tsogs66/tank-management/releases/latest" target="_blank" rel="noopener" style="display:none;">Open latest release</a></p>
 
     <h2>Tank sounding</h2>
-    <p>Enter ullage or dip with trim and heel. <b>Sounding-correction</b> applies heel then trim/volume.
+    <p>Enter ullage or innage with trim and heel. <b>Sounding-correction</b> applies heel then trim/volume.
       <b>Trim-heel correction</b> takes trim and heel at the original sounding (converting mm/cm/m as needed), then the capacity/volume table.
       <b>Volume-correction</b> uses trim m³ plus signed heel correction from the table.
       <b>Double interpolation (manual)</b> is for a book whose corrections you type yourself: choose the arrangement that matches it

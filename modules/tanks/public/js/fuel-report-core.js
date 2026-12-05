@@ -70,7 +70,7 @@ const UNIT_STANDARDS = [
 
 const METHODS = [
   { id: 'ullage', label: 'ULLAGE' },
-  { id: 'dip', label: 'DIP' },
+  { id: 'dip', label: 'INNAGE' },
 ];
 
 /** Legacy heel presets (reports now use a free numeric heel field). */
@@ -134,7 +134,7 @@ function round(v, d = 3) {
 
 /** 'sounding' / 'dip' / 'depth' all mean "measured from the tank bottom". */
 function normalizeMethod(method) {
-  return /dip|sound|depth/i.test(String(method || '')) ? 'dip' : 'ullage';
+  return /dip|innage|sound|depth/i.test(String(method || '')) ? 'dip' : 'ullage';
 }
 
 /**
@@ -563,7 +563,7 @@ function computeRow(tank, rowForm, ctx) {
     sectionMismatch: sectionForFuelType(fuelType) !== section,
     reading: reading != null ? reading : '',
     method,
-    methodLabel: method === 'dip' ? 'DIP' : 'ULLAGE',
+    methodLabel: method === 'dip' ? 'INNAGE' : 'ULLAGE',
     ullageMm: pair.ullageMm,
     dipMm: pair.dipMm,
     tempC: row.tempC === '' || row.tempC == null ? '' : tempC,
@@ -597,7 +597,7 @@ function computeRow(tank, rowForm, ctx) {
     out.warnings.push('no sounding entered');
     return out;
   }
-  if (flipped && pipeHeight <= 0) out.warnings.push('no sounding-pipe height to convert dip/ullage');
+  if (flipped && pipeHeight <= 0) out.warnings.push('no sounding-pipe height to convert innage/ullage');
 
   const result = computeTank(tank, {
     reading,
