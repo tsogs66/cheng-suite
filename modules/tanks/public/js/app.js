@@ -2345,7 +2345,7 @@ function renderTankDetail(main, tankId) {
         <div class="form-row"><label>List / Heel (°)</label><input type="number" step="any" id="in-list" data-signed="1" value="${existing.list ?? STATE.bundle.voyage?.heel ?? 0}"></div>
       </div>
     <div class="form-row-2">
-      <div class="form-row"><label>Temp (°C)</label><input type="number" step="any" id="in-temp" value="${existing.tempC ?? 15}"></div>
+      <div class="form-row"><label>(°C)</label><input type="number" step="any" id="in-temp" value="${existing.tempC ?? 15}"></div>
       <div class="form-row"><label>Density @15°C (kg/L)</label><input type="number" step="any" id="in-density" value="${existing.density15 ?? ''}" placeholder="0.9584"></div>
     </div>
     <div class="form-row-2">
@@ -4845,7 +4845,7 @@ function renderReport(main) {
       ? `<div class="hint">${unknown} tank${unknown === 1 ? '' : 's'} without a density — no weight for ${unknown === 1 ? 'it' : 'them'}, so ${unknown === 1 ? 'it is' : 'they are'} not in the MT subtotal.</div>`
       : '';
     sections += `<div class="section-title"><span class="cat-dot cat-${catId}"></span>${escapeHtml(title)}</div>
-      <div class="scroll-x"><table class="data-table"><thead><tr><th>Tank</th><th>Cap</th><th>Reading</th><th>Temp</th><th>Dens</th><th>Vol</th><th>MT</th></tr></thead>
+      <div class="scroll-x"><table class="data-table"><thead><tr><th>Tank</th><th>Cap</th><th>Reading</th><th>(°C)</th><th>Dens</th><th>Vol</th><th>MT</th></tr></thead>
       <tbody>${rows}
       <tr><td colspan="5"><b>Subtotal${unknown ? ` (${tanks.length - unknown} of ${tanks.length} tanks)` : ''}</b></td>
         <td><b>${fmt(sVol, 2)}</b></td><td><b>${fmt(sWt, 2)}</b></td></tr></tbody></table></div>${note}`;
@@ -5804,7 +5804,7 @@ function renderVcfWcf(main) {
     <div class="section-title" style="margin-top:0">Manual calculation</div>
     <div class="form-row-3">
       <div class="form-row"><label>Density @15°C (kg/L)</label><input id="vw-dens" type="number" step="any" placeholder="0.9584" value="0.9584"></div>
-      <div class="form-row"><label>Temperature (°C)</label><input id="vw-temp" type="number" step="any" value="25"></div>
+      <div class="form-row"><label>(°C)</label><input id="vw-temp" type="number" step="any" value="25"></div>
       <div class="form-row"><label>Observed volume (m³)</label><input id="vw-vol" type="number" step="any" placeholder="optional"></div>
     </div>
     <div class="form-row-3">
@@ -5835,7 +5835,7 @@ function renderVcfWcf(main) {
     </div>
     <div class="section-title">WCF (density → weight correction)</div>
     <div class="scroll-x" id="vw-wcf-table"></div>
-    <div class="section-title">VCF (ASTM 54B) — density × temperature</div>
+    <div class="section-title">VCF (ASTM 54B) — density × (°C)</div>
     <div class="scroll-x" id="vw-vcf-table"></div>
     <p class="hint">Highlighted row/column match the density and temperature used in the manual calculation above (when tables are refreshed after calculating).</p>`;
   main.appendChild(tablesWrap);
@@ -5878,7 +5878,7 @@ function renderVcfWcf(main) {
       <div class="bunker-stat accent"><div class="bunker-stat-label">VCF (54B)</div><div class="bunker-stat-value">${fmt(result.vcf, 4)}</div></div>
       <div class="bunker-stat accent"><div class="bunker-stat-label">WCF (56)</div><div class="bunker-stat-value">${fmt(result.wcf, 4)}</div></div>
       <div class="bunker-stat"><div class="bunker-stat-label">Density @15</div><div class="bunker-stat-value">${fmt(result.density15, 4)}</div></div>
-      <div class="bunker-stat"><div class="bunker-stat-label">Temp</div><div class="bunker-stat-value">${fmt(result.tempC, 1)} <span class="unit">°C</span></div></div>
+      <div class="bunker-stat"><div class="bunker-stat-label">(°C)</div><div class="bunker-stat-value">${fmt(result.tempC, 1)} <span class="unit">°C</span></div></div>
       ${result.volumeObserved != null ? `<div class="bunker-stat"><div class="bunker-stat-label">Observed vol</div><div class="bunker-stat-value">${fmt(result.volumeObserved, 3)} <span class="unit">m³</span></div></div>` : ''}
       ${result.volume15 != null ? `<div class="bunker-stat"><div class="bunker-stat-label">Volume @15°C</div><div class="bunker-stat-value">${fmt(result.volume15, 3)} <span class="unit">m³</span></div></div>` : ''}
       ${result.weightMT != null ? `<div class="bunker-stat"><div class="bunker-stat-label">Weight in air</div><div class="bunker-stat-value">${fmt(result.weightMT, 3)} <span class="unit">MT</span></div></div>` : ''}

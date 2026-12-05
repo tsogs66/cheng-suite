@@ -1308,7 +1308,7 @@ const BunkerReports = (() => {
           <input type="number" step="any" data-head="density15" value="${esc(h.density15)}"
             placeholder="${esc(c.header.density15 ?? '')}"
             title="Bunker density at 15 °C — used to convert tank volume change to MT"></label>
-        <label class="fr-field"><span>TEMP (°C)</span>
+        <label class="fr-field"><span>(°C)</span>
           <input type="number" step="any" data-head="tempC" value="${esc(h.tempC)}" placeholder="15"></label>
         <label class="fr-field"><span>BDN QUANTITY (MT)</span>
           <input type="number" step="any" data-head="bdnQuantityMT" value="${esc(h.bdnQuantityMT)}"
@@ -1710,7 +1710,7 @@ const BunkerReports = (() => {
       </div>
       <div id="bp-blend" hidden>
         <div class="scroll-x"><table class="data-table" id="bp-mix-table">
-          <thead><tr><th>Parcel</th><th>Density @15</th><th>Quantity MT</th><th>Temp °C</th></tr></thead>
+          <thead><tr><th>Parcel</th><th>Density @15</th><th>Quantity MT</th><th>(°C)</th></tr></thead>
           <tbody>${row('ROB on board', '0.960', '200')}${row('Incoming bunker', '0.945', '450')}</tbody>
         </table></div>
         <div class="btn-row" style="margin-top:10px">
@@ -1793,7 +1793,7 @@ const BunkerReports = (() => {
     return `<div class="scroll-x"><table class="fr-sheet">
       <thead><tr>
         <th>TANK NAME</th><th>VOLUME<br>100%</th><th>VOLUME<br>85%</th><th>SOUNDING<br>METHOD</th>
-        <th>SOUNDING<br>(MM)</th><th>OBSERVED<br>VOLUME</th><th>TEMP<br>°C</th><th>DENSITY<br>15°C</th>
+        <th>SOUNDING<br>(MM)</th><th>OBSERVED<br>VOLUME</th><th>(°C)</th><th>DENSITY<br>15°C</th>
         <th>VCF<br>54-B</th><th>OBSERVED<br>VOL %</th><th>CORRECTED<br>VOL M3</th><th>WCF<br>56</th><th>WEIGHT BY<br>AIR MT</th>
       </tr></thead>
       <tbody>${rows.join('') || `<tr><td colspan="13" class="empty-state">${esc(empty)}</td></tr>`}</tbody>
@@ -2645,7 +2645,7 @@ const BunkerReports = (() => {
         ['Mean draft', `${n(c.header.meanDraft, 2)} m`],
         ['Trim / heel', `${n(c.header.trim, 2)} m · ${c.header.heel}°`],
         ...(c.header.afterDraftsSet ? [['Expected after bunkering (fwd / aft · trim)', `${n(c.header.afterDraftFwd, 2)} / ${n(c.header.afterDraftAft, 2)} m · ${n(c.header.afterTrim, 2)} m — target soundings worked at this trim`]] : []),
-        ['Density @15 / temp', `${n(c.header.density15, 4, '—')} · ${n(c.header.tempC, 0)} °C`],
+        ['Density @15 / (°C)', `${n(c.header.density15, 4, '—')} · ${n(c.header.tempC, 0)} °C`],
       ])}
       <h3 class="fr-print-h3">Loading sequence</h3>
       <table class="fr-print-table">
@@ -2732,7 +2732,7 @@ const BunkerReports = (() => {
         ['Bunker quantity', `${n(c.header.bunkerQuantityMT, 2, '—')} MT`],
         ['Delivery rate', `${n(c.header.deliveryRateMTPerHour, 1, '—')} MT/h`],
         ['Time to bunker', c.header.timeToBunkerLabel],
-        ['Density @15 / temp', `${n(c.header.density15, 4, '—')} · ${n(c.header.tempC, 0)} °C`],
+        ['Density @15 / (°C)', `${n(c.header.density15, 4, '—')} · ${n(c.header.tempC, 0)} °C`],
         ['Received', `${n(c.monitoring.receivedMT, 3)} MT`],
         ['Pumping time', c.monitoring.clock.elapsedLabel],
       ])}
@@ -3062,9 +3062,9 @@ const BunkerReports = (() => {
         <div class="fr-field-triple">
           <label class="fr-field"><span>HEEL (°)</span>
             <input type="number" step="any" data-head="heel" data-signed="1" value="${esc(heelVal)}" title="Negative = port · positive = starboard"></label>
-          <label class="fr-field"><span>SW TEMP.</span>
+          <label class="fr-field"><span>SW (°C)</span>
             <input type="number" step="any" data-head="seaTemp" value="${esc(h.seaTemp)}"></label>
-          <label class="fr-field"><span>ER TEMP.</span>
+          <label class="fr-field"><span>ER (°C)</span>
             <input type="number" step="any" data-head="engineRoomTemp" value="${esc(h.engineRoomTemp)}"></label>
         </div>
 

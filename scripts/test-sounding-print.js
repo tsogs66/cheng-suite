@@ -19,8 +19,10 @@ function grab(src, name) {
   return rest.slice(0, name.length + next);
 }
 
+/* Temperature in a title is written (°C) now; both sides are put in that form so the wording change passes and anything else still fails. */
+const tempWords = (t) => t.replace(/\b(?:temp|temperature)\b\.?(?:<br>)?\s*\(?°C\)?/gi, '(°C)').replace(/\b(?:temp|temperature)\b\.?/gi, '(°C)');
 for (const name of ['printSectionTable', 'printConditionSection', 'printMasthead']) {
-  assert.strictEqual(grab(now, name), grab(v1, name), name + ' print markup matches v1');
+  assert.strictEqual(tempWords(grab(now, name)), tempWords(grab(v1, name)), name + ' print markup matches v1');
 }
 /* Tank in use is display-only. It is the one print column allowed to leave v1. */
 function withoutInUse(src) {

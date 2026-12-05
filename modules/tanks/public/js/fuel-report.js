@@ -431,9 +431,9 @@ const FuelReport = (() => {
         <div class="fr-field-triple">
           <label class="fr-field"><span>HEEL (°)</span>
             <input type="number" step="any" data-head="heel" data-signed="1" value="${esc(heelVal)}" title="Negative = port · positive = starboard"></label>
-          <label class="fr-field"><span>SW TEMP.</span>
+          <label class="fr-field"><span>SW (°C)</span>
             <input type="number" step="any" data-head="seaTemp" value="${esc(h.seaTemp)}"></label>
-          <label class="fr-field"><span>ER TEMP.</span>
+          <label class="fr-field"><span>ER (°C)</span>
             <input type="number" step="any" data-head="engineRoomTemp" value="${esc(h.engineRoomTemp)}"></label>
         </div>
 
@@ -490,7 +490,7 @@ const FuelReport = (() => {
         <th class="fr-tank-name" data-label="Tank" data-phone="main">${esc(row.name)}<span class="fr-move" data-fr-move="${esc(row.tankId)}"></span><button type="button" class="fr-more-btn" data-fr-more aria-expanded="false">Details</button></th>
         <td class="fr-actual-cell" data-label="Sounding" data-phone="main"><input type="number" step="any" data-row="${esc(row.tankId)}" data-field="reading" data-sheet-popup="actual" value="${esc(actualVal)}">${diBtn}</td>
         <td data-label="Method" data-phone="main">${methodCell}</td>
-        <td data-label="Temp" data-phone="main"><input type="number" step="any" class="fr-narrow" data-row="${esc(row.tankId)}" data-field="tempC" data-sheet-popup="temp" value="${esc(f.tempC)}"></td>
+        <td data-label="(°C)" data-phone="main"><input type="number" step="any" class="fr-narrow" data-row="${esc(row.tankId)}" data-field="tempC" data-sheet-popup="temp" value="${esc(f.tempC)}"></td>
         <td data-label="SG" data-phone="main"><input type="number" step="any" class="fr-wide" data-row="${esc(row.tankId)}" data-field="unitValue" data-sheet-popup="sg" value="${esc(f.unitValue)}"></td>
         ${COMPUTED_COLUMNS.map((c) =>
           `<td class="fr-calc" data-phone="${phoneMain[c.field] ? 'main' : 'more'}" data-label="${esc(c.label)}" data-fr-cell="${esc(row.tankId)}.${c.field}"></td>`).join('')}
@@ -503,7 +503,7 @@ const FuelReport = (() => {
         <table class="fr-sheet">
           <thead>
             <tr>
-              <th>TANK</th><th>ACTUAL (CM / M³)</th><th>METHOD</th><th>TEMP. (°C)</th>
+              <th>TANK</th><th>ACTUAL (CM / M³)</th><th>METHOD</th><th>(°C)</th>
               <th>SG</th>
               ${COMPUTED_COLUMNS.map((c) => `<th class="fr-calc-head">${esc(c.label)}</th>`).join('')}
             </tr>
@@ -1479,7 +1479,7 @@ const FuelReport = (() => {
       <div class="pr-section-body">
       <table class="fr-print-table">
         <thead><tr>
-          <th>Tank</th><th>Fuel</th><th>Actual (cm)</th><th>Method</th><th>Temp °C</th>
+          <th>Tank</th><th>Fuel</th><th>Actual (cm)</th><th>Method</th><th>(°C)</th>
           <th>100% m³</th><th>Measured m³</th><th>Vol %</th><th>Density @15</th>
           <th>VCF 54B</th><th>GSV @15 m³</th><th>WCF 56</th><th>Weight air MT</th>
         </tr></thead>
@@ -1535,8 +1535,8 @@ const FuelReport = (() => {
       ${fact('Aft Draft', `${n(c.header.draftAft, 2)} m`)}
       ${fact('Mean Draft', `${n(c.header.meanDraft, 2)} m`)}
       ${fact('Trim', `${n(c.header.trim, 2)} (${esc(c.header.trimLabel)})`)}
-      ${fact('S/W Temp', `${n(c.header.seaTemp, 0, '—')} °C`)}
-      ${fact('E/R Temp', `${n(c.header.engineRoomTemp, 0, '—')} °C`)}
+      ${fact('S/W (°C)', `${n(c.header.seaTemp, 0, '—')} °C`)}
+      ${fact('E/R (°C)', `${n(c.header.engineRoomTemp, 0, '—')} °C`)}
     </div>` : '';
     return `<header class="fr-tc-masthead">
       <div class="fr-tc-title-row">
@@ -1584,7 +1584,7 @@ const FuelReport = (() => {
             <th>Fuel</th>
             <th>Actual<br>cm</th>
             <th>Method</th>
-            <th>Temp<br>°C</th>
+            <th>(°C)</th>
             <th>100%<br>m³</th>
             <th>Measured<br>m³</th>
             <th>Vol %</th>
@@ -2064,7 +2064,7 @@ const FuelReport = (() => {
     if (mode === 'temp') {
       return `<div class="tsp-row" data-tsp-tank="${esc(r.tankId)}">
         ${name}
-        <label class="tsp-field"><span>Temp (°C)</span>
+        <label class="tsp-field"><span>(°C)</span>
           <input type="text" inputmode="decimal" autocomplete="off" data-tsp="tempC" value="${esc(fr.tempC)}"></label>
       </div>`;
     }

@@ -4559,7 +4559,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
               <option>S</option><option>SW</option><option>W</option><option>NW</option>
             </select>
           </div>
-          <div class="field"><label>Air Temp (°C)</label><input type="number" step="0.1" id="vs_airTemp"></div>
+          <div class="field"><label>Air (°C)</label><input type="number" step="0.1" id="vs_airTemp"></div>
         </div>
       </div>
 
@@ -4567,10 +4567,10 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         <h3 class="sub" style="margin-top:0;">Engine Room &amp; Tanks</h3>
         <p class="unit-note">Engine-room and stern-tube temperatures, and how much bilge and sludge remain.</p>
         <div class="form-grid cols2" id="vsErTankFields">
-          <div class="field"><label>E/R Temp (°C)</label><input type="number" step="0.1" id="vs_erTemp"></div>
-          <div class="field vs-sea-temp-under-er"><label>Sea Temp (°C)</label><input type="number" step="0.1" id="vs_seaTemp"></div>
-          <div class="field"><label>S/T Temp — Stern Tube (°C)</label><input type="number" step="0.1" id="vs_stTemp"></div>
-          <div class="field"><label>Fuel Temp (°C)</label><input type="number" step="0.1" id="vs_fuelTemp"></div>
+          <div class="field"><label>E/R (°C)</label><input type="number" step="0.1" id="vs_erTemp"></div>
+          <div class="field vs-sea-temp-under-er"><label>Sea (°C)</label><input type="number" step="0.1" id="vs_seaTemp"></div>
+          <div class="field"><label>S/T — Stern Tube (°C)</label><input type="number" step="0.1" id="vs_stTemp"></div>
+          <div class="field"><label>Fuel (°C)</label><input type="number" step="0.1" id="vs_fuelTemp"></div>
           <div class="field"><label>Bilge ROB (m³)</label><input type="number" step="0.01" id="vs_bilgeRob"></div>
           <div class="field calc"><label>Bilge change (m³)</label><input type="text" id="vs_bilgeDelta" readonly tabindex="-1"></div>
           <div class="field"><label>Sludge ROB (m³)</label><input type="number" step="0.01" id="vs_sludgeRob"></div>
@@ -4590,14 +4590,14 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
               <h3>Others</h3>
               <p class="unit-note">Scavenge, main-engine lube oil and air-cooler readings.</p>
               <div class="form-grid cols2" id="vsOthersFields">
-                <div class="field"><label>Scavenge Temp (°C)</label><input type="number" step="0.1" id="vs_scavTemp"></div>
+                <div class="field"><label>Scavenge (°C)</label><input type="number" step="0.1" id="vs_scavTemp"></div>
                 <div class="field"><label>Scavenge Pressure (bar)</label><input type="number" step="0.01" id="vs_scavPress"></div>
-                <div class="field"><label>Pump Mark</label><input type="number" step="0.1" id="vs_pumpMark"></div>
-                <div class="field"><label>M/E LO Temp (°C)</label><input type="number" step="0.1" id="vs_meLoTemp"></div>
+                <div class="field"><label>M/E LO (°C)</label><input type="number" step="0.1" id="vs_meLoTemp"></div>
                 <div class="field"><label>M/E LO Press (bar)</label><input type="number" step="0.01" id="vs_meLoPress"></div>
                 <div class="field"><label>Air Cooler In (°C)</label><input type="number" step="0.1" id="vs_acIn"></div>
                 <div class="field"><label>Air Cooler Out (°C)</label><input type="number" step="0.1" id="vs_acOut"></div>
                 <div class="field"><label>Pressure Diff. (bar)</label><input type="number" step="0.01" id="vs_pressDiff"></div>
+                <div class="field"><label>Pump Mark</label><input type="number" step="0.1" id="vs_pumpMark"></div>
               </div>
             </div>
           </div>
@@ -5513,11 +5513,11 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
 
       <h3 class="sub">Common — Engine Room &amp; Tank Readings</h3>
       <div class="form-grid cols3">
-        <div class="field"><label>E/R Temp (°C)</label><input type="number" step="0.1" id="rep_erTemp"></div>
+        <div class="field"><label>E/R (°C)</label><input type="number" step="0.1" id="rep_erTemp"></div>
         <div class="field"><label>Bilge ROB (m³)</label><input type="number" step="0.01" id="rep_bilgeRob"></div>
         <div class="field"><label>Sludge ROB (m³)</label><input type="number" step="0.01" id="rep_sludgeRob"></div>
-        <div class="field"><label>S/T Temp — Stern Tube (°C)</label><input type="number" step="0.1" id="rep_stTemp"></div>
-        <div class="field"><label>Sea Temp (°C)</label><input type="number" step="0.1" id="rep_swTemp"></div>
+        <div class="field"><label>S/T — Stern Tube (°C)</label><input type="number" step="0.1" id="rep_stTemp"></div>
+        <div class="field"><label>Sea (°C)</label><input type="number" step="0.1" id="rep_swTemp"></div>
       </div>
 
       <div id="reportSeaFields">
@@ -5534,9 +5534,9 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
           <h3 class="sub">Turbochargers &amp; Scavenge</h3>
           <div class="unit-group cols3" id="reportTurboFields"></div>
           <div class="form-grid cols3" style="margin-top:10px;">
-            <div class="field"><label>Scavenge Temp (°C)</label><input type="number" step="0.1" id="rep_scavTemp"></div>
+            <div class="field"><label>Scavenge (°C)</label><input type="number" step="0.1" id="rep_scavTemp"></div>
             <div class="field"><label>Scavenge Pressure (bar)</label><input type="number" step="0.01" id="rep_scavPress"></div>
-            <div class="field"><label>Fuel Temp (°C)</label><input type="number" step="0.1" id="rep_fuelTemp"></div>
+            <div class="field"><label>Fuel (°C)</label><input type="number" step="0.1" id="rep_fuelTemp"></div>
             <div class="field"><label>Pump Mark</label><input type="number" step="0.1" id="rep_pumpMark"></div>
             <div class="field"><label>Pressure Diff. (bar)</label><input type="number" step="0.01" id="rep_pressDiff"></div>
           </div>
@@ -6976,6 +6976,32 @@ function normalizeFuelTankIso8217(tank){
 }
 function lubeTankList(){ return state.setup.lubeTanks?.length ? state.setup.lubeTanks : DEFAULT_LUBE_TANKS; }
 function fwTankList(){ return state.setup.fwTanks?.length ? state.setup.fwTanks : DEFAULT_FW_TANKS; }
+/**
+ * The letter that stands for each fresh-water tank on the printed cards (P: S: ...), taken from the tank names in Vessel Data.
+ * One tank (or none) gives an empty list: the card has a single FW ROB line.
+ */
+function fwTankInitials(){
+  const list = fwTankList().filter(t => t);
+  if (list.length < 2) return [];
+  const used = new Set();
+  return list.map((t, i) => {
+    const n = String(t.name || t.id || '').toUpperCase();
+    let c = '';
+    if (/\b(PORT|PSIDE)\b|\(P\)|\bP\b/.test(n)) c = 'P';
+    else if (/STBD|STARBOARD|\(S\)|\bS\b/.test(n)) c = 'S';
+    else if (/\b(FWD|FORWARD)\b/.test(n)) c = 'F';
+    else if (/\bAFT\b/.test(n)) c = 'A';
+    else if (/CENT(RE|ER)/.test(n)) c = 'C';
+    if (!c){
+      const w = n.replace(/\b(FW|FRESH|WATER|TANK|TK|NO\.?)\b/g, ' ').trim().split(/\s+/).filter(Boolean);
+      c = (w[0] || '').charAt(0);
+    }
+    if (!c || used.has(c)) c = String(i + 1);
+    used.add(c);
+    return c;
+  });
+}
+
 function tankRobValue(store, tank){ return store?.[tank.id] ?? store?.[tank.name] ?? 0; }
 function tankCapValue(store, tank){ return store?.[tank.id] ?? store?.[tank.name] ?? 1; }
 function tankGaugeColor(tank, fallback){
@@ -20144,8 +20170,8 @@ function printWeatherSection(entry){
     printRow('Wind (Beaufort)', formatWeatherBft(w.windBft)),
     printRow('Sea State (Douglas)', formatDouglasSea(w.seaState)),
     printRow('Swell Direction', escPrint(w.swellDir || '—')),
-    printRow('Air Temp', w.airTemp==null||w.airTemp===''?'—':`${fmtP(w.airTemp, 2)} °C`),
-    printRow('Sea Temp', w.seaTemp==null||w.seaTemp===''?'—':`${fmtP(w.seaTemp, 2)} °C`)
+    printRow('Air (°C)', w.airTemp==null||w.airTemp===''?'—':`${fmtP(w.airTemp, 2)} °C`),
+    printRow('Sea (°C)', w.seaTemp==null||w.seaTemp===''?'—':`${fmtP(w.seaTemp, 2)} °C`)
   ].join(''));
 }
 
@@ -20200,27 +20226,27 @@ function printTurboOthersSection(report, { includeMeAux = true, entry = null } =
         + printRow(`T/C #${i+1} RPM`, fmtP(t.rpm, 2));
     }).join('');
     parts.push(turboRows);
-    parts.push(printRow('Scav. Temperature', `${fmtP(report.scavTemp, 2)} °C`));
+    parts.push(printRow('Scav. (°C)', `${fmtP(report.scavTemp, 2)} °C`));
     parts.push(printRow('Scav. Pressure', `${fmtP(report.scavPress,2)} bar`));
-    parts.push(printRow('Fuel Temperature', `${fmtP(report.fuelTemp, 2)} °C`));
+    parts.push(printRow('Fuel (°C)', `${fmtP(report.fuelTemp, 2)} °C`));
     parts.push(printRow('Pump Mark', fmtP(report.pumpMark, 2)));
     parts.push(printRow('Press. Differential', `${fmtP(report.pressDiff,2)} bar`));
     if (report.airCoolerIn!=null || report.airCoolerOut!=null){
       parts.push(printRow('T/C Air Cooler In / Out', `${fmtP(report.airCoolerIn,2)} / ${fmtP(report.airCoolerOut,2)} °C`));
     }
     if (report.meLoTemp!=null || report.meLoPress!=null){
-      parts.push(printRow('M/E LO Temp / Press', `${fmtP(report.meLoTemp,2)} °C / ${fmtP(report.meLoPress,2)} bar`));
+      parts.push(printRow('M/E LO (°C) / Press', `${fmtP(report.meLoTemp,2)} °C / ${fmtP(report.meLoPress,2)} bar`));
     }
-    if (report.geLoTemp!=null) parts.push(printRow('G/E LO Temp', `${fmtP(report.geLoTemp,2)} °C`));
+    if (report.geLoTemp!=null) parts.push(printRow('G/E LO (°C)', `${fmtP(report.geLoTemp,2)} °C`));
     if (report.purifierHrs!=null) parts.push(printRow('LO Purifier Hrs', fmtP(report.purifierHrs,2)));
     if (report.foVisc!=null || report.foDens!=null){
       parts.push(printRow('FO Visc / Dens', `${fmtP(report.foVisc,1)} cSt / ${fmtP(report.foDens,1)} kg/m³`));
     }
     if (report.shaftKw!=null) parts.push(printRow('Shaft kW (meter)', fmtP(report.shaftKw, 2)));
   }
-  parts.push(printRow('E.R. Temperature', `${fmtP(report.erTemp, 2)} °C`));
-  parts.push(printRow('S/W Temperature (Sea Water)', `${fmtP(report.swTemp, 2)} °C`));
-  parts.push(printRow('S/T Temperature (Stern Tube)', `${fmtP(report.stTemp, 2)} °C`));
+  parts.push(printRow('E.R. (°C)', `${fmtP(report.erTemp, 2)} °C`));
+  parts.push(printRow('S/W (°C) (Sea Water)', `${fmtP(report.swTemp, 2)} °C`));
+  parts.push(printRow('S/T (°C) (Stern Tube)', `${fmtP(report.stTemp, 2)} °C`));
   /* Beside each figure, what it moved by since the last report — which is the part
      an inspector reads, and what the ORB has to agree with. */
   parts.push(printRow('Bilge R.O.B.', robWithDelta(report.bilgeRob,
@@ -20272,7 +20298,7 @@ function printSoundingsSection(report){
   if (!rows) return '';
   return printSection('Tank Soundings', `
     <table class="pr-table">
-      <tr><th>Tank</th><th>Sounding cm</th><th>Temp °C</th><th>Volume</th></tr>
+      <tr><th>Tank</th><th>Sounding cm</th><th>(°C)</th><th>Volume</th></tr>
       ${rows}
     </table>`);
 }
@@ -20665,7 +20691,7 @@ function updateFlowmeterRecordArrHint(){
   el.innerHTML = `${ioTxt} All meters: M/E, G/E, Boiler, Cylinder Oil, Rev. Counter, FW Generator. Fuel-only: M/E, G/E, Boiler (no cyl oil, rev counter, or FW generator).`;
 }
 
-/** One of eight identical slips on the A4 flowmeter record sheet. */
+/** One of four identical slips on the A4 flowmeter record sheet. */
 function buildFlowmeterRecordSlipHtml(spec, opts = {}){
   const vessel = escPrint(state.setup.vesselName || 'Vessel');
   const company = escPrint(state.setup.company || 'Company');
@@ -20697,6 +20723,10 @@ function buildFlowmeterRecordSlipHtml(spec, opts = {}){
   const head = dualLayout
     ? `<thead><tr><th>Flowmeter</th><th>Inlet</th><th>Outlet</th></tr></thead>`
     : `<thead><tr><th>Flowmeter</th><th>Reading</th></tr></thead>`;
+  const fwIni = fwTankInitials();
+  const fwRobSpan = fwIni.length
+    ? `<span class="pr-fm-fw"><i>FW ROB</i>${fwIni.map(c => `<b>${escPrint(c)}:</b><u></u>`).join('')}</span>`
+    : `<span><i>FW ROB</i><u></u></span>`;
   return `<div class="pr-fm-slip">
     <div class="pr-fm-slip-inner">
       <div class="pr-fm-title">FLOWMETER CARD</div>
@@ -20709,19 +20739,21 @@ function buildFlowmeterRecordSlipHtml(spec, opts = {}){
         ${head}
         <tbody>${meterRows}</tbody>
       </table>
+      <div class="pr-fm-xrow pr-fm-temps"><span><i>E/R °C</i><u></u></span><span><i>S/W °C</i><u></u></span><span><i>S/T °C</i><u></u></span><span><i>Fuel °C</i><u></u></span></div>
+      <div class="pr-fm-xrow pr-fm-robs"><span><i>Bilge ROB</i><u></u></span><span><i>Sludge ROB</i><u></u></span>${fwRobSpan}</div>
       <div class="pr-fm-foot">${vessel} — ${company} — ts0gs</div>
     </div>
   </div>`;
 }
 
-/** Full A4 page: eight equal slips (2 columns × 4 rows), content centred in each. */
+/** Full A4 page: four equal slips (2 columns × 2 rows), content centred in each. */
 function buildFlowmeterRecordPageHtml(mode, opts = {}){
   const spec = flowmeterRecordRows(mode);
   const vesselName = state.setup.vesselName || 'Vessel';
   const subtitle = mode === 'fuel'
     ? `${vesselName} - at port / anchorage`
     : `${vesselName} - at sea / maneuvering`;
-  const slips = Array.from({ length: 8 }, () =>
+  const slips = Array.from({ length: 4 }, () =>
     buildFlowmeterRecordSlipHtml(spec, { ...opts, subtitle })
   ).join('');
   const dense = mode !== 'fuel' ? ' pr-fm-dense' : '';
@@ -20749,7 +20781,7 @@ html, body{
   padding:4mm;
   display:grid;
   grid-template-columns:1fr 1fr;
-  grid-template-rows:repeat(4, minmax(0, 1fr));
+  grid-template-rows:repeat(2, minmax(0, 1fr));
   background:#fff;
   overflow:hidden;
   page-break-after:avoid;
@@ -20765,13 +20797,13 @@ html, body{
   align-items:stretch;
   justify-content:stretch;
   /* Equal inset on every slip so cut pieces match. */
-  padding:2.6mm 2.8mm;
+  padding:5mm 5.5mm;
   border-right:0.35pt dashed #888;
   border-bottom:0.35pt dashed #888;
   overflow:hidden;
 }
 .pr-fm-page .pr-fm-slip:nth-child(2n){ border-right:none; }
-.pr-fm-page .pr-fm-slip:nth-child(n+7){ border-bottom:none; }
+.pr-fm-page .pr-fm-slip:nth-child(n+3){ border-bottom:none; }
 .pr-fm-slip-inner{
   width:100%;
   height:100%;
@@ -20787,32 +20819,32 @@ html, body{
 }
 .pr-fm-title{
   flex:0 0 auto;
-  font-size:11pt; font-weight:700; letter-spacing:0.04em;
-  line-height:1.15; margin:0 0 0.6mm;
+  font-size:15pt; font-weight:700; letter-spacing:0.04em;
+  line-height:1.15; margin:0 0 1mm;
 }
 .pr-fm-variant{
   flex:0 0 auto;
-  font-size:7pt; color:#444; margin:0 0 1.4mm; letter-spacing:0.02em;
+  font-size:9pt; color:#444; margin:0 0 3mm; letter-spacing:0.02em;
 }
 .pr-fm-fields{
   flex:0 0 auto;
-  text-align:left; margin:0 0 1.6mm;
+  text-align:left; margin:0 0 3mm;
 }
 .pr-fm-field{
   display:flex; align-items:flex-end; gap:1.5mm;
-  margin:0 0 1.2mm; font-size:8pt;
+  margin:0 0 2.2mm; font-size:10pt;
 }
 .pr-fm-lbl{
-  flex:0 0 18mm; font-weight:600; text-align:left;
+  flex:0 0 22mm; font-weight:600; text-align:left;
 }
 .pr-fm-line{
   flex:1 1 auto;
   border-bottom:0.6pt solid #222;
-  min-height:3.2mm;
+  min-height:5mm;
   line-height:1.1;
   padding:0 0.5mm 0.2mm;
   text-align:left;
-  font-size:8pt;
+  font-size:10pt;
 }
 .pr-fm-table{
   flex:1 1 auto;
@@ -20821,55 +20853,62 @@ html, body{
   min-height:0;
   border-collapse:collapse;
   table-layout:fixed;
-  font-size:8pt;
+  font-size:10pt;
   margin:0 auto;
 }
 .pr-fm-table th, .pr-fm-table td{
   border:0.5pt solid #222;
-  padding:0.9mm 1.1mm;
+  padding:1.2mm 1.6mm;
   line-height:1.15;
   vertical-align:middle;
 }
 .pr-fm-table th{
   background:#efefef;
   font-weight:600;
-  font-size:7.5pt;
+  font-size:9pt;
   text-align:center;
 }
 .pr-fm-meter{ text-align:left; width:68%; }
 .pr-fm-table-io .pr-fm-meter{ width:40%; }
 .pr-fm-table-io .pr-fm-reading{ width:30%; }
-.pr-fm-unit{ color:#555; font-weight:400; font-size:7pt; }
+.pr-fm-unit{ color:#555; font-weight:400; font-size:8.5pt; }
 .pr-fm-reading{
   text-align:center; width:32%;
   height:auto;
-  min-height:4.2mm;
+  min-height:7mm;
 }
+.pr-fm-xrow{ flex:0 0 auto; display:flex; gap:2mm; align-items:flex-end; margin:3mm 0 0; text-align:left; font-size:9.5pt; }
+.pr-fm-xrow span{ display:flex; align-items:flex-end; gap:1mm; flex:1 1 0; min-width:0; }
+.pr-fm-xrow i{ font-style:normal; font-weight:600; white-space:nowrap; }
+.pr-fm-xrow u{ flex:1 1 auto; min-width:7mm; border-bottom:0.6pt solid #222; height:5.6mm; text-decoration:none; }
+.pr-fm-xrow b{ font-weight:700; }
+.pr-fm-robs .pr-fm-fw{ flex:1.7 1 0; }
 .pr-fm-foot{
   flex:0 0 auto;
   margin-top:auto;
-  padding-top:1.2mm;
-  font-size:6.5pt;
+  padding-top:2mm;
+  font-size:8pt;
   color:#555;
   letter-spacing:0.02em;
 }
-/* All-meters (6 rows): same equal padding, stretch table to fill slip height, stay on one A4. */
+/* All-meters (6 rows): same equal padding, slightly tighter rows so the card still fits its quarter of the A4. */
 .pr-fm-dense{
   padding:4mm;
 }
-.pr-fm-dense .pr-fm-slip{ padding:2.6mm 2.8mm; }
-.pr-fm-dense .pr-fm-title{ font-size:10.5pt; margin:0 0 0.45mm; }
-.pr-fm-dense .pr-fm-variant{ font-size:6.8pt; margin:0 0 1mm; }
-.pr-fm-dense .pr-fm-fields{ margin:0 0 1.1mm; }
-.pr-fm-dense .pr-fm-field{ margin:0 0 0.85mm; font-size:7.5pt; gap:1.2mm; }
-.pr-fm-dense .pr-fm-lbl{ flex-basis:16mm; font-size:7pt; }
-.pr-fm-dense .pr-fm-line{ min-height:2.8mm; font-size:7.5pt; }
-.pr-fm-dense .pr-fm-table{ font-size:7.4pt; }
-.pr-fm-dense .pr-fm-table th{ font-size:7pt; padding:0.65mm 0.85mm; }
-.pr-fm-dense .pr-fm-table td{ padding:0.65mm 0.85mm; }
-.pr-fm-dense .pr-fm-reading{ min-height:5.2mm; height:auto; }
-.pr-fm-dense .pr-fm-unit{ font-size:6.4pt; }
-.pr-fm-dense .pr-fm-foot{ padding-top:1mm; font-size:6pt; }
+.pr-fm-dense .pr-fm-slip{ padding:4.5mm 5mm; }
+.pr-fm-dense .pr-fm-title{ font-size:14pt; margin:0 0 0.8mm; }
+.pr-fm-dense .pr-fm-variant{ font-size:8.5pt; margin:0 0 2.2mm; }
+.pr-fm-dense .pr-fm-fields{ margin:0 0 2.2mm; }
+.pr-fm-dense .pr-fm-field{ margin:0 0 1.6mm; font-size:9.5pt; gap:1.5mm; }
+.pr-fm-dense .pr-fm-lbl{ flex-basis:20mm; font-size:9.5pt; }
+.pr-fm-dense .pr-fm-line{ min-height:4.4mm; font-size:9.5pt; }
+.pr-fm-dense .pr-fm-table{ font-size:9.5pt; }
+.pr-fm-dense .pr-fm-table th{ font-size:9pt; padding:0.9mm 1.2mm; }
+.pr-fm-dense .pr-fm-table td{ padding:0.9mm 1.2mm; }
+.pr-fm-dense .pr-fm-reading{ min-height:6.2mm; height:auto; }
+.pr-fm-dense .pr-fm-unit{ font-size:8pt; }
+.pr-fm-dense .pr-fm-xrow{ margin-top:2.4mm; }
+.pr-fm-dense .pr-fm-foot{ padding-top:1.6mm; font-size:7.5pt; }
 @media print{
   html, body, .pr-fm-page{
     width:210mm !important; height:297mm !important;
@@ -20936,9 +20975,9 @@ function previewFlowmeterRecordSample(){
   const allPage = buildFlowmeterRecordPageHtml('all', { ...sampleOpts, sampleReadings: fillReadings('all') });
   const fuelPage = buildFlowmeterRecordPageHtml('fuel', { ...sampleOpts, sampleReadings: fillReadings('fuel') });
   const html = buildFlowmeterRecordPrintDocument(
-    `<div style="font:700 14px Calibri,sans-serif;text-align:center;margin:0 0 10px;color:#222">Sample — All meters + rev. counter (8 slips / A4)</div>`
+    `<div style="font:700 14px Calibri,sans-serif;text-align:center;margin:0 0 10px;color:#222">Sample — All meters + rev. counter (4 slips / A4)</div>`
     + allPage
-    + `<div style="font:700 14px Calibri,sans-serif;text-align:center;margin:18px 0 10px;color:#222">Sample — Fuel meters only (8 slips / A4)</div>`
+    + `<div style="font:700 14px Calibri,sans-serif;text-align:center;margin:18px 0 10px;color:#222">Sample — Fuel meters only (4 slips / A4)</div>`
     + fuelPage,
     { title: 'Flowmeter Card — Sample' }
   );
@@ -20963,6 +21002,14 @@ function ledMini(label, opts = {}){
   if (!label) return `<div class="pr-led-mini pr-led-spacer" aria-hidden="true"></div>`;
   const val = opts.value != null && opts.value !== '' ? escPrint(String(opts.value)) : '';
   return `<div class="pr-led-mini"><span class="pr-led-lbl">${escPrint(label)}</span><span class="pr-led-line"${ledCardAttrs(label, opts)}>${val}</span></div>`;
+}
+
+/** FW ROB line of the Log Entry Data Card: one line per fresh-water tank, marked with the tank's letter (P: S: ...). */
+function ledFwRobField(){
+  const ini = fwTankInitials();
+  if (!ini.length) return ledField('FW ROB m³', { key: 'fwRob:1', type: 'number' });
+  const parts = ini.map((c, i) => `<span class="pr-led-lbl">${escPrint(c)}:</span><span class="pr-led-line"${ledCardAttrs('FW ROB ' + c, { key: 'fwRob:' + (i + 1), type: 'number' })}></span>`).join('');
+  return `<div class="pr-led-field pr-led-wide"><span class="pr-led-lbl">FW ROB m³</span>${parts}</div>`;
 }
 
 /**
@@ -21034,10 +21081,11 @@ function buildLogEntryDataHalfHtml(){
           ${ledMini('Wind state', { key: 'windBft' })}
           ${ledMini('Sea state', { key: 'seaState', type: 'text' })}
         </div>
-        <div class="pr-led-grid3" style="margin-top:1mm">
+        <div class="pr-led-grid4" style="margin-top:1mm">
           ${ledMini('E/R °C', { key: 'erTemp' })}
-          ${ledMini('S/T °C', { key: 'stTemp' })}
           ${ledMini('S/W °C', { key: 'seaTemp' })}
+          ${ledMini('S/T °C', { key: 'stTemp' })}
+          ${ledMini('Fuel °C', { key: 'fuelTemp' })}
         </div>
 
         <div class="pr-led-sec">Flowmeters &amp; counters</div>
@@ -21063,18 +21111,16 @@ function buildLogEntryDataHalfHtml(){
               <tbody>${turboRows}</tbody>
             </table>
 
-            <div class="pr-led-sec">Main engine — scav / cooler / fuel</div>
+            <div class="pr-led-sec">Main engine — scavenge / lube oil / air cooler</div>
             <div class="pr-led-grid2">
-              ${ledMini('Scav temp', { key: 'scavTemp' })}
-              ${ledMini('Scav press', { key: 'scavPress' })}
-              ${ledMini('AC in °C', { key: 'acIn' })}
-              ${ledMini('AC out °C', { key: 'acOut' })}
+              ${ledMini('Scavenge (°C)', { key: 'scavTemp' })}
+              ${ledMini('Scavenge press', { key: 'scavPress' })}
+              ${ledMini('M/E LO (°C)', { key: 'meLoTemp' })}
+              ${ledMini('M/E LO press', { key: 'meLoPress' })}
+              ${ledMini('Air cooler in °C', { key: 'acIn' })}
+              ${ledMini('Air cooler out °C', { key: 'acOut' })}
               ${ledMini('Press diff', { key: 'pressDiff' })}
-              ${ledMini('')}
-              ${ledMini('Fuel temp', { key: 'fuelTemp' })}
               ${ledMini('Pump mark', { key: 'pumpMark' })}
-              ${ledMini('ME LO temp', { key: 'meLoTemp' })}
-              ${ledMini('ME LO press', { key: 'meLoPress' })}
             </div>
           </div>
           <div>
@@ -21096,7 +21142,7 @@ function buildLogEntryDataHalfHtml(){
               ${ledMini('Sludge ROB m³', { key: 'sludgeRob' })}
             </div>
             <div class="pr-led-grid1" style="margin-top:1mm">
-              ${ledField('FW ROB m³', { key: 'fwRob', type: 'pair' })}
+              ${ledFwRobField()}
             </div>
           </div>
         </div>
@@ -21980,15 +22026,15 @@ function openReportEditor(entryId){
       <div class="unit-box">
         <h3>Cyl ${n}</h3>
         <div class="field"><label>Pump Rack</label><input type="number" step="0.1" id="rep_pumpRack${n}"></div>
-        <div class="field"><label>Exhaust Temp (°C)</label><input type="number" step="0.1" id="rep_exhaust${n}"></div>
+        <div class="field"><label>Exhaust (°C)</label><input type="number" step="0.1" id="rep_exhaust${n}"></div>
       </div>`; }).join('');
     const turboBox = document.getElementById('reportTurboFields');
     const turboN = turboCount();
     turboBox.innerHTML = Array.from({length:turboN}, (_,i)=>{ const n=i+1; return `
       <div class="unit-box">
         <h3>T/C #${n}</h3>
-        <div class="field"><label>In Temp (°C)</label><input type="number" step="0.1" id="rep_t${n}in"></div>
-        <div class="field"><label>Out Temp (°C)</label><input type="number" step="0.1" id="rep_t${n}out"></div>
+        <div class="field"><label>In (°C)</label><input type="number" step="0.1" id="rep_t${n}in"></div>
+        <div class="field"><label>Out (°C)</label><input type="number" step="0.1" id="rep_t${n}out"></div>
         <div class="field"><label>RPM</label><input type="number" step="1" id="rep_t${n}rpm"></div>
       </div>`; }).join('');
   } else {
@@ -25383,7 +25429,7 @@ function openVoyageSummary(entryId){
       return `<div class="unit-box"><h3>Cyl ${n}</h3>
         <p class="unit-note">Pump rack and exhaust temperature for this cylinder.</p>
         <div class="field"><label>Pump Rack</label><input type="number" step="0.1" id="vs_pumpRack${n}" value="${(r.pumpRack && r.pumpRack[i]!=null)?r.pumpRack[i]:''}"></div>
-        <div class="field"><label>Exhaust Temp (°C)</label><input type="number" step="0.1" id="vs_exhaust${n}" value="${(r.exhaustTemp && r.exhaustTemp[i]!=null)?r.exhaustTemp[i]:''}"></div>
+        <div class="field"><label>Exhaust (°C)</label><input type="number" step="0.1" id="vs_exhaust${n}" value="${(r.exhaustTemp && r.exhaustTemp[i]!=null)?r.exhaustTemp[i]:''}"></div>
       </div>`;
     }).join('');
     const turboN = turboCount();
@@ -25398,8 +25444,8 @@ function openVoyageSummary(entryId){
       const t = turbos[i] || {};
       return `<div class="unit-box vs-tc-box"><h3>T/C #${n}</h3>
         <p class="unit-note">Turbocharger temperatures and speed for this unit.</p>
-        <div class="field"><label>In Temp (°C)</label><input type="number" step="0.1" id="vs_t${n}in" value="${t.in??''}"></div>
-        <div class="field"><label>Out Temp (°C)</label><input type="number" step="0.1" id="vs_t${n}out" value="${t.out??''}"></div>
+        <div class="field"><label>In (°C)</label><input type="number" step="0.1" id="vs_t${n}in" value="${t.in??''}"></div>
+        <div class="field"><label>Out (°C)</label><input type="number" step="0.1" id="vs_t${n}out" value="${t.out??''}"></div>
         <div class="field"><label>RPM</label><input type="number" step="1" id="vs_t${n}rpm" value="${t.rpm??''}"></div>
       </div>`;
     }).join('');
@@ -29659,7 +29705,7 @@ const LogCardCapture = (() => {
   }
 
   /* The log form takes the watch and the meters. Everything else belongs to an entry's Voyage Summary. */
-  const isLogKey = (key) => key === 'datetime' || key === 'operation' || key === 'fwRob' || /^fm:/.test(key);
+  const isLogKey = (key) => key === 'datetime' || key === 'operation' || key === 'fwRob' || /^fwRob:\d+$/.test(key) || /^fm:/.test(key);
   const RANGES = {
     dist: [0, 600], windBft: [0, 12], seaState: [0, 9], erTemp: [10, 70], stTemp: [10, 90], seaTemp: [-2, 36],
     scavTemp: [10, 80], scavPress: [0, 5], acIn: [20, 250], acOut: [20, 100], pressDiff: [0, 2], fuelTemp: [20, 160],
@@ -29673,6 +29719,7 @@ const LogCardCapture = (() => {
     if (/^t:\d+:in$/.test(key)) return [100, 700];
     if (/^t:\d+:out$/.test(key)) return [100, 600];
     if (/^t:\d+:rpm$/.test(key)) return [1000, 40000];
+    if (/^fwRob:\d+$/.test(key)) return [0, 2000];
     if (/^ge:\d+:svc$/.test(key)) return [0, 24.5];
     if (/^ge:\d+:hrs$/.test(key)) return [0, 500000];
     if (/^ge:\d+:kw$/.test(key)) return [0, 5000];
@@ -29694,6 +29741,16 @@ const LogCardCapture = (() => {
       if (key === 'datetime' || !wantKey(key)) return;
       const raw = result.fields[key];
       if (raw === '' || raw == null) return;
+      let fwm;
+      if ((fwm = /^fwRob:(\d+)$/.exec(key))) {
+        /* one line per fresh-water tank (P: S:), in the order of the tanks */
+        const idx = Number(fwm[1]) - 1, v = num(raw);
+        const tankBoxes = Array.from(document.querySelectorAll('#inFwTankRobFields input[data-fw-tank]'));
+        if (v === '') return;
+        if (tankBoxes.length) { if (tankBoxes[idx]) { setInput(tankBoxes[idx].id, v); filled.push(key); } else missing.push('FW ROB tank ' + (idx + 1) + ' (no such tank)'); }
+        else if (idx === 0 && setInput('in_fwRob', v)) filled.push(key); else missing.push(key);
+        return;
+      }
       if (key === 'fwRob') {
         /* 112/111: the two fresh-water tanks, kept apart by a slash. One number is the one tank (or the first). */
         const parts = String(raw).split('/').map((x) => num(x)).filter((x) => x !== '');
