@@ -18,7 +18,7 @@ const TankCardCapture = (() => {
 
   /**
    * Bunker Monitoring: each tank's sounding goes into that tank's row in the plan, the way typing it would.
-   * A tank that is not in the plan is left out. A card that says Ullage for a tank the plan reads by Dip (or the
+   * A tank that is not in the plan is left out. A card that says Ullage for a tank the plan reads by Innage (or the
    * other way round) is not used for that tank: the plan reads every tank one way, and a reading in the other
    * sense would be wrong by metres.
    */

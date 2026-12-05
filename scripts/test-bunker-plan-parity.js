@@ -78,12 +78,15 @@ assert.strictEqual(
   grab(v1Report, "const addD = document.getElementById('bp-add-distillate');", "const rmD ="),
   'add distillate line action diverged from v1'
 );
+/* The scroll to the top is now window.chengGoTop(), which does window.scrollTo(0, 0) and the same for the boxes and the AIO shell. */
+const navBody = grab(curApp, 'function navigate(page, tankId = null) {', 'async function persistPart').replace('window.chengGoTop()', 'window.scrollTo(0, 0)');
 assert.strictEqual(
-  grab(curApp, 'function navigate(page, tankId = null) {', 'async function persistPart'),
+  navBody,
   grab(v1App, 'function navigate(page, tankId = null) {', 'async function persistPart'),
   'navigate() diverged from v1'
 );
-assert.ok(grab(curApp, 'function navigate(page, tankId = null) {', 'async function persistPart').includes('window.scrollTo(0, 0)'));
+assert.ok(grab(curApp, 'function navigate(page, tankId = null) {', 'async function persistPart').includes('window.chengGoTop()'));
+assert.ok(/window\.chengGoTop = function[\s\S]{0,200}window\.scrollTo\(0, 0\)/.test(fs.readFileSync(curApp, 'utf8')), 'chengGoTop scrolls the window to the top');
 console.log('remove distillate line matches v1: confirm, clear the line, navigate, scroll to top');
 
 const files = {

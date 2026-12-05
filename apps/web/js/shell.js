@@ -1152,6 +1152,13 @@
   window.addEventListener('message', (e) => {
     const d = e && e.data;
     if (!d || typeof d !== 'object') return;
+    if (d.type === 'cheng-scroll-top') {
+      try {
+        window.scrollTo(0, 0);
+        [document.scrollingElement, document.documentElement, document.body].forEach((el) => { if (el) el.scrollTop = 0; });
+        document.querySelectorAll('.main, #main').forEach((el) => { el.scrollTop = 0; });
+      } catch { /* ignore */ }
+    }
     if (d.type === 'chengpro-navigate' && d.module) {
       navigate(String(d.module));
     }

@@ -17387,7 +17387,7 @@ function ecaSetStep(n, opts){
     if (!_changeoverLogUi && typeof renderChangeoverLog === 'function') renderChangeoverLog();
     if (_changeoverLogUi) _changeoverLogUi.setView(n === 4 ? 'reports' : 'record');
   }
-  if (!(opts && opts.quiet)){ try{ document.getElementById('ecaSteps').scrollIntoView({ block: 'start', behavior: 'smooth' }); }catch(_e){} }
+  if (!(opts && opts.quiet)){ window.chengGoTop && window.chengGoTop(); }
 }
 document.getElementById('btnCoCalc')?.addEventListener('click', () => { if (_lastChangeover) ecaSetStep(2); });
 document.getElementById('btnCoEu')?.addEventListener('click', () => { if (_lastCoEu) ecaSetStep(2); });
@@ -18937,7 +18937,7 @@ function spSetTab(n, opts){
     const on = b.dataset.sptab === n; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   if (n === '4') renderReqOutTab();
-  if (!(opts && opts.quiet)){ try{ document.getElementById('spTabs').scrollIntoView({ block: 'start', behavior: 'smooth' }); }catch(_e){} }
+  if (!(opts && opts.quiet)){ window.chengGoTop && window.chengGoTop(); }
 }
 /* One search and one sort for the lists of tabs 2 and 3 (what is typed in one shows in the other). */
 function reqViewState(){
@@ -19606,7 +19606,7 @@ function showTrendTab(id){
 }
 (function bindTrends(){
   { let tab = 'glance'; try { tab = localStorage.getItem('chengTrendTab') || 'glance'; } catch (_e) {}
-    document.getElementById('trSubtabs')?.addEventListener('click', e => { const b = e.target.closest('[data-trtab]'); if (b) showTrendTab(b.dataset.trtab); });
+    document.getElementById('trSubtabs')?.addEventListener('click', e => { const b = e.target.closest('[data-trtab]'); if (b){ showTrendTab(b.dataset.trtab); window.chengGoTop && window.chengGoTop(); } });
     showTrendTab(tab); }
   ['trView', 'trRange', 'trBasis', 'trSeaOnly', 'trCmpMode', 'trCmpA', 'trCmpB'].forEach(id => document.getElementById(id)?.addEventListener('change', renderTrends));
   ['trWkFrom', 'trWkTo'].forEach(id => document.getElementById(id)?.addEventListener('change', () => {
@@ -30241,7 +30241,7 @@ function esSetStep(n, opts){
   try { localStorage.setItem(esStepKey(), String(n)); } catch (_) { /* storage blocked */ }
   esRender();
   if (!(opts && opts.quiet)){
-    try { document.getElementById('entrySteps').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (_) {}
+    window.chengGoTop && window.chengGoTop();
     esScheduleAutosave();
   }
 }
@@ -41936,7 +41936,7 @@ function askText(opts){
       bar.querySelector('.orb-steps-label').textContent = 'Step ' + n + ' of 3 — ' + names[n - 1];
       bar.querySelector('[data-ostep-go="-1"]').disabled = n === 1;
       bar.querySelector('[data-ostep-go="1"]').disabled = n === 3;
-      if (phone()) w.scrollIntoView({ block: 'start' });
+      window.chengGoTop && window.chengGoTop();
     };
     bar.addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-ostep-go]');
@@ -42107,6 +42107,18 @@ function askText(opts){
   later();
   window.alignFields = run;
 })();
+</script>
+<script>
+/* Every next / back / step / tab change lands at the top of the page. The page scrolls in more than one place (the document,
+   a .main box, and the ChEng AIO shell that holds this page in a frame), so all of them are put at the top. */
+window.chengGoTop = function(){
+  try{
+    window.scrollTo(0, 0);
+    [document.scrollingElement, document.documentElement, document.body].forEach(function(e){ if (e) e.scrollTop = 0; });
+    document.querySelectorAll('.main, #main, .app-main').forEach(function(e){ e.scrollTop = 0; });
+    if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'cheng-scroll-top' }, '*');
+  }catch(_e){}
+};
 </script>
 <link rel="stylesheet" href="/css/station-pages.css">
 <script src="noon-steps.js"></script>

@@ -813,7 +813,7 @@ window.ChengProAboutGuide = (function () {
         'Take the photo with the card flat, in good light, with all four black squares in the picture. One card half at a time. If the squares are not found, drag the four circles onto them.',
         'Check the list. Each line shows the cut-out of what was written next to what was read. Orange lines were hard to read or look wrong (for example a decimal point that was missed), so check those first. Correct anything, then press Use these values.',
         'On New Log Entry the date and time, the flowmeter readings, the rev counter and the fresh water ROB are filled. Save the entry, then open its Voyage Summary, press Capture from photo and Use the card read earlier to fill the temperatures, cylinders, turbochargers, auxiliaries, bilge and sludge.',
-        'On Bunkering Plan each tank\'s sounding goes into that tank\'s row. A tank that is not in the plan is left out, and so is a tank whose card says Ullage when the plan reads it by Dip (or the other way round).',
+        'On Bunkering Plan each tank\'s sounding goes into that tank\'s row. A tank that is not in the plan is left out, and so is a tank whose card says Ullage when the plan reads it by Innage (or the other way round).',
         'If a value looks wrong after it is filled in, correct it on the page the way you always do.'
       ],
       buttons: [
@@ -1568,7 +1568,7 @@ window.ChengProAboutGuide = (function () {
      (for example "calorific" finds LCV) are matched too. When no topic has all the words, the closest ones are shown. */
   const SYNONYMS = {
     lcv: 'calorific heating value energy net specific energy mj/kg kj/kg sfoc', sulphur: 'sulfur s% sox', sulfur: 'sulphur', bdn: 'bunker delivery note',
-    blend: 'mix mixed mixing', ullage: 'dip sounding', sounding: 'ullage dip', empty: 'low run out estimate estimated',
+    blend: 'mix mixed mixing', ullage: 'dip innage sounding', sounding: 'ullage dip innage', empty: 'low run out estimate estimated',
     receipt: 'bunker delivery received receipts', interpolation: 'interpolate table book correction trim heel',
     eca: 'seca emission control area changeover', seca: 'eca', 'mt/hr': 'consumption rate hourly', rob: 'remaining on board stock',
     backup: 'restore export save', delete: 'remove erase', edit: 'change correct amend fix', correct: 'edit fix amend change',

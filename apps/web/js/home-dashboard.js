@@ -589,7 +589,7 @@
   /** Dip 0 is empty; ullage 0 is full. Stored fillPercent is often the ullage answer. */
   function fillPercentFromSounding(method, reading, volume, capacity, stored) {
     const m = String(method || '').toLowerCase();
-    const dip = /dip|sound|depth/.test(m);
+    const dip = /dip|innage|sound|depth/.test(m);
     const r = reading === '' || reading == null ? null : Number(reading);
     if (r === 0 && Number.isFinite(r)) {
       if (dip) return 0;
@@ -653,7 +653,7 @@
       let wt = fromReading.wt;
       let volumePercent = null;
       if (Number(reading) === 0 && Number.isFinite(Number(reading))) {
-        if (/dip|sound|depth/i.test(String(method))) {
+        if (/dip|innage|sound|depth/i.test(String(method))) {
           vol = 0;
           if (wt == null) wt = 0;
           volumePercent = 0;

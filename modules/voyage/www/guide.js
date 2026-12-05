@@ -1028,7 +1028,7 @@
      (for example "calorific" finds LCV) are matched too. When no topic has all the words, the closest ones are shown. */
   const SYNONYMS = {
     lcv: 'calorific heating value energy net specific energy mj/kg kj/kg sfoc', sulphur: 'sulfur s% sox', sulfur: 'sulphur', bdn: 'bunker delivery note',
-    blend: 'mix mixed mixing', ullage: 'dip sounding', sounding: 'ullage dip', empty: 'low run out estimate estimated',
+    blend: 'mix mixed mixing', ullage: 'dip innage sounding', sounding: 'ullage dip innage', empty: 'low run out estimate estimated',
     receipt: 'bunker delivery received receipts', interpolation: 'interpolate table book correction trim heel',
     eca: 'seca emission control area changeover', seca: 'eca', 'mt/hr': 'consumption rate hourly', rob: 'remaining on board stock',
     backup: 'restore export save', delete: 'remove erase', edit: 'change correct amend fix', correct: 'edit fix amend change',

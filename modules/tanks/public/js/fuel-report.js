@@ -334,7 +334,7 @@ const FuelReport = (() => {
     if (back) back.hidden = step === 1;
     if (next) { next.hidden = step === FR_STEPS.length; next.textContent = step < FR_STEPS.length ? 'Next: ' + FR_STEPS[step].label + ' ›' : ''; }
     if (step === 4) { const h = wrap.querySelector('#fr-history-panel details'); if (h) h.open = true; }
-    if (scroll) { try { wrap.scrollIntoView({ block: 'start' }); } catch (_e) { /* older browsers */ } }
+    if (scroll) { if (window.chengGoTop) window.chengGoTop(); else { try { wrap.scrollIntoView({ block: 'start' }); } catch (_e) { /* older browsers */ } } }
   }
 
   async function render(main) {
@@ -1886,7 +1886,7 @@ const FuelReport = (() => {
         <tbody>
           <tr><td class="fr-print-name">Mean draft</td><td>(draft fwd + draft aft) ÷ 2</td><td>Report header</td></tr>
           <tr><td class="fr-print-name">Trim</td><td>draft fwd − draft aft; positive is down by the bow (the book's TRIM BY STEM columns), negative down by the stern</td><td>Report header</td></tr>
-          <tr><td class="fr-print-name">Dip ↔ ullage</td><td>reading on table scale = sounding-pipe height − reading</td><td>Setup sheet</td></tr>
+          <tr><td class="fr-print-name">Innage ↔ ullage</td><td>reading on table scale = sounding-pipe height − reading</td><td>Setup sheet</td></tr>
           <tr><td class="fr-print-name">Trim correction</td><td>double interpolation on sounding × trim grid ÷ correction divisor</td><td>Tank calibration table</td></tr>
           <tr><td class="fr-print-name">Heel correction</td><td>double interpolation on corrected sounding × heel grid ÷ correction divisor</td><td>Tank calibration table</td></tr>
           <tr><td class="fr-print-name">Observed volume</td><td>volume curve / trim-volume grid at the corrected sounding</td><td>Tank calibration table</td></tr>

@@ -126,6 +126,12 @@ function sparesSame(name, text) {
   return text;
 }
 
+/* Wording changed on purpose since v1 (the new text, then the v1 text it replaces). Anything else that drifts still fails. */
+const INTENDED = [
+  ['Innage ↔ ullage', 'Dip ↔ ullage'],
+];
+function intended(text) { return INTENDED.reduce((t, [now, v1]) => t.split(now).join(v1), text); }
+
 for (const [label, rel] of PAIRS) {
   const { now, old } = pair(rel);
   const names = [...new Set([...now.keys(), ...old.keys()])].sort();
@@ -136,7 +142,7 @@ for (const [label, rel] of PAIRS) {
       printCssOk(now.get(name));
       continue;
     }
-    assert.strictEqual(norm(sparesSame(name, now.get(name))), norm(old.get(name)), label + ' ' + name + ' print markup drifted from v1');
+    assert.strictEqual(norm(intended(sparesSame(name, now.get(name)))), norm(old.get(name)), label + ' ' + name + ' print markup drifted from v1');
   }
   console.log(label + ': ' + names.length + ' print builders match v1');
 }
@@ -144,7 +150,7 @@ for (const [label, rel] of PAIRS) {
 for (const [label, rel, name] of SHEETS) {
   const { now, old } = pair(rel);
   assert.ok(now.has(name) && old.has(name), label + ' (' + name + ') is not in both trees');
-  assert.strictEqual(norm(sparesSame(name, now.get(name))), norm(old.get(name)), label + ' does not match v1');
+  assert.strictEqual(norm(intended(sparesSame(name, now.get(name)))), norm(old.get(name)), label + ' does not match v1');
   console.log('printout ' + label + ': match');
 }
 
