@@ -1,7 +1,7 @@
 /**
  * Grouped menu.
  *
- * The sidebar and the More sheet list 46 destinations. They are folded into nine groups; one group is open at a time, and
+ * The sidebar and the More sheet list 47 destinations. They are folded into nine groups; one group is open at a time, and
  * the group that holds the page on screen opens by itself. A short "Daily" strip under Home repeats the four pages used
  * most on watch. The buttons themselves are the ones shell.js already wired (they are moved, not copied), so every click,
  * licence rule and "active" state keeps working. The Daily strip holds proxies that click the real button.
@@ -24,7 +24,7 @@
       'bunkerplan', 'bunkeringplan'] },
     { id: 'compliance', label: 'Compliance', keys: [
       'ce-rob', 'ce-alerts', 'ce-summary', 'ce-inspect', 'eorb', 'eca'] },
-    { id: 'engine', label: 'Engine & ship', keys: ['performance', 'spares', 'notes'] },
+    { id: 'engine', label: 'Engine & ship', keys: ['performance', 'spares', 'converter', 'notes'] },
     { id: 'setup', label: 'Setup', keys: [
       'vessel', 'voyage:voyagesetup', 'voyage:shipsetup', 'voyage:setup', 'tanks:add-tank', 'tanks:calibration'] },
     { id: 'reference', label: 'Reference & help', keys: [

@@ -332,26 +332,48 @@
       ]
     },
     {
-      group: 'Spares',
-      q: 'How do I keep a requisition?',
-      purpose: 'Spares is the requisition log for this ship. A line is a spare requisition or a store requisition. It stays on Sent while the status is Sent, For follow up, or For receiving. Mark it Received and it moves to the Received list. The photo or PDF stays with the line on this device.',
+      group: 'Cards',
+      q: 'What do the printed Flowmeter Card and Log Entry Data Card look like?',
+      purpose: 'The cards are blank forms for the watchkeeper. The Flowmeter Card is printed four to an A4 (two by two): cut on the dashed lines and all four pieces are the same size. It has the flowmeters, a line of E/R, S/W, S/T and Fuel in (°C), and a line of Bilge ROB, Sludge ROB and FW ROB. The FW ROB line has one box for each fresh-water tank, marked with the tank letter from Vessel Data (P: S: for port and starboard). The Log Entry Data Card is A4 landscape with two copies: E/R, S/W, S/T and Fuel in one row, the scavenge, M/E LO and air cooler readings in two columns, and the same FW ROB line.',
       steps: [
-        'Open Spares.',
-        'Under Requisition, choose Spare requisition or Store requisition, the status, the sent date, and the description.',
-        'Set the receive date when the status is Received.',
-        'Attach a PDF or photo, or Take picture. Press Save requisition.',
-        'Sent, For follow up, and For receiving stay on the Sent list. Received moves the line to the Received list.'
+        'Open Reports. For the Flowmeter Card press Print All Meters + Rev. Counter (at sea, manoeuvring) or Print Fuel Meters Only (at port); Show Sample looks at it first. For the Log Entry Data Card press Print Blank Form or Preview Blank Form.',
+        'Set the tank names in Vessel Data (fresh-water tanks) so that the letters on the card are the right ones.',
+        'After the watch, copy the figures into Log Entry. Capture from photo reads the Log Entry Data Card for you.'
+      ],
+      buttons: [
+        'Print All Meters + Rev. Counter / Print Fuel Meters Only — the Flowmeter Card, four to an A4',
+        'Show Sample — the Flowmeter Card on screen without printing',
+        'Print Blank Form (A4 Landscape ÷2) — the Log Entry Data Card, two copies on one A4 sheet',
+        'Preview Blank Form — the Log Entry Data Card on screen'
+      ],
+      undo: [
+        'A card printed with the wrong tank letters: correct the tank names in Vessel Data and print again.'
+      ]
+    },
+    {
+      group: 'Spares',
+      q: 'How do I keep, receive and print requisitions?',
+      purpose: 'Spares has four tabs. 1 Requisition data is the form. 2 Status lists what is still Sent and what is Received. 3 Receiving queue receives several lines together with one port and one date. 4 Print & saved prints or saves a summary of the lists. A line stays on the Sent list while its status is Sent, For follow up or For receiving; Received moves it to the Received list. The photo or PDF stays with the line on this device.',
+      steps: [
+        'Open Spares. On tab 1 choose Spare requisition or Store requisition, the status, the sent date and the description. Attach a PDF or photo, or Take picture, and press Save requisition.',
+        'Tab 2: search the lists by description, date sent or received, or port, and sort by date or description. Edit opens the line in a pop-up over the list: Save, Cancel, Escape or a tap outside closes it and you stay where you were.',
+        'Lines that arrived together: tick them on tab 3 and press Add ticked to queue. Type the port and the receiving date once, then press Mark the queue as received. Every line in the queue gets that port and date.',
+        'A port or date written wrongly on several received lines: on tab 2 tick them (or pick a received date to tick them all) and press Edit ticked. What you leave empty stays as it is on each line.',
+        'Tab 4: choose which list to print, give the summary a name if you want to keep it, and press Print summary or Save this summary. Saved summaries can be viewed and printed again.'
       ],
       buttons: [
         'Save requisition — stores the request and its files',
-        'Cancel edit — drops an edit in progress',
         'Take picture — a photo of the papers',
-        'Edit — opens that line in the form',
+        'Edit — opens that line in a pop-up over the list',
+        'Add ticked to queue / Mark the queue as received / Empty the queue — the receiving queue on tab 3',
+        'Edit ticked — changes the port or date of the ticked received lines together',
+        'Print summary / Save this summary — tab 4',
         'Delete — removes the line and its files after you confirm'
       ],
       undo: [
-        'A wrong description still in the form: press Cancel edit, or change the text before Save requisition.',
-        'Marked Received too early: open it, set Sent, For follow up, or For receiving, and save. It returns to the Sent list.',
+        'A wrong description in the pop-up: press Cancel (or Escape) and nothing is changed.',
+        'Marked Received too early: open it, set Sent, For follow up or For receiving, and save. It returns to the Sent list.',
+        'A line put in the queue by mistake: Empty the queue, or tick fewer lines and add again.',
         'A requisition that should not exist: delete it. The program asks you to confirm. The line and its files leave this device.'
       ]
     },

@@ -40,7 +40,7 @@ const sidebar = keysIn(/<button[^>]*class="nav-item[^"]*"[^>]*>/g);
 const sheet = [...new Set(keysIn(/<button[^>]*class="bn-more-item[^"]*"[^>]*>/g))];
 const grouped = [].concat(...menu.GROUPS.map((g) => g.keys));
 
-check('sidebar has the 44 destinations', sidebar.length === 44, String(sidebar.length));
+check('sidebar has the 45 destinations', sidebar.length === 45, String(sidebar.length));
 check('no page is in two groups', new Set(grouped).size === grouped.length,
   grouped.filter((k, i) => grouped.indexOf(k) !== i).join(', '));
 check('every sidebar button is in a group', sidebar.every((k) => grouped.includes(k)),

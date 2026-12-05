@@ -133,6 +133,10 @@ window.ChengProModules.about = {
             <p>Watch or voyage performance between two times — distance, slip, consumption, and engine run hours from the figures you already keep.</p>
           </article>
           <article>
+            <h3>Converter</h3>
+            <p>Units in tabs (length, pressure, temperature, distance, volume and more), the formulas the program uses (slip, engine speed and distance, % MCR, SFOC, ullage and innage...), and seafarer reference tables. Works offline.</p>
+          </article>
+          <article>
             <h3>License</h3>
             <p>Email + key activation, Android/Windows seats, pairing, and seat transfer. Office issues keys from <code>/license-admin</code>.</p>
           </article>
