@@ -73,7 +73,7 @@ window.ChengProModules.performance = {
               <div class="field"><label>Specific gravity / dens. @15°C</label><input name="density15" type="number" step="0.0001" inputmode="decimal" placeholder="0.991 or 991"></div>
               <div class="field"><label>Fuel type</label>
                 <select name="fuelType"><option value="">—</option><option>HFO</option><option>LSFO</option><option>VLSFO</option><option>MDO/MGO</option><option>LSMGO</option></select></div>
-              <div class="field"><label>Fuel temperature (°C)</label><input name="tempC" type="number" step="0.1" inputmode="decimal"></div>`)}
+              <div class="field"><label>Fuel (°C)</label><input name="tempC" type="number" step="0.1" inputmode="decimal"></div>`)}
             ${calcCard('cyl-rpm', 'M/E Cylinder Oil by RPM', 'Cylinder oil from RPM, runtime, SG and g/kW·h feed rate.', 'Cyl. Oil by RPM', `
               <div class="field"><label>M/E RPM</label><input name="rpm" type="number" step="0.1" inputmode="decimal"></div>
               <div class="field"><label>Runtime (h)</label><input name="hours" type="number" step="0.01" inputmode="decimal"></div>

@@ -59,7 +59,7 @@ const TankSoundingCard = (() => {
           + `<label class="pr-tsc-chk${depthChk}"><span class="pr-tsc-box" data-card-box="depth:${tid}" data-card-label="Depth" data-card-group="${tname}"></span> Depth</label>`
           + `</td>`
           + `<td class="pr-tsc-cm" data-card-field="cm:${tid}" data-card-type="number" data-card-label="Sounding (cm)" data-card-group="${tname}">${esc(val)}</td>`
-          + `<td class="pr-tsc-temp" data-card-field="temp:${tid}" data-card-type="number" data-card-label="Temp (°C)" data-card-group="${tname}">${esc(temp)}</td></tr>`;
+          + `<td class="pr-tsc-temp" data-card-field="temp:${tid}" data-card-type="number" data-card-label="(°C)" data-card-group="${tname}">${esc(temp)}</td></tr>`;
       }).join('')
       : `<tr><td class="pr-tsc-tank pr-tsc-empty" colspan="4">No fuel oil tanks in vessel database</td></tr>`;
 
@@ -90,14 +90,14 @@ const TankSoundingCard = (() => {
             <div class="pr-tsc-field"><span class="pr-tsc-lbl">Trim</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="trim" data-card-type="number" data-card-label="Trim">${trimVal}</span></div>
           </div>
           <div class="pr-tsc-grid2">
-            <div class="pr-tsc-field"><span class="pr-tsc-lbl">Sea Temp (°C)</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="sea" data-card-type="number" data-card-label="Sea temp (°C)">${seaVal}</span></div>
-            <div class="pr-tsc-field"><span class="pr-tsc-lbl">E/R Temp (°C)</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="er" data-card-type="number" data-card-label="E/R temp (°C)">${erVal}</span></div>
+            <div class="pr-tsc-field"><span class="pr-tsc-lbl">Sea (°C)</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="sea" data-card-type="number" data-card-label="Sea (°C)">${seaVal}</span></div>
+            <div class="pr-tsc-field"><span class="pr-tsc-lbl">E/R (°C)</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="er" data-card-type="number" data-card-label="E/R (°C)">${erVal}</span></div>
           </div>
         </div>
 
         <div class="pr-tsc-table-wrap">
           <table class="pr-tsc-table">
-            <thead><tr><th>Tank</th><th>Method</th><th>Sounding (cm)</th><th>Temp (°C)</th></tr></thead>
+            <thead><tr><th>Tank</th><th>Method</th><th>Sounding (cm)</th><th>(°C)</th></tr></thead>
             <tbody>${tankRows}</tbody>
           </table>
         </div>
