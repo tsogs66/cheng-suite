@@ -79,11 +79,11 @@ srv.listen(0, async () => {
   await t.keyboard.press('Tab'); await t.waitForTimeout(700);
   ck('Next from Density opens the date/time picker instead of closing the keypad', await t.evaluate(() => !!document.querySelector('.ccp-overlay')), true);
   await t.keyboard.press('Escape'); await t.waitForTimeout(500);
-  ck('and when it closes the field after it has the focus', await t.evaluate(() => document.activeElement && document.activeElement.id), 'co_margin');
+  ck('and when it closes the field after it has the focus', await t.evaluate(() => document.activeElement && document.activeElement.id), 'co_ecaLatDeg');
   await t.evaluate(() => { const e = document.getElementById('co_density'); e.focus(); }); await t.waitForTimeout(900);
   await t.keyboard.press('Tab'); await t.waitForTimeout(700);
   await t.evaluate(() => document.querySelector('[data-ccp-cancel]').click()); await t.waitForTimeout(500);
-  ck('also when the picker is closed with its own button', await t.evaluate(() => document.activeElement && document.activeElement.id), 'co_margin');
+  ck('also when the picker is closed with its own button', await t.evaluate(() => document.activeElement && document.activeElement.id), 'co_ecaLatDeg');
   ck('no page errors on the touch screen', errs, []);
   await b.close(); srv.close(); console.log(fails ? fails + ' FAILED' : 'eca steps e2e: all ok'); process.exit(fails ? 1 : 0);
 });
