@@ -32,8 +32,8 @@ check('flowmeter all-meters dense single-page', HTML.includes('pr-fm-dense') && 
 check('flowmeter slips stretch to maximize meter height', /pr-fm-slip-inner\{[\s\S]{0,220}flex-direction:column/.test(HTML) && /pr-fm-table\{[\s\S]{0,180}flex:1 1 auto/.test(HTML) && /pr-fm-foot\{[\s\S]{0,120}margin-top:auto/.test(HTML));
 check('flowmeter all-meters keeps equal page/slip padding', /\.pr-fm-dense\{[\s\S]{0,80}padding:4mm/.test(HTML) && /\.pr-fm-dense \.pr-fm-slip\{ padding:4\.5mm 5mm/.test(HTML));
 check('flowmeter all-meters reading cells grow with space', /\.pr-fm-dense \.pr-fm-reading\{ min-height:6\.2mm; height:auto/.test(HTML));
-check('flowmeter card has the temperature line (E/R, S/W, S/T, Fuel)', /pr-fm-temps[\s\S]{0,260}E\/R °C[\s\S]{0,80}S\/W °C[\s\S]{0,80}S\/T °C[\s\S]{0,80}Fuel °C/.test(HTML));
-check('flowmeter card has the ROB line (bilge, sludge, FW with tank letters)', /pr-fm-robs[\s\S]{0,200}Bilge ROB[\s\S]{0,80}Sludge ROB[\s\S]{0,120}fwRobSpan/.test(HTML) && HTML.includes('function fwTankInitials'));
+check('flowmeter card has the temperature entries two to a row (E/R, S/W / S/T, Fuel)', /pr-fm-temps[\s\S]{0,160}E\/R °C[\s\S]{0,80}S\/W °C<\/i><u><\/u><\/span><\/div>[\s\S]{0,80}pr-fm-temps[\s\S]{0,160}S\/T °C[\s\S]{0,80}Fuel °C/.test(HTML));
+check('flowmeter card has the ROB entries two to a row (bilge, sludge / FW with tank letters)', /pr-fm-robs[\s\S]{0,160}Bilge ROB[\s\S]{0,80}Sludge ROB<\/i><u><\/u><\/span><\/div>[\s\S]{0,80}pr-fm-robs"?>\$\{fwRobSpan\}/.test(HTML) && HTML.includes('function fwTankInitials'));
 check('flowmeter print title is CARD', HTML.includes('FLOWMETER CARD') && HTML.includes('<h2>Flowmeter Card</h2>'));
 check('flowmeter title no longer says RECORD', !HTML.includes('FLOWMETER RECORD') && !HTML.includes('<title>Flowmeter Record</title>') && !HTML.includes('<h2>Flowmeter Record</h2>'));
 check('flowmeter print jobs have distinct titles', HTML.includes('Flowmeter Card — All Meters') && HTML.includes('Flowmeter Card — Fuel Only'));
