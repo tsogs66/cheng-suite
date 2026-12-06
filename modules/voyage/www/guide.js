@@ -478,7 +478,8 @@
         "In Operation open the ECA group. The order is: ECA - CHANGEOVER START, ECA - CHANGEOVER COMPLETE, ECA - ENTRY, ECA - DEPARTURE, ECA - EXIT.",
         "When one of these is chosen the ECA position appears. Type the latitude (degrees, minutes, N or S) and longitude (degrees, minutes, E or W).",
         "Add the flowmeters as for any watch and press Add Entry.",
-        "Open the entry in the Voyage Summary. The ECA / Fuel Changeover panel shows the grade in use, the changeover window, the ROB at entry and exit, and the distance in the ECA.",
+        "Open the entry in the Voyage Summary. The ECA / Fuel Changeover panel shows the grade in use, the changeover window, the ROB at entry and exit, and the distance in the ECA. The position typed on the log entry prints in the ECA block of the noon report.",
+        "On the ECA page the calculator also has an optional ECA boundary position; it prints on the plan beside the planned crossing time.",
         "Choose a normal operation again and the position box disappears."
 ],
       buttons: [

@@ -1339,7 +1339,7 @@
   }
   .table-scroll.scroll-more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent); mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent);}
   @media (max-width:640px){
-    #changeoverPanel .field:has(#co_ecaAt), #changeoverPanel .field:has(#co_volume){grid-column:1 / -1;}
+    #changeoverPanel .field:has(#co_ecaAt), #changeoverPanel .field:has(#co_volume), #changeoverPanel .co-pos{grid-column:1 / -1;}
   }
   table.freeze-cols th:nth-child(1), table.freeze-cols td:nth-child(1){position:sticky; left:0; z-index:2; width:150px; min-width:150px;}
   table.freeze-cols th:nth-child(2), table.freeze-cols td:nth-child(2){position:sticky; left:150px; z-index:2; width:150px; min-width:150px;}
@@ -3608,6 +3608,8 @@ html.use-bottom-nav .status-row .theme-toggle, html.use-bottom-nav .theme-fab{di
 .hist-search{display:block;width:100%;max-width:420px;margin:8px 0 10px}
 .bp-hist-name{max-width:260px;overflow-wrap:anywhere}
 .eca-pos-inputs{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.co-pos .eca-pos-inputs{flex-wrap:wrap}
+.co-pos .eca-pos-inputs input{width:4.6em}
 .eca-pos-inputs input{width:5.5em;min-width:0;flex:1 1 5em}
 .eca-pos-inputs select{width:4.5em;flex:0 0 auto}
 #inEcaPosRow[hidden]{display:none !important}
@@ -4919,6 +4921,15 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         <div class="field"><label>Consumption at planned load (MT/hr)</label><input type="number" step="0.001" min="0" id="co_consMtHr" placeholder="e.g. 1.02"></div>
         <div class="field"><label>Density of new fuel @15 °C (kg/m³)</label><input type="number" step="0.1" min="0" id="co_density" value="890"></div>
         <div class="field"><label>ECA boundary — planned crossing</label><input type="datetime-local" id="co_ecaAt"></div>
+        <div class="field co-pos"><label>ECA boundary — position (optional)</label>
+          <div class="eca-pos-inputs">
+            <input id="co_ecaLatDeg" inputmode="decimal" placeholder="lat °" aria-label="Latitude degrees">°
+            <input id="co_ecaLatMin" inputmode="decimal" placeholder="min" aria-label="Latitude minutes">'
+            <select id="co_ecaLatHem" aria-label="Latitude hemisphere"><option>N</option><option>S</option></select>
+            <input id="co_ecaLonDeg" inputmode="decimal" placeholder="long °" aria-label="Longitude degrees">°
+            <input id="co_ecaLonMin" inputmode="decimal" placeholder="min" aria-label="Longitude minutes">'
+            <select id="co_ecaLonHem" aria-label="Longitude hemisphere"><option>E</option><option>W</option></select>
+          </div></div>
         <div class="field"><label>Safety margin (hours)</label><input type="number" step="0.25" min="0" id="co_margin" value="1"></div>
         <div class="field" style="align-self:end;"><button type="button" class="primary small" id="btnCoCalc" style="width:100%;">Calculate</button></div>
         <div class="field" style="align-self:end;"><button type="button" class="ghost small" id="btnCoClear" style="width:100%;" title="Empty every figure on this page">Clear all figures</button></div>
@@ -15233,6 +15244,7 @@ function printChangeoverPlan(res){
       <tr><td class="row-lbl">Start changeover no later than</td><td>${escPrint(when(res.latestStart))}</td></tr>
       <tr><td class="row-lbl">Under the limit by</td><td>${escPrint(when(completeAt))}</td></tr>
       <tr><td class="row-lbl">ECA boundary crossing</td><td>${escPrint(i.ecaAt ? new Date(i.ecaAt).toLocaleString() : '—')}</td></tr>
+      <tr><td class="row-lbl">ECA boundary position</td><td>${escPrint(ecaPosText(i.ecaPos))}</td></tr>
       <tr><td class="row-lbl">Changeover duration</td><td>${escPrint(hm(res.hours))}</td></tr>
       <tr><td class="row-lbl">Safety margin</td><td>${escPrint(String(res.marginHrs))} h</td></tr>
       <tr><td class="row-lbl">Low-S fuel displaced</td><td>${escPrint(fmt(res.lowSulphurUsedMt, 2))} MT (${escPrint(fmt(res.lowSulphurUsedM3, 2))} m³)</td></tr>
@@ -15292,6 +15304,7 @@ function readChangeoverForm(){
     consMtHr: val('co_consMtHr'),
     density: val('co_density'),
     ecaAt: val('co_ecaAt'),
+    ecaPos: { latDeg: val('co_ecaLatDeg'), latMin: val('co_ecaLatMin'), latHem: val('co_ecaLatHem') || 'N', lonDeg: val('co_ecaLonDeg'), lonMin: val('co_ecaLonMin'), lonHem: val('co_ecaLonHem') || 'E' },
     marginHrs: val('co_margin')
   };
 }
@@ -17094,7 +17107,7 @@ document.getElementById('btnPmsPrint')?.addEventListener('click', ()=>{
   printPortraitPages([sheetHtml]);
 });
 
-['co_sHigh','co_sLow','co_sLimit','co_volume','co_consMtHr','co_density','co_ecaAt','co_margin']
+['co_sHigh','co_sLow','co_sLimit','co_volume','co_consMtHr','co_density','co_ecaAt','co_ecaLatDeg','co_ecaLatMin','co_ecaLatHem','co_ecaLonDeg','co_ecaLonMin','co_ecaLonHem','co_margin']
   .forEach(id => document.getElementById(id)?.addEventListener('input', renderChangeover));
 document.getElementById('btnCoCalc')?.addEventListener('click', renderChangeover);
 
@@ -20202,6 +20215,13 @@ function printNoonVoyageAveragesSection(perf, derivedRows){
   ].join(''));
 }
 
+function ecaPosText(pos){
+  /* "LAT.30°-11.5 N  LONG.…", or an em dash when no position is filled. */
+  if (!pos || pos.latDeg == null || pos.latDeg === '' || pos.lonDeg == null || pos.lonDeg === '') return '\u2014';
+  const f = window.FuelChangeoverLog && window.FuelChangeoverLog.formatPosition;
+  return (f ? f(pos).text : '') || '\u2014';
+}
+
 function printMeCylinderSection(report){
   const pr = report?.pumpRack || [], ex = report?.exhaustTemp || [];
   const cylN = meCylinderCount();
@@ -20257,10 +20277,11 @@ function printTurboOthersSection(report, { includeMeAux = true, entry = null } =
   return printSection(title, parts.join(''));
 }
 
-function printEcaSection(report){
+function printEcaSection(report, entry){
   const eca = report?.eca;
   if (!eca) return '';
-  const has = eca.grade || eca.start || eca.end || eca.robIn!=null || eca.robOut!=null || eca.distNm!=null;
+  const pos = entry && entry.ecaPosition ? entry.ecaPosition : null;
+  const has = eca.grade || eca.start || eca.end || eca.robIn!=null || eca.robOut!=null || eca.distNm!=null || (ecaPosText(pos) !== '\u2014');
   if (!has) return '';
   const fmtDt = (v)=>{
     if (!v) return '—';
@@ -20273,7 +20294,8 @@ function printEcaSection(report){
     printRow('Changeover complete', fmtDt(eca.end)),
     printRow('ROB at ECA entry', eca.robIn==null?'—':`${fmtFuel(eca.robIn)} MT`),
     printRow('ROB at ECA exit', eca.robOut==null?'—':`${fmtFuel(eca.robOut)} MT`),
-    printRow('Distance in ECA', eca.distNm==null?'—':`${fmtP(eca.distNm,1)} nm`)
+    printRow('Distance in ECA', eca.distNm==null?'—':`${fmtP(eca.distNm,1)} nm`),
+    printRow('Position (this report)', escPrint(ecaPosText(pos)))
   ].join(''));
 }
 
@@ -26797,7 +26819,7 @@ function buildVoyageNoonSheetHTML(entry){
      are already dropped, so a blank "STOPPED" block is not needed. */
   const meSectionPrint = meRunning ? meSection : '';
 
-  const ecaSection = printEcaSection(report);
+  const ecaSection = printEcaSection(report, entry);
   const soundingsSection = printSoundingsSection(report);
   /* Three column stacks — shorter page height so remarks/signatory are not clipped. */
   const col1 = [

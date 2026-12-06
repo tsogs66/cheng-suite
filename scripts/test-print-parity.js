@@ -129,6 +129,12 @@ function sparesSame(name, text) {
 /* Wording changed on purpose since v1 (the new text, then the v1 text it replaces). Anything else that drifts still fails. */
 const INTENDED = [
   ['Innage ↔ ullage', 'Dip ↔ ullage'],
+  /* ECA printouts carry the position (plan: ECA boundary; noon report: this report's position). */
+  ['      <tr><td class="row-lbl">ECA boundary position</td><td>${escPrint(ecaPosText(i.ecaPos))}</td></tr>\n', ''],
+  [',\n    printRow(\'Position (this report)\', escPrint(ecaPosText(pos)))', ''],
+  ['function printEcaSection(report, entry){', 'function printEcaSection(report){'],
+  ["  const pos = entry && entry.ecaPosition ? entry.ecaPosition : null;\n", ''],
+  [" || (ecaPosText(pos) !== '\\u2014')", ''],
 ];
 /* Temperature in a title is written (°C) now (Temp, Temp °C, TEMP<br>°C, Temperature ...): both sides are put in that one form, so the
    wording change passes and anything else that drifts still fails. */
