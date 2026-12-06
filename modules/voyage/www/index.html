@@ -20761,8 +20761,10 @@ function buildFlowmeterRecordSlipHtml(spec, opts = {}){
         ${head}
         <tbody>${meterRows}</tbody>
       </table>
-      <div class="pr-fm-xrow pr-fm-temps"><span><i>E/R °C</i><u></u></span><span><i>S/W °C</i><u></u></span><span><i>S/T °C</i><u></u></span><span><i>Fuel °C</i><u></u></span></div>
-      <div class="pr-fm-xrow pr-fm-robs"><span><i>Bilge ROB</i><u></u></span><span><i>Sludge ROB</i><u></u></span>${fwRobSpan}</div>
+      <div class="pr-fm-xrow pr-fm-temps"><span><i>E/R °C</i><u></u></span><span><i>S/W °C</i><u></u></span></div>
+      <div class="pr-fm-xrow pr-fm-temps"><span><i>S/T °C</i><u></u></span><span><i>Fuel °C</i><u></u></span></div>
+      <div class="pr-fm-xrow pr-fm-robs"><span><i>Bilge ROB</i><u></u></span><span><i>Sludge ROB</i><u></u></span></div>
+      <div class="pr-fm-xrow pr-fm-robs">${fwRobSpan}</div>
       <div class="pr-fm-foot">${vessel} — ${company} — ts0gs</div>
     </div>
   </div>`;
@@ -20904,7 +20906,8 @@ html, body{
 .pr-fm-xrow i{ font-style:normal; font-weight:600; white-space:nowrap; }
 .pr-fm-xrow u{ flex:1 1 auto; min-width:7mm; border-bottom:0.6pt solid #222; height:5.6mm; text-decoration:none; }
 .pr-fm-xrow b{ font-weight:700; }
-.pr-fm-robs .pr-fm-fw{ flex:1.7 1 0; }
+.pr-fm-xrow + .pr-fm-xrow{ margin-top:2mm; }
+.pr-fm-robs .pr-fm-fw{ flex:1 1 0; }
 .pr-fm-foot{
   flex:0 0 auto;
   margin-top:auto;
@@ -20930,6 +20933,7 @@ html, body{
 .pr-fm-dense .pr-fm-reading{ min-height:6.2mm; height:auto; }
 .pr-fm-dense .pr-fm-unit{ font-size:8pt; }
 .pr-fm-dense .pr-fm-xrow{ margin-top:2.4mm; }
+.pr-fm-dense .pr-fm-xrow + .pr-fm-xrow{ margin-top:1.6mm; }
 .pr-fm-dense .pr-fm-foot{ padding-top:1.6mm; font-size:7.5pt; }
 @media print{
   html, body, .pr-fm-page{
