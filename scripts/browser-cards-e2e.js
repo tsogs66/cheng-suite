@@ -33,10 +33,10 @@ srv.listen(0, async () => {
         q.contentDocument.open(); q.contentDocument.write(buildFlowmeterRecordPrintDocument(buildFlowmeterRecordPageHtml(mode), { title: 't' })); q.contentDocument.close();
         const d = q.contentDocument;
         const slips = [...d.querySelectorAll('.pr-fm-slip-inner')];
-        const out = { n: slips.length, over: slips.some((e) => e.scrollHeight > e.clientHeight + 1), dw: Math.max(...slips.map((e) => e.getBoundingClientRect().width)) - Math.min(...slips.map((e) => e.getBoundingClientRect().width)), dh: Math.max(...slips.map((e) => e.getBoundingClientRect().height)) - Math.min(...slips.map((e) => e.getBoundingClientRect().height)), temps: !!d.querySelector('.pr-fm-temps'), robs: !!d.querySelector('.pr-fm-robs'), page: Math.round(d.querySelector('.pr-fm-page').getBoundingClientRect().height) };
+        const out = { n: slips.length, over: slips.some((e) => e.scrollHeight > e.clientHeight + 1), dw: Math.max(...slips.map((e) => e.getBoundingClientRect().width)) - Math.min(...slips.map((e) => e.getBoundingClientRect().width)), dh: Math.max(...slips.map((e) => e.getBoundingClientRect().height)) - Math.min(...slips.map((e) => e.getBoundingClientRect().height)), temps: d.querySelectorAll('.pr-fm-temps').length === 8, robs: d.querySelectorAll('.pr-fm-robs').length === 8, perRow: Math.max(...[...d.querySelectorAll('.pr-fm-xrow')].map((r) => r.children.length)), page: Math.round(d.querySelector('.pr-fm-page').getBoundingClientRect().height) };
         q.remove(); return out;
       }, { arr, mode });
-      ck(`${arr} / ${mode}: four cards, none cut off, all the same size, both lines`, r.n === 4 && !r.over && r.dw < 2 && r.dh < 2 && r.temps && r.robs, r);
+      ck(`${arr} / ${mode}: four cards, none cut off, all the same size, both added blocks, two entries to a row`, r.n === 4 && !r.over && r.dw < 2 && r.dh < 2 && r.temps && r.robs && r.perRow <= 2, r);
     }
   }
 
