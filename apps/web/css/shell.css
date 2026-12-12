@@ -1719,6 +1719,20 @@ html.aio-suite .main .panel.backup-page { overflow: auto; }
   }
 }
 
+/* Load vessel data sits on Vessel Setup, under the title, not in the header. */
+.vessel-setup-page .vessel-load-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 10px 0 12px;
+}
+.vessel-setup-page .vessel-load-bar .hint { margin: 0; flex: 1 1 16rem; }
+.vessel-setup-page .vessel-load-bar .btn { flex: 0 0 auto; }
+@media (max-width: 480px) {
+  .vessel-setup-page .vessel-load-bar .btn { flex: 1 1 100%; }
+}
+
 /* ---------- Vessel stamp / Chief Engineer signature (Vessel Setup) ---------- */
 .btn.small { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -2371,7 +2385,7 @@ html.aio-bunker-alert::after {
   :root { --nav-label: 11px; }
 }
 
-/* A tablet held upright: the vessel list and its Load button share one row. */
+/* A tablet held upright: the vessel list stays on one row. */
 @media (min-width: 560px) and (max-width: 900px) {
   .vessel-switcher-row { flex-wrap: nowrap !important; }
   .vessel-switcher-row .btn { width: auto !important; }
@@ -2431,10 +2445,12 @@ html.aio-fullscreen-embed.aio-shell-nav {
 }
 html.aio-fullscreen-embed.aio-shell-nav.use-bottom-nav { --bottom-h: 64px; }
 html.aio-fullscreen-embed.aio-shell-nav .topbar { display: flex !important; }
+html.aio-fullscreen-embed.aio-shell-nav .topbar > .topbar-meta { margin-left: auto; }
 /* A phone held upright is too narrow for the wordmark and the vessel list
    on one flex row: the list sat on the wordmark and the status dot sat on
-   the list's border. Stack the vessel row under the wordmark. Landscape
-   and tablet stay on the single row. */
+   the list's border. Stack the vessel list under the wordmark. Load vessel
+   data lives on Vessel Setup, so this row is only the list. Landscape and
+   tablet stay on the single row. */
 @media (max-width: 480px) and (orientation: portrait) {
   html.aio-fullscreen-embed.aio-shell-nav .topbar {
     display: grid !important;

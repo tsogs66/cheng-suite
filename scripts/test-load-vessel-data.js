@@ -1,5 +1,5 @@
 /**
- * Load vessel data: the top-bar button, and which voyage leg it opens.
+ * Load vessel data: the Vessel Setup button, and which voyage leg it opens.
  */
 const fs = require('fs');
 const path = require('path');
@@ -16,11 +16,11 @@ const tank = fs.readFileSync(path.join(root, 'modules/tanks/public/js/cheng-brid
 assert.strictEqual(html, fs.readFileSync(indexPath, 'utf8'), 'voyage HTML copies diverged');
 
 assert.match(page, /id="activeVessel"/);
-assert.match(page, /id="btnLoadVesselData"/);
-const selectAt = page.indexOf('id="activeVessel"');
-const buttonAt = page.indexOf('id="btnLoadVesselData"');
-assert.ok(selectAt > 0 && buttonAt > selectAt, 'Load vessel data sits beside the vessel list');
-assert.match(page, /class="vessel-switcher-row"[\s\S]*id="activeVessel"[\s\S]*id="btnLoadVesselData"/);
+assert.doesNotMatch(page, /id="btnLoadVesselData"/, 'Load vessel data is not in the header');
+const vesselPage = fs.readFileSync(path.join(root, 'apps/web/js/modules/vessel.js'), 'utf8');
+assert.match(vesselPage, /class="vessel-setup-page"[\s\S]*id="btnLoadVesselData"/);
+assert.match(vesselPage, />Load vessel data</);
+assert.match(shell, /closest\('#btnLoadVesselData'\)/);
 
 assert.match(shell, /async function loadSelectedVesselData/);
 assert.match(shell, /function flushOpenProgramFrames/);

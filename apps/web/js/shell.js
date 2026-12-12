@@ -1101,13 +1101,19 @@
       releaseParkedFrames();
       vesselLoadDepth = Math.max(0, vesselLoadDepth - 1);
       setVesselLoadHold(false);
-      if (btn) btn.disabled = false;
+      const again = document.getElementById('btnLoadVesselData');
+      if (again) again.disabled = false;
+      else if (btn) btn.disabled = false;
     }
   }
 
-  /* The list only chooses a ship. Load vessel data is what opens its records. */
-  document.getElementById('btnLoadVesselData')?.addEventListener('click', () => {
-    loadSelectedVesselData().catch((e) => showToast(e.message || 'Could not load vessel data', 5000));
+  /* The list only chooses a ship. Load vessel data, on Vessel Setup, opens its
+     records. The button is painted with that page, so the click is caught here
+     rather than bound once at startup. */
+  document.addEventListener('click', (e) => {
+    const hit = e.target && e.target.closest && e.target.closest('#btnLoadVesselData');
+    if (!hit || hit.disabled) return;
+    loadSelectedVesselData().catch((err) => showToast(err.message || 'Could not load vessel data', 5000));
   });
 
   /* The vessel on screen must be the active one, whichever route changed it.

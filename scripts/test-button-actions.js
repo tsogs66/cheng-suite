@@ -33,6 +33,16 @@ for (const rel of files) {
   }
   const old = ids(fs.readFileSync(oldPath, 'utf8'));
   const missing = [...old].filter((id) => !now.has(id));
+  /* Load vessel data left the header for Vessel Setup. The id and the load
+     action stay; only the page that paints the button changed. */
+  if (rel === 'apps/web/index.html') {
+    const moved = missing.indexOf('btnLoadVesselData');
+    if (moved >= 0) {
+      const vessel = fs.readFileSync(path.join(root, 'apps/web/js/modules/vessel.js'), 'utf8');
+      assert.match(vessel, /id="btnLoadVesselData"/, 'Load vessel data must be on Vessel Setup');
+      missing.splice(moved, 1);
+    }
+  }
   assert.deepStrictEqual(missing, [], rel + ' dropped v1 buttons: ' + missing.join(', '));
   console.log(rel + ': ' + old.size + ' v1 buttons still present (' + now.size + ' now)');
 }

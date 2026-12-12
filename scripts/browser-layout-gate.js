@@ -256,7 +256,7 @@ function measure() {
         await page.waitForSelector('[data-module]', { state: 'attached', timeout: 15000 });
         await page.waitForTimeout(1200);
         const headerHits = await page.evaluate(() => {
-          const sels = ['.brand', '#activeVessel', '.health-dot', '#headerVersion', '#headerRegistered', '#cheng-zoom', '#btnLoadVesselData'];
+          const sels = ['.brand', '#activeVessel', '.health-dot', '#headerVersion', '#headerRegistered', '#cheng-zoom'];
           const boxes = sels.map((s) => {
             const e = document.querySelector(s);
             if (!e) return null;
@@ -277,6 +277,26 @@ function measure() {
           return bad;
         });
         check('phone-portrait header parts do not overlap', headerHits.length === 0, headerHits.join(', '));
+        const headerLoad = await page.evaluate(() => !!document.querySelector('.topbar #btnLoadVesselData'));
+        check('phone header has no Load vessel data button', !headerLoad);
+        await page.evaluate(() => {
+          const el = [...document.querySelectorAll('.nav-item')].find((n) => n.dataset.module === 'vessel' && !n.dataset.page);
+          if (el) el.click();
+        });
+        await page.waitForSelector('#btnLoadVesselData', { timeout: 15000 }).catch(() => {});
+        const loadPlace = await page.evaluate(() => {
+          const btn = document.getElementById('btnLoadVesselData');
+          if (!btn) return { found: false };
+          const r = btn.getBoundingClientRect();
+          const cs = getComputedStyle(btn);
+          return {
+            found: true,
+            inHeader: !!btn.closest('.topbar'),
+            onSetup: !!btn.closest('.vessel-setup-page'),
+            visible: cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 2 && r.height > 2,
+          };
+        });
+        check('phone Vessel Setup shows Load vessel data', loadPlace.found && loadPlace.onSetup && loadPlace.visible && !loadPlace.inHeader, JSON.stringify(loadPlace));
         async function voyageFrame() {
           for (const f of page.frames()) {
             if (!/voyage_manager/.test(f.url())) continue;

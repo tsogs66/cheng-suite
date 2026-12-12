@@ -40,6 +40,10 @@ window.ChengProModules.vessel = {
         <div class="section-head">
           <div>
             <h2>Vessel Setup</h2>
+            <div class="vessel-load-bar">
+              <p class="hint">Opens the ship chosen in the header list: its latest voyage log, tank readings, notes, and the other records for that ship.</p>
+              <button type="button" class="btn primary" id="btnLoadVesselData" title="Open the selected ship's latest voyage log, tank readings, notes, and other records">Load vessel data</button>
+            </div>
             <p>Shared ship identity for Voyage Chief and Tank Chief. Both embedded programs read this screen.
                Standalone Voyage Chief and Tank Chief keep their own setup. Matching uses <strong>IMO first</strong>,
                then vessel name — <code>MV</code> / <code>M/V</code> / <code>M.V.</code> prefixes are ignored.
