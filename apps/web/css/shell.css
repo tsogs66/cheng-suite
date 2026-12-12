@@ -255,17 +255,18 @@ html.bright .watch-strip { background: rgba(18, 34, 56, 0.04); }
 .vessel-switcher label {
   font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;
 }
-.vessel-switcher select, .field input, .field select, .field textarea {
+.vessel-switcher select, #activeVessel, .field input, .field select, .field textarea {
   width: 100%; min-width: 160px; max-width: 360px;
   background: rgba(0,0,0,0.22); border: 1px solid var(--line-strong);
   border-radius: 10px; padding: 8px 10px; outline: none; color: var(--text); color-scheme: inherit;
 }
 html.bright .vessel-switcher select,
+html.bright #activeVessel,
 html.bright .field input,
 html.bright .field select,
 html.bright .field textarea { background: rgba(18,34,56,0.05); }
-.vessel-switcher select option, .field select option { background-color: var(--bg2); color: var(--text); }
-.vessel-switcher select:focus, .field input:focus, .field select:focus, .field textarea:focus {
+.vessel-switcher select option, #activeVessel option, .field select option { background-color: var(--bg2); color: var(--text); }
+.vessel-switcher select:focus, #activeVessel:focus, .field input:focus, .field select:focus, .field textarea:focus {
   border-color: var(--brass); box-shadow: 0 0 0 3px rgba(201,154,83,0.18);
 }
 ::placeholder { color: var(--muted); opacity: 0.85; }
@@ -1719,6 +1720,39 @@ html.aio-suite .main .panel.backup-page { overflow: auto; }
   }
 }
 
+/* The vessel list and Load vessel data sit together on Vessel Setup. */
+.vessel-setup-page .vessel-load-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label label" "list load" "hint hint";
+  gap: 8px 12px;
+  align-items: center;
+  margin: 10px 0 12px;
+}
+.vessel-setup-page .vessel-load-label {
+  grid-area: label;
+  margin: 0;
+  font-size: 0.68rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.vessel-setup-page .vessel-load-bar #activeVessel {
+  grid-area: list;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+.vessel-setup-page .vessel-load-bar .btn { grid-area: load; }
+.vessel-setup-page .vessel-load-bar .hint { grid-area: hint; margin: 0; }
+@media (max-width: 480px) {
+  .vessel-setup-page .vessel-load-bar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "label" "list" "load" "hint";
+  }
+  .vessel-setup-page .vessel-load-bar .btn { width: 100%; }
+}
+
 /* ---------- Vessel stamp / Chief Engineer signature (Vessel Setup) ---------- */
 .btn.small { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -2371,7 +2405,7 @@ html.aio-bunker-alert::after {
   :root { --nav-label: 11px; }
 }
 
-/* A tablet held upright: the vessel list and its Load button share one row. */
+/* A tablet held upright: the vessel list stays on one row. */
 @media (min-width: 560px) and (max-width: 900px) {
   .vessel-switcher-row { flex-wrap: nowrap !important; }
   .vessel-switcher-row .btn { width: auto !important; }
@@ -2426,11 +2460,22 @@ html.aio-fullscreen-embed.aio-theme-in-more.use-bottom-nav .aio-return-fabs .aio
 /* v2 touch chrome. The shell keeps its menu while a module is embedded
    (aio-shell-nav). Phone home is four scroll-snap panes. */
 html.aio-fullscreen-embed.aio-shell-nav {
-  --topbar-h: 72px;
+  --topbar-h: 52px;
   --bottom-h: 0px;
 }
+html.aio-shell-nav { --topbar-h: 52px; }
 html.aio-fullscreen-embed.aio-shell-nav.use-bottom-nav { --bottom-h: 64px; }
-html.aio-fullscreen-embed.aio-shell-nav .topbar { display: flex !important; }
+/* The vessel list lives on Vessel Setup, so every page keeps one header row:
+   the wordmark on the left, account and search on the right. */
+html.aio-shell-nav .topbar {
+  display: flex !important;
+  align-items: center;
+  min-height: calc(52px + var(--safe-top));
+  padding-top: calc(6px + var(--safe-top));
+  padding-bottom: 6px;
+}
+html.aio-shell-nav .topbar > .topbar-meta { margin-left: auto; }
+html.aio-shell-nav .topbar > .brand { min-width: 0; }
 html.aio-fullscreen-embed.aio-shell-nav .sidebar { display: flex !important; }
 html.aio-fullscreen-embed.aio-shell-nav.use-bottom-nav .sidebar,
 html.aio-fullscreen-embed.aio-shell-nav.use-bottom-nav .sidebar-backdrop { display: none !important; }

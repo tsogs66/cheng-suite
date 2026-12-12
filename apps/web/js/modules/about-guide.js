@@ -27,7 +27,7 @@ window.ChengProAboutGuide = (function () {
         'Open the app. On a phone the menu is along the bottom. More puts Notes directly above Setup, with Home, Spares, Backup & Sync, License, and About beside them. On a wide desktop the left sidebar runs Home, Voyage, Tanks, the plans, e-ORB, Performance, then Spares, Converter, Notes, Vessel Setup, and Backup & Sync. Every Next, Back, step or tab button takes you to the top of the page.',
         'Open License. If the Android app asks for a server, enter the ship ChEng AIO address (usually http://the-server:8080), then Save server URL and Test connection.',
         'Enter the email and the key from the office, then Activate this device.',
-        'Open Vessel Setup. Type the ship name and IMO, then Create vessel. That ship becomes the active vessel in the top bar.',
+        'Open Vessel Setup. Type the ship name and IMO, then Create vessel. That ship becomes the active vessel. The bar above Voyage or Tanks shows its name.',
         'Open Voyage or Tanks from the menu. They use the license and the ship you just set. You do not activate again inside them.'
       ],
       buttons: [
@@ -44,7 +44,7 @@ window.ChengProAboutGuide = (function () {
     {
       group: 'Start',
       q: 'What is each menu item for?',
-      purpose: 'Each button opens one job. The ship in the top bar is the ship every job uses.',
+      purpose: 'Each button opens one job. The active ship is the ship every job uses.',
       steps: [
         'Home — the dashboard: voyage progress, calculated ROB, and the tank overview for the active ship.',
         'Voyage — Voyage Chief: the log, noon summary, ROB, receipts, abstracts, reports, and the voyage library.',
@@ -61,7 +61,7 @@ window.ChengProAboutGuide = (function () {
       ],
       buttons: [
         '‹ Dashboard — the bar that appears above Voyage or Tanks. It names the module and the active ship, and returns to Home',
-        'Active vessel — the list in the top bar. Changing it changes the ship for the whole suite'
+        'Active vessel — the Vessel list on Vessel Setup. Load vessel data opens that ship for the whole suite'
       ],
       undo: [
         'Opening the wrong module does not change data. Press ‹ Dashboard or Home and open the right one.'
@@ -218,15 +218,15 @@ window.ChengProAboutGuide = (function () {
         'Open Vessel Setup from the menu (Setup on a phone).',
         'Fill Name and IMO. Add the Chief Engineer name if it should print on sheets.',
         'Press Create vessel the first time, or Save vessel after that.',
-        'In Fleet register, press Activate on the ship you are standing. The top bar changes to that name.',
-        'Or choose the ship in the Vessel list in the top bar, then press Load vessel data. The ship you leave is saved first, including a log line you had started but not yet added. That opens the selected ship’s latest voyage log, its tank readings, and the notes and other records kept for that ship.',
+        'In Fleet register, press Activate on the ship you are standing. The bar above Voyage or Tanks changes to that name.',
+        'Or open Vessel Setup, choose the ship in the Vessel list, and press Load vessel data. The ship you leave is saved first, including a log line you had started but not yet added. That opens the selected ship’s latest voyage log, its tank readings, and the notes and other records kept for that ship.',
         'Open Voyage or Tanks. The bar above the program shows the same ship.'
       ],
       buttons: [
         'Create vessel / Save vessel — writes the form to this device',
         'New vessel — clears the form so you can add another ship. It does not delete the current one',
         'Activate — makes that row the ship every program uses',
-        'Load vessel data — opens the ship chosen in the top bar: its latest voyage leg, tank readings, notes, and the other records for that ship',
+        'Load vessel data — on Vessel Setup, opens the ship chosen in the Vessel list: its latest voyage leg, tank readings, notes, and the other records for that ship',
         'Take photo / Sign on screen — the Chief Engineer signature stored under the name in the form',
         'Remove background now — drops a white paper background so the stamp or signature prints cleanly'
       ],
@@ -241,7 +241,7 @@ window.ChengProAboutGuide = (function () {
       purpose: 'Each ship keeps its own voyage log, voyage library, tanks, and spares. Only one ship is active at a time.',
       steps: [
         'Create the second ship with New vessel, then Create vessel.',
-        'Choose the ship in the Vessel list in the top bar, then press Load vessel data. The open ship is saved first. A log line that was not finished stays with that ship and is put back on the form when you open it again. Voyage Chief then opens the selected ship’s latest saved voyage leg, Tank Chief opens its tank readings, and notes and the other records follow that ship.',
+        'Open Vessel Setup, choose the ship in the Vessel list, and press Load vessel data. The open ship is saved first. A log line that was not finished stays with that ship and is put back on the form when you open it again. Voyage Chief then opens the selected ship’s latest saved voyage leg, Tank Chief opens its tank readings, and notes and the other records follow that ship.',
         'Activate in the fleet register also makes that row the ship the suite is on.',
         'Check the ship name on the bar above Voyage or Tanks before you type a log or a sounding.'
       ],
@@ -788,7 +788,7 @@ window.ChengProAboutGuide = (function () {
         'Connect when you can. Open About and press Check for latest release.',
         'If it names a newer version, download the APK it offers.',
         'Open the APK and allow install from this source if the phone asks. Android updates in place.',
-        'Open the app, confirm the ship in the top bar, then open Voyage and Tanks and confirm the latest entries are still there.'
+        'Open the app, open Vessel Setup and confirm the ship, then open Voyage and Tanks and confirm the latest entries are still there.'
       ],
       buttons: [
         'Check for latest release — asks GitHub which APK is current and whether this device is older',
@@ -922,7 +922,7 @@ window.ChengProAboutGuide = (function () {
         "Wait about ten seconds. The program you left is saving your work, and the next page opens by itself.",
         "If it is still blank, press the same menu button once more.",
         "Open Home and then the page again.",
-        "Check that a ship is chosen in the top bar. Choose the ship in Vessel Setup if the bar says No vessel.",
+        "Open Vessel Setup and confirm a ship is chosen. The bar above Voyage or Tanks names that ship.",
         "Open About and read the version. Press Check for latest release, and install the new app if one is offered.",
         "Last resort: close the app from the Android recent-apps list and open it again. Saved data is kept on the device."
 ],
@@ -1172,9 +1172,9 @@ window.ChengProAboutGuide = (function () {
     {
       group: "Tank Chief",
       q: "The e-ORB says Tank Chief has no tanks.",
-      purpose: "The e-ORB tank button reads the tanks of the ship in the top bar.",
+      purpose: "The e-ORB tank button reads the tanks of the active ship.",
       steps: [
-        "Check the ship in the top bar.",
+        "Open Vessel Setup and confirm the ship.",
         "Add the fuel and lube oil tanks in Tanks (More → Add Tank) if they are missing.",
         "In e-ORB → Vessel Setup press Get fuel & lube oil tanks from Tank Chief.",
         "If it says Tank Chief is still loading, wait and press again."
@@ -1204,7 +1204,7 @@ window.ChengProAboutGuide = (function () {
       purpose: "Most problems are an old version, a ship that is still loading, or a field that was left empty.",
       steps: [
         "Open About and read the version. Press Check for latest release and install the update.",
-        "Check the ship in the top bar and the licence in License.",
+        "Open Vessel Setup and confirm the ship, and check the licence in License.",
         "Search this guide for the page you are on.",
         "Wait ten seconds after opening a page on a big ship.",
         "Export a backup (Backup & Sync) before you try anything drastic.",

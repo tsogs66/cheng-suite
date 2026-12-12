@@ -27,6 +27,7 @@
       '#logMetersDeferred.noon-force-show{display:block !important;}',
       '#voyageSummaryPanel.noon-force-show{display:block !important;}',
       '.noon-step-bar{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:20;padding:8px;background:var(--panel-solid,#122238);}',
+      '.noon-step-bar[hidden]{display:none !important;}',
       '.noon-step-bar button{min-height:44px;flex:1 1 auto;}',
       '.noon-step-bar button.on{outline:2px solid var(--brass,#c99a53);}',
       'html:not(.noon-steps) .noon-step-bar{display:none !important;}',
@@ -40,10 +41,17 @@
     else el.classList.add('noon-step-off');
   }
 
+  /* The log entry page has its own step bar (Data & flowmeter … Save & print).
+     This older When / Meters bar must not sit on top of it, and must not stay
+     on screen once that page is left. */
+  function entryOwnsSteps() {
+    return !!document.getElementById('entrySteps');
+  }
+
   function paint() {
     var page = document.getElementById('page-entry');
     if (!page) return;
-    var active = on() && page.style.display !== 'none' && !page.hidden;
+    var active = on() && !entryOwnsSteps() && page.style.display !== 'none' && !page.hidden;
     if (bar) bar.hidden = !active;
     if (!active) {
       page.querySelectorAll('.noon-step-off').forEach(function (el) {

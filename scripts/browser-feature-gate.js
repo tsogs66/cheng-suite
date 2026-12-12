@@ -187,6 +187,7 @@ function waitListen() {
         if (el.disabled) return false;
         const t = (el.textContent || el.getAttribute('aria-label') || el.id || '').replace(/\s+/g, ' ').trim();
         if (/delete|remove|clear|reset|wipe|uninstall|drop |save|import|export|sync|upload|print|load vessel/i.test(t)) return false;
+        /* Vessel Setup owns this button. Clicking it switches ships. */
         if (el.id === 'btnLoadVesselData') return false;
         return true;
       }).slice(0, 24);

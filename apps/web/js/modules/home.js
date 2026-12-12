@@ -89,10 +89,10 @@ window.ChengProModules.home = {
         <p class="hint home-engine-note">Running hours, RPM, load and speed are read from the latest noon. SFOC and CII stay on Performance.</p>
         <div class="cards-row" id="homeEngineStats"></div>
         <div class="toggle-row">
-          <button type="button" class="home-action" data-go="performance"><span class="lively-text">Performance</span></button>
-          <button type="button" class="home-action" data-go="notes"><img class="illu" alt="" src="/icons/emoji/memo.svg">Notes</button>
+          <button type="button" class="home-action" data-go="performance"><img class="illu" alt="" src="/icons/emoji/gauge.svg">Performance</button>
+          <button type="button" class="home-action" data-go="notes"><img class="illu" alt="" src="/icons/emoji/notepad.svg">Notes</button>
           <button type="button" class="home-action" data-go="eorb"><img class="illu" alt="" src="/icons/emoji/book.svg">e-ORB</button>
-          <button type="button" class="home-action" data-go="backup"><span class="lively-text">Backup &amp; Sync</span></button>
+          <button type="button" class="home-action" data-go="backup"><img class="illu" alt="" src="/icons/emoji/sync.svg">Backup &amp; Sync</button>
         </div>
         <div class="home-pane-embed" data-embed="engine"></div>
       </section>

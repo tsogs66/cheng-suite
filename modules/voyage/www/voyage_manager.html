@@ -2813,7 +2813,42 @@
   #page-entry.es-2 [data-st]:not([data-st~="2"]),
   #page-entry.es-3 [data-st]:not([data-st~="3"]),
   #page-entry.es-4 [data-st]:not([data-st~="4"]) { display:none !important; }
-  @media print { .es-bar, .es-nav, .es-note { display:none !important; } #page-entry [data-st] { display:revert !important; } }
+  /* Steps 2–4 keep the log form's own box off the page. It only holds step 1,
+     so on the later steps it was an empty Edit log entry frame. */
+  #page-entry.es-2 #logEntryFormPanel,
+  #page-entry.es-3 #logEntryFormPanel,
+  #page-entry.es-4 #logEntryFormPanel { display:none !important; }
+  /* The voyage summary's outer frame is only a wrapper. Its sections are
+     already their own cards, so the frame and the step 2 header (recalculate,
+     capture, close) come off and the sections sit on the page. */
+  #page-entry.es-2 #voyageSummaryPanel,
+  #page-entry.es-3 #voyageSummaryPanel,
+  #page-entry.es-4 #voyageSummaryPanel {
+    background: transparent; border: 0; box-shadow: none; padding: 0; margin: 0;
+  }
+  #page-entry.es-2 #voyageSummaryPanel > .panel-head { display:none !important; }
+  /* e-ORB New Entry and Vessel Setup: the same step bar as Log Entry. */
+  #orbNewSteps, #orbSetupSteps { margin:0 0 12px; }
+  #orbPanelNew[data-nstep="1"] [data-nstep="2"],
+  #orbPanelNew[data-nstep="1"] [data-nstep="3"],
+  #orbPanelNew[data-nstep="2"] [data-nstep="1"],
+  #orbPanelNew[data-nstep="2"] [data-nstep="3"],
+  #orbPanelNew[data-nstep="3"] [data-nstep="1"],
+  #orbPanelNew[data-nstep="3"] [data-nstep="2"] { display:none !important; }
+  #orbPanelSetup[data-sstep="1"] > [data-sstep]:not([data-sstep="1"]),
+  #orbPanelSetup[data-sstep="2"] > [data-sstep]:not([data-sstep="2"]),
+  #orbPanelSetup[data-sstep="3"] > [data-sstep]:not([data-sstep="3"]) { display:none !important; }
+  @media print {
+    .es-bar, .es-nav, .es-note { display:none !important; }
+    #page-entry [data-st] { display:revert !important; }
+    #page-entry.es-2 #logEntryFormPanel,
+    #page-entry.es-3 #logEntryFormPanel,
+    #page-entry.es-4 #logEntryFormPanel { display:revert !important; }
+    #page-entry.es-2 #voyageSummaryPanel,
+    #page-entry.es-3 #voyageSummaryPanel,
+    #page-entry.es-4 #voyageSummaryPanel { background:revert; border:revert; box-shadow:revert; padding:revert; margin:revert; }
+    #page-entry.es-2 #voyageSummaryPanel > .panel-head { display:revert !important; }
+  }
   /* ChEng AIO Home tabs (Voyage, Fuel, Engine) show this page inside the dashboard: no title bar or menus, and each tab
      shows its own part of the page. Voyage = the Summary without the engine figures, Engine = only those, Fuel = the R.O.B. page. */
   html.home-view .masthead, html.home-view #tabs, html.home-view .bottom-nav, html.home-view #bnMoreSheet,
@@ -38130,6 +38165,21 @@ function renderWeeklyPreview(){
 
 function openWeeklyInventoryWizard(){
   if (!window.EORB) return;
+  const sameWeekly = document.getElementById('orbWeeklyWizard') && document.getElementById('orbWeeklyWizard').style.display !== 'none';
+  if (!window.__orbSkipGuard && window.orbEntryNeedsGuard && window.orbEntryNeedsGuard() && !sameWeekly){
+    window.orbResolveLeave().then((choice) => {
+      if (choice === 'discard'){
+        window.orbDiscardEntry();
+        window.__orbSkipGuard = true;
+        try { openWeeklyInventoryWizard(); } finally { window.__orbSkipGuard = false; }
+      } else if (choice === 'save'){
+        const weekly = document.getElementById('orbWeeklyWizard');
+        const btn = weekly && weekly.style.display !== 'none' ? document.getElementById('btnOrbSaveWeekly') : document.getElementById('btnOrbSaveEntry');
+        if (btn) btn.click();
+      }
+    });
+    return;
+  }
   if (!ensureOrbDisclaimerAck()) return;
   const setup = orbSetup();
   document.getElementById('orbEntryWizard').style.display = 'none';
@@ -38191,6 +38241,8 @@ function openWeeklyInventoryWizard(){
   if (rank && !rank.value) rank.value = document.getElementById('orb_officerRank')?.value || '';
   renderOrbSignatoryGuidance();
   renderWeeklyPreview();
+  window.orbEntryCommitted = false;
+  if (window.setOrbNewStep) window.setOrbNewStep(2);
 }
 
 function orbMergeBunkerTankFields(values){
@@ -38494,6 +38546,18 @@ function renderOrbWizardFormSheet(){
 function openOrbWizard(code, opts){
   if (!window.EORB) return;
   opts = opts || {};
+  const sameWizard = _orbWizard && String(_orbWizard.code) === String(code)
+      && document.getElementById('orbEntryWizard') && document.getElementById('orbEntryWizard').style.display !== 'none';
+  if (!window.__orbSkipGuard && window.orbEntryNeedsGuard && window.orbEntryNeedsGuard() && !sameWizard){
+    window.orbResolveLeave().then((choice) => {
+      if (choice === 'discard'){
+        window.orbDiscardEntry();
+        window.__orbSkipGuard = true;
+        try { openOrbWizard(code, opts); } finally { window.__orbSkipGuard = false; }
+      } else if (choice === 'save') document.getElementById('btnOrbSaveEntry')?.click();
+    });
+    return;
+  }
   if (!ensureOrbDisclaimerAck()) return;
   const setup = orbSetup();
   const part = Number(document.getElementById('orb_part')?.value || 1);
@@ -38548,6 +38612,8 @@ function openOrbWizard(code, opts){
     document.getElementById('orb_officerRank').value = EORB.chiefEngRankFromSetup(setup);
   }
   renderOrbPreview();
+  window.orbEntryCommitted = false;
+  if (window.setOrbNewStep) window.setOrbNewStep(2);
 }
 
 /* Flag guide: the publications that govern the Oil Record Book for the flag picked above, with the
@@ -38835,6 +38901,20 @@ function renderOrbUi(){
 }
 
 function switchOrbPanel(name){
+  if (!window.__orbSkipGuard && name !== 'new' && window.orbEntryNeedsGuard && window.orbEntryNeedsGuard()){
+    window.orbResolveLeave().then((choice) => {
+      if (choice === 'discard'){
+        window.orbDiscardEntry();
+        window.__orbSkipGuard = true;
+        try { switchOrbPanel(name); } finally { window.__orbSkipGuard = false; }
+      } else if (choice === 'save'){
+        const weekly = document.getElementById('orbWeeklyWizard');
+        const btn = weekly && weekly.style.display !== 'none' ? document.getElementById('btnOrbSaveWeekly') : document.getElementById('btnOrbSaveEntry');
+        if (btn) btn.click();
+      }
+    });
+    return;
+  }
   document.querySelectorAll('#orbSubtabs .orb-subtab').forEach(b => b.classList.toggle('active', b.dataset.orb === name));
   const map = { setup:'orbPanelSetup', new:'orbPanelNew', browse:'orbPanelBrowse', codes:'orbPanelCodes' };
   document.querySelectorAll('.orb-panel').forEach(p => p.classList.remove('active'));
@@ -39220,6 +39300,8 @@ document.getElementById('btnOrbSaveWeekly')?.addEventListener('click', async ()=
   applyOrbDateBounds();
   const weeklyMsg = 'Weekly inventory saved: ' + saved + ' ORB line(s).\n\n• Code C — sludge tanks (IOPP 3.1)\n' +
     (includeBilge && entriesToSave.some(e => e.code === 'I') ? '• Code I — oily bilge / bilge tanks\n' : '');
+  window.orbEntryCommitted = true;
+  window._orbLastSavedPrint = { rows: weeklySavedRecords, label: 'Weekly inventory (saved entry)' };
   offerPrintOrbEntriesAfterSave(weeklySavedRecords,
     EORB.formatOrbDate(date) + ' — weekly inventory (saved)',
     weeklyMsg);
@@ -39353,6 +39435,8 @@ document.getElementById('btnOrbSaveEntry')?.addEventListener('click', async ()=>
   const saveMsg = 'ORB saved: ' + EORB.formatOrbDate(date) + ' code ' + code + ' — ' + records.length +
     ' item line(s) in the book (signature row after each code+item set).' +
     (robNotes.length ? ('\n\nTank ROB updated:\n• ' + robNotes.join('\n• ')) : '');
+  window.orbEntryCommitted = true;
+  window._orbLastSavedPrint = { rows: records, label: EORB.formatOrbDate(date) + ' — Code ' + code + ' (saved entry)' };
   offerPrintOrbEntriesAfterSave(records,
     EORB.formatOrbDate(date) + ' — Code ' + code + ' (saved entry)',
     saveMsg);
@@ -41994,8 +42078,199 @@ function askText(opts){
     d.open = !phone();
   }
 
-  /* 3. e-ORB operation wizard: what / when and who / check and save, one at a time. */
+  /* 3. e-ORB New Entry and Vessel Setup use the same step bar as Log Entry.
+     The older phone-only split of the wizard is not used. */
+  function orbEntryNeedsGuard(){
+    if (window.orbEntryCommitted) return false;
+    const page = document.getElementById('page-orb');
+    if (!page || !page.classList.contains('active')) return false;
+    const panel = document.getElementById('orbPanelNew');
+    if (!panel || !panel.classList.contains('active')) return false;
+    const weekly = document.getElementById('orbWeeklyWizard');
+    const weeklyOpen = weekly && weekly.style.display !== 'none';
+    return !!((typeof _orbWizard !== 'undefined' && _orbWizard && _orbWizard.code) || weeklyOpen);
+  }
+  function orbDiscardEntry(){
+    const entry = document.getElementById('orbEntryWizard');
+    const weekly = document.getElementById('orbWeeklyWizard');
+    if (entry) entry.style.display = 'none';
+    if (weekly) weekly.style.display = 'none';
+    if (typeof _orbWizard !== 'undefined' && _orbWizard) _orbWizard.code = null;
+    window.orbEntryCommitted = false;
+    window._orbLastSavedPrint = null;
+    if (window.setOrbNewStep) window.setOrbNewStep(1, { quiet: true });
+  }
+  function orbResolveLeave(){
+    return new Promise((resolve) => {
+      const ov = document.createElement('div');
+      ov.id = 'orbLeaveGuard';
+      ov.setAttribute('role', 'dialog');
+      ov.setAttribute('aria-modal', 'true');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;';
+      ov.innerHTML = '<div style="background:#13283b;color:#fff;padding:18px 20px;border-radius:10px;max-width:480px;width:calc(100% - 32px);box-shadow:0 10px 40px rgba(0,0,0,.5)"><p style="margin:0 0 14px;line-height:1.4">This e-ORB entry is not saved. Discard it, save it, or stay on New Entry.</p><div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="ghost small" data-a="stay">Stay</button><button type="button" class="ghost small" data-a="discard">Discard</button><button type="button" class="primary small" data-a="save">Save</button></div></div>';
+      const done = (v) => { document.removeEventListener('keydown', onKey, true); ov.remove(); resolve(v); };
+      const onKey = (e) => { if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); done('stay'); } };
+      ov.addEventListener('click', (e) => {
+        const a = e.target.dataset && e.target.dataset.a;
+        if (a) done(a);
+        else if (e.target === ov) done('stay');
+      });
+      document.addEventListener('keydown', onKey, true);
+      document.body.appendChild(ov);
+      const stay = ov.querySelector('[data-a="stay"]');
+      if (stay) stay.focus();
+    });
+  }
+  window.orbEntryNeedsGuard = orbEntryNeedsGuard;
+  window.orbDiscardEntry = orbDiscardEntry;
+  window.orbResolveLeave = orbResolveLeave;
+  function orbStepBar(id, labels, setName){
+    const bar = document.createElement('nav');
+    bar.id = id;
+    bar.className = 'es-bar no-print';
+    bar.setAttribute('aria-label', labels.join(', '));
+    bar.innerHTML = labels.map((label, i) => `<button type="button" class="es-btn" data-go="${i + 1}"><span class="es-n">${i + 1}</span>${label}</button>`).join('')
+      + '<div class="es-nav" style="flex-basis:100%"><button type="button" class="btn" data-step-go="-1">‹ Back</button><span class="es-hint"></span><button type="button" class="btn primary" data-step-go="1">Next ›</button></div>';
+    bar.addEventListener('click', (ev) => {
+      const jump = ev.target.closest('[data-go]');
+      const rel = ev.target.closest('[data-step-go]');
+      const cur = Number(bar.dataset.step || 1);
+      if (jump) window[setName](Number(jump.dataset.go));
+      else if (rel) window[setName](cur + Number(rel.dataset.stepGo));
+    });
+    return bar;
+  }
+  function paintOrbBar(bar, n, labels){
+    bar.dataset.step = String(n);
+    bar.querySelectorAll('.es-btn').forEach((b) => {
+      const on = Number(b.dataset.go) === n;
+      b.classList.toggle('is-on', on);
+      if (on) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    const back = bar.querySelector('[data-step-go="-1"]');
+    const next = bar.querySelector('[data-step-go="1"]');
+    const hint = bar.querySelector('.es-hint');
+    if (back) back.disabled = n <= 1;
+    if (next) next.hidden = n >= labels.length;
+    if (hint) hint.textContent = labels[n - 1];
+  }
+  function tagWizardSteps(wiz, previewId){
+    const prev = document.getElementById(previewId);
+    let seen = false;
+    [...wiz.children].forEach((ch) => {
+      const startsPreview = ch.classList && ch.classList.contains('field') && /^Preview/i.test((ch.textContent || '').trim());
+      if (!seen && (ch === prev || (prev && ch.contains && ch.contains(prev)) || startsPreview || (ch.classList && ch.classList.contains('btn-row')))) seen = true;
+      ch.dataset.nstep = seen ? '3' : '2';
+    });
+    const row = wiz.querySelector(':scope > .btn-row');
+    if (row && !row.querySelector('[data-orb-discard]')){
+      const discard = document.createElement('button');
+      discard.type = 'button'; discard.className = 'ghost small'; discard.dataset.orbDiscard = '1';
+      discard.textContent = 'Discard';
+      const print = document.createElement('button');
+      print.type = 'button'; print.className = 'ghost small'; print.dataset.orbPrintDraft = '1';
+      print.textContent = 'Print';
+      row.appendChild(discard);
+      row.appendChild(print);
+    }
+  }
+  function setupOrbNewTabs(){
+    const panel = document.getElementById('orbPanelNew');
+    if (!panel || panel.querySelector('#orbNewSteps')) return;
+    const picker = panel.querySelector(':scope > .panel');
+    if (picker) picker.dataset.nstep = '1';
+    const entry = document.getElementById('orbEntryWizard');
+    const weekly = document.getElementById('orbWeeklyWizard');
+    if (entry) tagWizardSteps(entry, 'orbPreview');
+    if (weekly) tagWizardSteps(weekly, 'orbWeeklyPreview');
+    const labels = ['Select operation', 'Fill operation', 'Preview, save & print'];
+    const bar = orbStepBar('orbNewSteps', labels, 'setOrbNewStep');
+    panel.insertBefore(bar, panel.firstChild);
+    window.setOrbNewStep = function(n, opts){
+      n = Math.max(1, Math.min(3, Number(n) || 1));
+      panel.dataset.nstep = String(n);
+      paintOrbBar(bar, n, labels);
+      if (!(opts && opts.quiet) && window.chengGoTop) window.chengGoTop();
+    };
+    window.setOrbNewStep(1, { quiet: true });
+  }
+  function setupOrbSetupTabs(){
+    const panel = document.getElementById('orbPanelSetup');
+    if (!panel || panel.querySelector('#orbSetupSteps')) return;
+    const cards = [...panel.children].filter((el) => el.classList && el.classList.contains('panel'));
+    if (cards.length < 3) return;
+    const save = document.getElementById('btnOrbSaveSetup');
+    cards.forEach((card, i) => {
+      card.dataset.sstep = String(i + 1);
+      if (i === 0 || card.querySelector('[data-orb-save-setup], #btnOrbSaveSetup')) return;
+      const row = document.createElement('div');
+      row.className = 'btn-row';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'primary small';
+      b.dataset.orbSaveSetup = '1';
+      b.textContent = save ? save.textContent : 'Save ORB Setup';
+      row.appendChild(b);
+      card.appendChild(row);
+    });
+    const labels = ['ORB vessel setup', 'Tanks', 'Engine officers'];
+    const bar = orbStepBar('orbSetupSteps', labels, 'setOrbSetupStep');
+    panel.insertBefore(bar, panel.firstChild);
+    window.setOrbSetupStep = function(n, opts){
+      n = Math.max(1, Math.min(3, Number(n) || 1));
+      panel.dataset.sstep = String(n);
+      paintOrbBar(bar, n, labels);
+      if (!(opts && opts.quiet) && window.chengGoTop) window.chengGoTop();
+    };
+    window.setOrbSetupStep(1, { quiet: true });
+  }
+  if (typeof window.switchTab === 'function' && !window.switchTab.__orbGuard){
+    const origTab = window.switchTab;
+    const guarded = function(pageName){
+      if (!window.__orbSkipGuard && pageName !== 'orb' && window.orbEntryNeedsGuard && window.orbEntryNeedsGuard()){
+        window.orbResolveLeave().then((choice) => {
+          if (choice === 'discard'){
+            window.orbDiscardEntry();
+            window.__orbSkipGuard = true;
+            try { guarded(pageName); } finally { window.__orbSkipGuard = false; }
+          } else if (choice === 'save'){
+            const weekly = document.getElementById('orbWeeklyWizard');
+            const btn = weekly && weekly.style.display !== 'none' ? document.getElementById('btnOrbSaveWeekly') : document.getElementById('btnOrbSaveEntry');
+            if (btn) btn.click();
+          }
+        });
+        return;
+      }
+      return origTab.apply(this, arguments);
+    };
+    guarded.__orbGuard = true;
+    window.switchTab = guarded;
+  }
+  document.addEventListener('click', (ev) => {
+    const save = ev.target.closest && ev.target.closest('[data-orb-save-setup]');
+    if (save && save.id !== 'btnOrbSaveSetup'){
+      ev.preventDefault();
+      document.getElementById('btnOrbSaveSetup')?.click();
+      return;
+    }
+    const discard = ev.target.closest && ev.target.closest('[data-orb-discard]');
+    if (discard){
+      ev.preventDefault();
+      orbDiscardEntry();
+      return;
+    }
+    const print = ev.target.closest && ev.target.closest('[data-orb-print-draft]');
+    if (print){
+      ev.preventDefault();
+      const pack = window._orbLastSavedPrint;
+      if (pack && pack.rows && pack.rows.length && typeof printOrbEntries === 'function') printOrbEntries(pack.rows, pack.label || 'Saved entry');
+      else alert('Save the entry first. Print uses the saved MARPOL record.');
+    }
+  });
   function setupOrbSteps(){
+    setupOrbNewTabs();
+    setupOrbSetupTabs();
+    return;
     const w = document.getElementById('orbEntryWizard');
     if (!w || w.querySelector(':scope > .orb-steps')) return;
     const kids = [...w.children];

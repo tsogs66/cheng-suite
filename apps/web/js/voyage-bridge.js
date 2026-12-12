@@ -162,26 +162,41 @@
   function openVoyageDb() {
     return new Promise((resolve, reject) => {
       let req;
+      let settled = false;
+      let timer = 0;
+      const finish = (fn, arg) => {
+        if (settled) {
+          if (arg && typeof arg.close === 'function') { try { arg.close(); } catch { /* ignore */ } }
+          return;
+        }
+        settled = true;
+        if (typeof clearTimeout === 'function') clearTimeout(timer);
+        fn(arg);
+      };
+      if (typeof setTimeout === 'function') {
+        timer = setTimeout(() => finish(reject, new Error('Voyage Chief database is busy')), 2000);
+      }
       try {
         req = indexedDB.open(DB_NAME);
       } catch (err) {
-        reject(err);
+        finish(reject, err);
         return;
       }
-      req.onerror = () => reject(req.error || new Error('Could not open Voyage Chief database'));
+      req.onerror = () => finish(reject, req.error || new Error('Could not open Voyage Chief database'));
+      req.onblocked = () => finish(reject, new Error('Voyage Chief database is busy'));
       req.onupgradeneeded = (e) => {
         // Abort creating a blank DB — Voyage Chief owns schema creation.
         try { e.target.transaction.abort(); } catch { /* ignore */ }
-        reject(new Error('Voyage Chief database not initialized yet'));
+        finish(reject, new Error('Voyage Chief database not initialized yet'));
       };
       req.onsuccess = () => {
         const db = req.result;
         if (!db.objectStoreNames.contains('meta')) {
           try { db.close(); } catch { /* ignore */ }
-          reject(new Error('Voyage Chief database not initialized yet'));
+          finish(reject, new Error('Voyage Chief database not initialized yet'));
           return;
         }
-        resolve(db);
+        finish(resolve, db);
       };
     });
   }

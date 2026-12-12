@@ -43,7 +43,10 @@ assert.match(fs.readFileSync(path.join(root, 'apps/web/css/shell.css'), 'utf8'),
 assert.match(index, /aio-shell-nav/);
 assert.match(voyage, /html\.chengaio-embed[\s\S]{0,400}\.bottom-nav/);
 assert.match(fs.readFileSync(path.join(root, 'modules/tanks/public/css/app.css'), 'utf8'), /html\.chengaio-embed \.sidebar/);
-assert.match(fs.readFileSync(path.join(root, 'modules/voyage/www/noon-steps.js'), 'utf8'), /When/);
+const noonSteps = fs.readFileSync(path.join(root, 'modules/voyage/www/noon-steps.js'), 'utf8');
+assert.match(noonSteps, /When/);
+assert.ok(noonSteps.includes('.noon-step-bar[hidden]{display:none !important;}'), 'a hidden noon step bar must stay hidden');
+assert.ok(noonSteps.includes("getElementById('entrySteps')"), 'the log entry step bar owns the phone page');
 assert.match(fs.readFileSync(path.join(root, 'apps/web/css/station-pages.css'), 'utf8'), /table-scroll/);
 assert.match(fs.readFileSync(path.join(root, 'apps/web/css/station.css'), 'utf8'), /html\.station/);
 

@@ -248,6 +248,134 @@ function measure() {
         }
         await page.close();
       }
+      if (v.id === 'phone-portrait') {
+        const page = await ctx.newPage();
+        const errors = [];
+        page.on('pageerror', (e) => errors.push(String(e.message || e).slice(0, 160)));
+        await page.goto('http://127.0.0.1:' + PORT + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await page.waitForSelector('[data-module]', { state: 'attached', timeout: 15000 });
+        await page.waitForTimeout(1200);
+        const headerHits = await page.evaluate(() => {
+          const sels = ['.brand', '.health-dot', '#headerVersion', '#headerRegistered', '#cheng-zoom'];
+          const boxes = sels.map((s) => {
+            const e = document.querySelector(s);
+            if (!e) return null;
+            const cs = getComputedStyle(e);
+            const r = e.getBoundingClientRect();
+            if (cs.display === 'none' || cs.visibility === 'hidden' || r.width < 2 || r.height < 2) return null;
+            return { s, t: r.top, b: r.bottom, l: r.left, r: r.right };
+          }).filter(Boolean);
+          const bad = [];
+          for (let i = 0; i < boxes.length; i++) {
+            for (let j = i + 1; j < boxes.length; j++) {
+              const a = boxes[i]; const b = boxes[j];
+              const oy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+              const ox = Math.min(a.r, b.r) - Math.max(a.l, b.l);
+              if (oy > 2 && ox > 2) bad.push(a.s + '/' + b.s);
+            }
+          }
+          return bad;
+        });
+        check('phone-portrait header parts do not overlap', headerHits.length === 0, headerHits.join(', '));
+        const headerRow = await page.evaluate(() => {
+          const bar = document.querySelector('.topbar');
+          const brand = document.querySelector('.brand');
+          const dot = document.querySelector('.health-dot');
+          if (!bar || !brand || !dot) return { ok: false };
+          const br = bar.getBoundingClientRect();
+          const a = brand.getBoundingClientRect();
+          const b = dot.getBoundingClientRect();
+          const same = Math.abs((a.top + a.height / 2) - (b.top + b.height / 2)) < 20;
+          return {
+            ok: same && br.height < 96 && !document.querySelector('.topbar #activeVessel') && !document.querySelector('.topbar #btnLoadVesselData'),
+            h: Math.round(br.height),
+            same,
+          };
+        });
+        check('phone header is one row without the vessel list', headerRow.ok, JSON.stringify(headerRow));
+        await page.evaluate(() => {
+          const el = [...document.querySelectorAll('.nav-item')].find((n) => n.dataset.module === 'vessel' && !n.dataset.page);
+          if (el) el.click();
+        });
+        await page.waitForSelector('#btnLoadVesselData', { timeout: 15000 }).catch(() => {});
+        const loadPlace = await page.evaluate(() => {
+          const btn = document.getElementById('btnLoadVesselData');
+          if (!btn) return { found: false };
+          const r = btn.getBoundingClientRect();
+          const cs = getComputedStyle(btn);
+          return {
+            found: true,
+            inHeader: !!btn.closest('.topbar'),
+            onSetup: !!btn.closest('.vessel-setup-page'),
+            visible: cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 2 && r.height > 2,
+          };
+        });
+        check('phone Vessel Setup shows Load vessel data', loadPlace.found && loadPlace.onSetup && loadPlace.visible && !loadPlace.inHeader, JSON.stringify(loadPlace));
+        const listPlace = await page.evaluate(() => {
+          const sel = document.getElementById('activeVessel');
+          if (!sel) return { found: false };
+          const r = sel.getBoundingClientRect();
+          const cs = getComputedStyle(sel);
+          const btn = document.getElementById('btnLoadVesselData');
+          const br = btn ? btn.getBoundingClientRect() : null;
+          return {
+            found: true,
+            inHeader: !!sel.closest('.topbar'),
+            onBar: !!sel.closest('.vessel-load-bar'),
+            visible: cs.display !== 'none' && r.width > 2 && r.height > 2,
+            besideOrAbove: !!(br && (sel.getBoundingClientRect().bottom <= br.top + 8 || Math.abs(r.top - br.top) < 24)),
+          };
+        });
+        check('phone Vessel Setup shows the vessel list with Load vessel data', listPlace.found && listPlace.onBar && listPlace.visible && !listPlace.inHeader && listPlace.besideOrAbove, JSON.stringify(listPlace));
+        async function voyageFrame() {
+          for (const f of page.frames()) {
+            if (!/voyage_manager/.test(f.url())) continue;
+            const el = await f.frameElement().catch(() => null);
+            const box = el && await el.boundingBox();
+            if (box && box.width > 80 && box.height > 80 && box.x >= -2 && box.x < v.w) return f;
+          }
+          return null;
+        }
+        async function noonBar(frame) {
+          return frame.evaluate(() => {
+            const bar = document.querySelector('.noon-step-bar');
+            if (!bar) return { present: false, visible: false };
+            const cs = getComputedStyle(bar);
+            const r = bar.getBoundingClientRect();
+            const visible = cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 2 && r.height > 2;
+            const entry = document.getElementById('entrySteps');
+            const er = entry ? entry.getBoundingClientRect() : null;
+            const entryVisible = !!(entry && er && er.height > 2 && getComputedStyle(entry).display !== 'none');
+            return { present: true, visible, entryVisible, text: (bar.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80) };
+          });
+        }
+        await page.evaluate(() => {
+          const el = [...document.querySelectorAll('.nav-item')].find((n) => n.dataset.module === 'voyage' && n.dataset.page === 'entry');
+          if (el) el.click();
+        });
+        await page.waitForTimeout(2000);
+        let frame = await voyageFrame();
+        if (!frame) check('phone-portrait log entry frame', false, 'no voyage frame');
+        else {
+          await frame.waitForSelector('#entrySteps', { timeout: 15000 }).catch(() => {});
+          const info = await noonBar(frame);
+          check('phone-portrait log entry keeps the noon step bar hidden', info.present && !info.visible, info.text || 'missing');
+          check('phone-portrait log entry shows its own step bar', info.entryVisible);
+        }
+        await page.evaluate(() => {
+          const el = [...document.querySelectorAll('.nav-item')].find((n) => n.dataset.module === 'eca');
+          if (el) el.click();
+        });
+        await page.waitForTimeout(2000);
+        frame = await voyageFrame();
+        if (!frame) check('phone-portrait eca frame', false, 'no voyage frame');
+        else {
+          const info = await noonBar(frame);
+          check('phone-portrait ECA does not show the noon step bar', !info.visible, info.text || '');
+        }
+        check('phone-portrait step check stays quiet', errors.length === 0, errors.join('; '));
+        await page.close();
+      }
       await ctx.close();
     }
   } catch (e) {

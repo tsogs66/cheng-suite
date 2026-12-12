@@ -709,7 +709,17 @@ module.exports = async function realPages({ browser, root, outDir }) {
       if (home) home.click();
     });
     await page.waitForTimeout(500);
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    const homeUrl = page.url();
+    let reloaded = false;
+    for (let attempt = 0; attempt < 2 && !reloaded; attempt++) {
+      try {
+        if (attempt === 0) await page.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
+        else await page.goto(homeUrl, { waitUntil: 'domcontentloaded', timeout: 20000 });
+        reloaded = true;
+      } catch (err) {
+        if (attempt === 1) throw err;
+      }
+    }
     await page.waitForTimeout(800);
     await page.evaluate(() => {
       const home = [...document.querySelectorAll('[data-module="home"]')].find((n) => n.getBoundingClientRect().width > 2);
