@@ -41,8 +41,10 @@ window.ChengProModules.vessel = {
           <div>
             <h2>Vessel Setup</h2>
             <div class="vessel-load-bar">
-              <p class="hint">Opens the ship chosen in the header list: its latest voyage log, tank readings, notes, and the other records for that ship.</p>
+              <label class="vessel-load-label" for="activeVessel">Vessel</label>
+              <select id="activeVessel" aria-label="Vessel list"></select>
               <button type="button" class="btn primary" id="btnLoadVesselData" title="Open the selected ship's latest voyage log, tank readings, notes, and other records">Load vessel data</button>
+              <p class="hint">Choose a ship in this list, then open its latest voyage log, tank readings, notes, and the other records for that ship.</p>
             </div>
             <p>Shared ship identity for Voyage Chief and Tank Chief. Both embedded programs read this screen.
                Standalone Voyage Chief and Tank Chief keep their own setup. Matching uses <strong>IMO first</strong>,
@@ -135,6 +137,8 @@ window.ChengProModules.vessel = {
       </section>
       </div>
     `;
+
+    if (window.ChengProFillVesselSelect) await window.ChengProFillVesselSelect();
 
     await renderFleet(root.querySelector('#fleetTable tbody'));
     /* The fleet register is a network read. If the engineer has already opened

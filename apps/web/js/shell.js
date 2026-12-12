@@ -1,6 +1,8 @@
 (function () {
   const main = document.getElementById('main');
-  const activeSelect = document.getElementById('activeVessel');
+  function vesselListEl() {
+    return document.getElementById('activeVessel');
+  }
   const healthDot = document.getElementById('healthDot');
   const menuBtn = document.getElementById('menuBtn');
   const navFab = document.getElementById('navFab');
@@ -196,6 +198,8 @@
   }
 
   async function fillVesselSelect() {
+    const activeSelect = vesselListEl();
+    if (!activeSelect) return;
     const vessels = ChengPro.vessel.getListSync();
     const active = ChengPro.vessel.getActive();
     activeSelect.innerHTML =
@@ -205,6 +209,7 @@
         return `<option value="${v.id}"${selected}>${escapeHtml(v.name)}${v.imo ? ' · ' + escapeHtml(v.imo) : ''}</option>`;
       }).join('');
   }
+  window.ChengProFillVesselSelect = fillVesselSelect;
 
   function isSoftEmbedModule(id) {
     return id === 'voyage' || id === 'tanks' || id === 'eorb' || id === 'bunkerplan' || id === 'bunkeringplan' || id === 'spares' || id === 'eca';
@@ -1040,7 +1045,8 @@
   };
 
   async function loadSelectedVesselData() {
-    const id = activeSelect.value;
+    const activeSelect = vesselListEl();
+    const id = activeSelect && activeSelect.value;
     if (!id) {
       showToast('Select a vessel first', 4000);
       return;

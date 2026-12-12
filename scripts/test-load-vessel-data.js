@@ -15,12 +15,15 @@ const tank = fs.readFileSync(path.join(root, 'modules/tanks/public/js/cheng-brid
 
 assert.strictEqual(html, fs.readFileSync(indexPath, 'utf8'), 'voyage HTML copies diverged');
 
-assert.match(page, /id="activeVessel"/);
+assert.doesNotMatch(page, /id="activeVessel"/, 'the vessel list is not in the header');
 assert.doesNotMatch(page, /id="btnLoadVesselData"/, 'Load vessel data is not in the header');
 const vesselPage = fs.readFileSync(path.join(root, 'apps/web/js/modules/vessel.js'), 'utf8');
-assert.match(vesselPage, /class="vessel-setup-page"[\s\S]*id="btnLoadVesselData"/);
+assert.match(vesselPage, /class="vessel-load-bar"[\s\S]*id="activeVessel"[\s\S]*id="btnLoadVesselData"/);
 assert.match(vesselPage, />Load vessel data</);
+assert.doesNotMatch(vesselPage, /header list/);
 assert.match(shell, /closest\('#btnLoadVesselData'\)/);
+assert.match(shell, /getElementById\('activeVessel'\)/);
+assert.match(shell, /ChengProFillVesselSelect/);
 
 assert.match(shell, /async function loadSelectedVesselData/);
 assert.match(shell, /function flushOpenProgramFrames/);

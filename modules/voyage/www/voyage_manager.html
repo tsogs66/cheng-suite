@@ -2813,7 +2813,31 @@
   #page-entry.es-2 [data-st]:not([data-st~="2"]),
   #page-entry.es-3 [data-st]:not([data-st~="3"]),
   #page-entry.es-4 [data-st]:not([data-st~="4"]) { display:none !important; }
-  @media print { .es-bar, .es-nav, .es-note { display:none !important; } #page-entry [data-st] { display:revert !important; } }
+  /* Steps 2–4 keep the log form's own box off the page. It only holds step 1,
+     so on the later steps it was an empty Edit log entry frame. */
+  #page-entry.es-2 #logEntryFormPanel,
+  #page-entry.es-3 #logEntryFormPanel,
+  #page-entry.es-4 #logEntryFormPanel { display:none !important; }
+  /* The voyage summary's outer frame is only a wrapper. Its sections are
+     already their own cards, so the frame and the step 2 header (recalculate,
+     capture, close) come off and the sections sit on the page. */
+  #page-entry.es-2 #voyageSummaryPanel,
+  #page-entry.es-3 #voyageSummaryPanel,
+  #page-entry.es-4 #voyageSummaryPanel {
+    background: transparent; border: 0; box-shadow: none; padding: 0; margin: 0;
+  }
+  #page-entry.es-2 #voyageSummaryPanel > .panel-head { display:none !important; }
+  @media print {
+    .es-bar, .es-nav, .es-note { display:none !important; }
+    #page-entry [data-st] { display:revert !important; }
+    #page-entry.es-2 #logEntryFormPanel,
+    #page-entry.es-3 #logEntryFormPanel,
+    #page-entry.es-4 #logEntryFormPanel { display:revert !important; }
+    #page-entry.es-2 #voyageSummaryPanel,
+    #page-entry.es-3 #voyageSummaryPanel,
+    #page-entry.es-4 #voyageSummaryPanel { background:revert; border:revert; box-shadow:revert; padding:revert; margin:revert; }
+    #page-entry.es-2 #voyageSummaryPanel > .panel-head { display:revert !important; }
+  }
   /* ChEng AIO Home tabs (Voyage, Fuel, Engine) show this page inside the dashboard: no title bar or menus, and each tab
      shows its own part of the page. Voyage = the Summary without the engine figures, Engine = only those, Fuel = the R.O.B. page. */
   html.home-view .masthead, html.home-view #tabs, html.home-view .bottom-nav, html.home-view #bnMoreSheet,
