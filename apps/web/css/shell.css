@@ -2431,6 +2431,28 @@ html.aio-fullscreen-embed.aio-shell-nav {
 }
 html.aio-fullscreen-embed.aio-shell-nav.use-bottom-nav { --bottom-h: 64px; }
 html.aio-fullscreen-embed.aio-shell-nav .topbar { display: flex !important; }
+/* A phone held upright is too narrow for the wordmark and the vessel list
+   on one flex row: the list sat on the wordmark and the status dot sat on
+   the list's border. Stack the vessel row under the wordmark. Landscape
+   and tablet stay on the single row. */
+@media (max-width: 480px) and (orientation: portrait) {
+  html.aio-fullscreen-embed.aio-shell-nav .topbar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand meta" "vessel vessel";
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 8px;
+  }
+  html.aio-fullscreen-embed.aio-shell-nav .topbar > .brand { grid-area: brand; min-width: 0; }
+  html.aio-fullscreen-embed.aio-shell-nav .topbar > .topbar-meta { grid-area: meta; }
+  html.aio-fullscreen-embed.aio-shell-nav .topbar > .vessel-switcher {
+    grid-area: vessel; min-width: 0; width: 100%;
+  }
+  html.aio-fullscreen-embed.aio-shell-nav .topbar .vessel-switcher select {
+    min-width: 0; width: 100%; max-width: none;
+  }
+}
 html.aio-fullscreen-embed.aio-shell-nav .sidebar { display: flex !important; }
 html.aio-fullscreen-embed.aio-shell-nav.use-bottom-nav .sidebar,
 html.aio-fullscreen-embed.aio-shell-nav.use-bottom-nav .sidebar-backdrop { display: none !important; }
