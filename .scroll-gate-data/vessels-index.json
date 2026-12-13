@@ -5,9 +5,17 @@
       "name": "M/V FLAG EVI",
       "imo": "9123456",
       "flag": "LR",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:36:54.750Z"
     }
   ],
   "activeVesselId": "flag-evi",
   "updatedAt": "2026-12-13T22:36:54.751Z"
+=======
+      "updatedAt": "2026-12-13T22:19:44.711Z"
+    }
+  ],
+  "activeVesselId": "flag-evi",
+  "updatedAt": "2026-12-13T22:19:44.712Z"
+>>>>>>> origin/main
 }

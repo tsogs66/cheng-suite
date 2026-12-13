@@ -23,7 +23,11 @@
       "id": "tk01",
       "name": "HFO TK P1",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.919Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.626Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -48,7 +52,11 @@
       "id": "tk02",
       "name": "VLSFO TK S1",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.923Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.629Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -73,7 +81,11 @@
       "id": "tk03",
       "name": "HFO TK P2",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.928Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.632Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -98,7 +110,11 @@
       "id": "tk04",
       "name": "VLSFO TK S2",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.931Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.636Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -123,7 +139,11 @@
       "id": "tk05",
       "name": "HFO TK P3",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.933Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.638Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -148,7 +168,11 @@
       "id": "tk06",
       "name": "VLSFO TK S3",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.935Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.640Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -173,7 +197,11 @@
       "id": "tk07",
       "name": "HFO TK P4",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.938Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.642Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -198,7 +226,11 @@
       "id": "tk08",
       "name": "VLSFO TK S4",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.940Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.644Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -223,7 +255,11 @@
       "id": "tk09",
       "name": "HFO TK P5",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.943Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.646Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -248,7 +284,11 @@
       "id": "tk10",
       "name": "VLSFO TK S5",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.945Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.648Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -273,7 +313,11 @@
       "id": "tk11",
       "name": "MDO SERV P6",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.947Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.649Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -298,7 +342,11 @@
       "id": "tk12",
       "name": "MGO SERV S6",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.949Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.651Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -323,7 +371,11 @@
       "id": "tk13",
       "name": "LSMGO SERV P7",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.951Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.652Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -348,7 +400,11 @@
       "id": "tk14",
       "name": "MDO SERV S7",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.953Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.654Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -373,7 +429,11 @@
       "id": "tk15",
       "name": "MGO SERV P8",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.956Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.656Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -398,7 +458,11 @@
       "id": "tk16",
       "name": "LSMGO SERV S8",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.958Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.657Z"
+>>>>>>> origin/main
     },
     {
       "calcType": "gaugeDirect",
@@ -423,7 +487,11 @@
       "id": "tk17",
       "name": "MDO SERV P9",
       "category": "fuel",
+<<<<<<< HEAD
       "updatedAt": "2026-12-13T22:34:48.960Z"
+=======
+      "updatedAt": "2026-12-13T22:17:32.660Z"
+>>>>>>> origin/main
     }
   ],
   "lube": [],

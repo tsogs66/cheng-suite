@@ -9,8 +9,13 @@
   "type": "Cargo / other",
   "dwt": "",
   "notes": "",
+<<<<<<< HEAD
   "createdAt": "2026-12-13T22:34:48.911Z",
   "updatedAt": "2026-12-13T22:36:54.750Z",
+=======
+  "createdAt": "2026-12-13T22:17:32.619Z",
+  "updatedAt": "2026-12-13T22:19:44.711Z",
+>>>>>>> origin/main
   "voyageRegistryId": "flag-evi",
   "voyageSlug": "flag-evi",
   "mcrRpm": 90,

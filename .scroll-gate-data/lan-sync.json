@@ -1,5 +1,9 @@
 {
+<<<<<<< HEAD
   "deviceId": "1bf29841-7bb3-491a-acda-c94ce172c405",
+=======
+  "deviceId": "8e016c76-c8b1-406f-a24a-f09f72575fd2",
+>>>>>>> origin/main
   "deviceName": "",
   "enabled": false,
   "scope": "active",

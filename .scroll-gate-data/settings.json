@@ -15,5 +15,9 @@
     "mgo": 0.85
   },
   "offlineQueueFlushIntervalSec": 30,
+<<<<<<< HEAD
   "updatedAt": "2026-12-13T22:34:48.569Z"
+=======
+  "updatedAt": "2026-12-13T22:17:32.275Z"
+>>>>>>> origin/main
 }

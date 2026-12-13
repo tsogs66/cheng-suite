@@ -90,6 +90,9 @@ srv.listen(0, async () => {
     const card = document.querySelector('.orb-scenario-card');
     if (card) card.click();
   });
+  await p.waitForTimeout(300);
+  /* the first entry asks the guided-e-ORB disclaimer in the page's own dialog (a native confirm() is refused in some frames) */
+  await p.evaluate(() => { const y = document.querySelector('[role="dialog"] [data-a="yes"]'); if (y) y.click(); });
   await p.waitForTimeout(400);
   ck('picking an operation opens tab 2', await p.evaluate(() => document.getElementById('orbPanelNew').dataset.nstep), '2');
   ck('tab 2 shows the form', await vis(p, '#orbEntryWizard [data-nstep="2"], #orbWeeklyWizard [data-nstep="2"]'), true);
