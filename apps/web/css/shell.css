@@ -2709,3 +2709,8 @@ html.can-collapse-nav:not(.use-bottom-nav) #navCollapse {
   align-items: center;
   justify-content: center;
 }
+
+/* Home: backup reminder */
+.home-backup-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 8px; font-size: 13px; }
+.home-backup-note.stale { border-left: 4px solid #e0a030; }
+.home-backup-note .btn { min-height: 36px; }
