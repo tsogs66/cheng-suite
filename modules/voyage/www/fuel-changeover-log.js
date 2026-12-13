@@ -820,7 +820,7 @@
       refreshLive(rec, st);
     });
 
-    host.addEventListener('click', function (e) {
+    host.addEventListener('click', async function (e) {
       var btn = e.target.closest ? e.target.closest('[data-fcl-act]') : null;
       if (!btn) return;
       var act = btn.getAttribute('data-fcl-act');
@@ -845,7 +845,7 @@
         api.print(buildLogHtml(blank, printCtx())); return;
       }
       if (act === 'delete') {
-        if (api.confirm && !api.confirm('Delete this changeover record?')) return;
+        if (api.confirm && !(await api.confirm('Delete this changeover record?'))) return;
         var keep = records().filter(function (x) { return x.id !== rec.id; });
         if (api.deleted) api.deleted(rec.id);
         selectedId = keep.length ? keep[0].id : null;
