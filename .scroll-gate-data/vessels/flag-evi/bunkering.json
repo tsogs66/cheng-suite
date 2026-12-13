@@ -1,0 +1,350 @@
+{
+  "hfo": {
+    "departureRob": 0,
+    "received": 0,
+    "margin": 0,
+    "legs": [
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      }
+    ]
+  },
+  "mgo": {
+    "departureRob": 0,
+    "received": 0,
+    "margin": 0,
+    "legs": [
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      }
+    ]
+  },
+  "mdo": {
+    "departureRob": 0,
+    "received": 0,
+    "margin": 0,
+    "legs": [
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      }
+    ]
+  },
+  "lsfo": {
+    "departureRob": 0,
+    "received": 0,
+    "margin": 0,
+    "legs": [
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      },
+      {
+        "from": "",
+        "to": "",
+        "distance": "",
+        "speed": "",
+        "daily": "",
+        "port": false
+      }
+    ]
+  }
+}

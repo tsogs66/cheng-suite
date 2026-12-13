@@ -1,0 +1,13 @@
+{
+  "vessels": [
+    {
+      "id": "flag-evi",
+      "name": "M/V FLAG EVI",
+      "imo": "9123456",
+      "flag": "LR",
+      "updatedAt": "2026-12-13T22:19:44.711Z"
+    }
+  ],
+  "activeVesselId": "flag-evi",
+  "updatedAt": "2026-12-13T22:19:44.712Z"
+}

@@ -1,0 +1,13 @@
+{
+  "vessels": [
+    {
+      "id": "new-vessel",
+      "name": "New Vessel",
+      "imo": "",
+      "flag": "",
+      "updatedAt": "2026-12-13T22:16:16.674Z"
+    }
+  ],
+  "activeVesselId": "new-vessel",
+  "updatedAt": "2026-12-13T22:16:16.675Z"
+}
