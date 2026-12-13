@@ -1028,7 +1028,7 @@
             integrityWarning = verdict.warning || '';
           }
           const verb = merge ? 'Merge into' : 'REPLACE';
-          if (!confirm(`${verb} this device from the entire-program file?\n\n${suiteSummary(payload)}\n\n${
+          if (!await askConfirm(`${verb} this device from the entire-program file?\n\n${suiteSummary(payload)}\n\n${
             merge
               ? 'Records with the same id are overwritten by the file; nothing else is removed.'
               : 'Voyage Chief data in this browser is erased first. Export a backup before you continue.'
@@ -1176,7 +1176,7 @@
             throw new Error(`This is not a miscellaneous data file (expected format ${format}).`);
           }
           const summary = extra ? extra.miscFileSummary(payload) : file.name;
-          if (!confirm(`${merge ? 'Merge into' : 'REPLACE on'} this device from the miscellaneous file?\n\n${summary}\n\n${
+          if (!await askConfirm(`${merge ? 'Merge into' : 'REPLACE on'} this device from the miscellaneous file?\n\n${summary}\n\n${
             merge
               ? 'A requisition or plan snapshot with the same id keeps the newer time. Display settings in the file replace the ones on this device. Log entries and tank soundings are left as they are.'
               : 'On each ship named in the file, the requisitions, consumption plan, and oil record book are replaced by the file. Other ships, log entries, and tank soundings stay. Display settings in the file replace the ones on this device.'
@@ -1256,7 +1256,7 @@
         const file = ev.target.files && ev.target.files[0];
         ev.target.value = '';
         if (!file) return;
-        if (!confirm(`Import this Tank backup into ${tankSourceLabel()}? Vessels already there are merged, not removed.`)) return;
+        if (!await askConfirm(`Import this Tank backup into ${tankSourceLabel()}? Vessels already there are merged, not removed.`)) return;
         try {
           await withProgress('Restoring Tank Chief…', `Reading ${file.name}…`, async () => {
             setTank('Importing Tank backup…');
@@ -1371,8 +1371,8 @@
         });
       };
 
-      root.querySelector('#bk-voyage-restore').onclick = () => {
-        if (!confirm('Replace ALL Voyage Chief data in this browser? Export a backup first.')) return;
+      root.querySelector('#bk-voyage-restore').onclick = async () => {
+        if (!await askConfirm('Replace ALL Voyage Chief data in this browser? Export a backup first.')) return;
         openBackupFile('#bk-voyage-db-file', 'restore');
       };
       root.querySelector('#bk-voyage-merge').onclick = () => {
@@ -1424,7 +1424,7 @@
             const payload = await readFileJson(file, (pct) => {
               progressSet(slicePct(0, 20, pct), `Reading ${file.name}…`);
             });
-            if (!confirm('Import this voyage vessel JSON? Existing vessel data with the same id will be replaced.')) {
+            if (!await askConfirm('Import this voyage vessel JSON? Existing vessel data with the same id will be replaced.')) {
               setVoyage('Vessel import cancelled — nothing was changed.');
               return false;
             }
@@ -2225,7 +2225,7 @@
           : consistencyPlan.kind === 'misc'
             ? 'the miscellaneous data (requisitions, consumption plan, oil record book)'
             : `${picked.length} saved-report group${picked.length === 1 ? '' : 's'}`;
-        if (!confirm(`Update ${noun} to the newest of both sides?\n\nRecords that exist on only one side are copied across. Where both sides have the same record, the newer copy is kept. Nothing is deleted.`)) return;
+        if (!await askConfirm(`Update ${noun} to the newest of both sides?\n\nRecords that exist on only one side are copied across. Where both sides have the same record, the newer copy is kept. Nothing is deleted.`)) return;
         try {
           await withProgress('Updating to the newest copy…', 'Writing open gaugings and drafts…', async () => {
             await flushTankFrames();
@@ -2634,7 +2634,7 @@
                 const wanted = mode === 'all' ? legs : legs.slice(-1);
                 if (!wanted.length) { setLib(`No legs to pull for ${vesselId}.`); return; }
                 if (mode === 'all' && wanted.length > 1
-                  && !confirm(`Pull all ${wanted.length} legs for ${vesselId}?\n\nEach is merged into this device. Voyage Chief will be left on the last one pulled.`)) {
+                  && !await askConfirm(`Pull all ${wanted.length} legs for ${vesselId}?\n\nEach is merged into this device. Voyage Chief will be left on the last one pulled.`)) {
                   setLib('Pull cancelled.');
                   return;
                 }
@@ -2691,7 +2691,7 @@
             btn.onclick = async () => {
               const vesselId = btn.getAttribute('data-lib-import');
               const ownerSlug = btn.getAttribute('data-lib-owner') || null;
-              if (!confirm(`Import ship particulars for ${vesselId} into your account (server + this device)? Latest voyage leg will be copied when available.`)) return;
+              if (!await askConfirm(`Import ship particulars for ${vesselId} into your account (server + this device)? Latest voyage leg will be copied when available.`)) return;
               setLib('Importing…');
               working(true);
               try {
@@ -2782,7 +2782,7 @@
                 || (tankSrc && tankSrc.vesselId)
                 || (voySrc && voySrc.vesselId)
                 || 'this vessel';
-              if (!confirm(`Add ${label} to your own vessel list in Tank Chief and Voyage Chief?\n\n`
+              if (!await askConfirm(`Add ${label} to your own vessel list in Tank Chief and Voyage Chief?\n\n`
                 + 'Ship particulars are copied into your account. Tank readings and voyage '
                 + 'legs are not — use Pull voyage on this row for those.')) return;
 

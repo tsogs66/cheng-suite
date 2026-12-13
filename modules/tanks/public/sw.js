@@ -1,5 +1,5 @@
 /* Service worker — cache shell for offline Android / local use */
-const CACHE = 'tank-chief-v165';
+const CACHE = 'tank-chief-v166';
 const ASSETS = [
   '/',
   '/index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   '/js/app.js',
   '/js/guide.js',
   '/js/ui-zoom.js',
+  '/js/confirm-dialog.js',
   '/js/note-reminders.js',
   '/js/notes.js',
   '/js/api.js',

@@ -234,7 +234,7 @@
       }
     });
     host.querySelector('#noteClear').addEventListener('click', () => { delete host.dataset.editId; paint(host); });
-    list.addEventListener('click', (e) => {
+    list.addEventListener('click', async (e) => {
       const edit = e.target.closest('[data-edit]');
       const del = e.target.closest('[data-delete]');
       const cal = e.target.closest('[data-calendar]');
@@ -248,7 +248,7 @@
       } else if (del) {
         const id = del.getAttribute('data-delete');
         const row = mine.find((n) => n.id === id);
-        if (!window.confirm('Delete “' + ((row && row.title) || 'this note') + '”?')) return;
+        if (!await askConfirm('Delete “' + ((row && row.title) || 'this note') + '”?')) return;
         saveAll(loadAll().filter((n) => n.id !== id));
         host.dataset.status = 'Note deleted.';
         if (R() && row && row.calendar) R().removeFromCalendar(id);

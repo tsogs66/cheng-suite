@@ -191,7 +191,7 @@ window.ChengProModules.license = {
     };
 
     root.querySelector('#btnTransfer').onclick = async () => {
-      if (!confirm('Clear this seat so another device can activate? Cool-down may apply.')) return;
+      if (!await askConfirm('Clear this seat so another device can activate? Cool-down may apply.')) return;
       try {
         const fd = new FormData(form);
         const out = await L.requestTransfer({

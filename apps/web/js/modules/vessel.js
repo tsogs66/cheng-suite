@@ -269,7 +269,7 @@ window.ChengProModules.vessel = {
     });
 
     root.querySelector('#deleteVessel')?.addEventListener('click', async () => {
-      if (!active || !confirm('Delete vessel and tank data for this ship?')) return;
+      if (!active || !await askConfirm('Delete vessel and tank data for this ship?')) return;
       try {
         await ChengPro.api.fetch('/api/shell/vessels/' + encodeURIComponent(active.id), { method: 'DELETE' });
         await ChengPro.vessel.refresh();

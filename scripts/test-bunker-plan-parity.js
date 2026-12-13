@@ -62,7 +62,9 @@ function grab(file, start, end) {
   const j = s.indexOf(end, i + start.length);
   if (i < 0 || j < 0) throw new Error('slice missing in ' + file + ' ' + start);
   /* comments are not behaviour */
-  return s.slice(i, j).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
+  /* the page's own confirmation dialog (askConfirm) stands in for the browser's confirm(); a handler that waits for it is async */
+  return s.slice(i, j).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim()
+    .replace(/\basync (\(\)|\(e\)) =>/g, '$1 =>').split('!await askConfirm(').join('!confirm(');
 }
 const curReport = path.join(root, 'modules/tanks/public/js/bunkering-report.js');
 const v1Report = path.join(root, 'history/cheng-pro/modules/tanks/public/js/bunkering-report.js');

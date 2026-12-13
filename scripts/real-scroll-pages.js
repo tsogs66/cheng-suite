@@ -844,6 +844,8 @@ module.exports = async function realPages({ browser, root, outDir }) {
               const rm = document.getElementById('bp-remove-distillate');
               if (!rm) return { missing: true };
               rm.click();
+              /* the question is asked in the page's own dialog */
+              setTimeout(() => { const y = document.querySelector('[data-ask-confirm] [data-a="yes"]'); if (y) y.click(); }, 150);
               return new Promise((resolve) => {
                 setTimeout(() => {
                   resolve({
