@@ -1657,7 +1657,7 @@ function renderDashboard(main) {
   });
   histPanel.querySelectorAll('[data-hist-del]').forEach((btn) => {
     btn.onclick = async () => {
-      if (!confirm('Delete this saved report?')) return;
+      if (!await askConfirm('Delete this saved report?')) return;
       try {
         const res = await Api.request(
           `/api/vessels/${STATE.activeVesselId}/tank-summary-history/${encodeURIComponent(btn.dataset.histDel)}`,
@@ -2090,7 +2090,7 @@ function renderCategory(main, catId) {
   const reset = document.getElementById('btn-reorder-clear');
   if (reset) {
     reset.onclick = async () => {
-      if (!confirm('Put this list back to the order the app chooses?')) return;
+      if (!await askConfirm('Put this list back to the order the app chooses?')) return;
       try {
         await Api.clearTankOrder(STATE.activeVesselId, catId);
         await reloadBundle();
@@ -2380,7 +2380,7 @@ function renderTankDetail(main, tankId) {
 
   document.getElementById('btn-edit-calib').onclick = () => navigate('calibration', tankId);
   document.getElementById('btn-del-tank').onclick = async () => {
-    if (!confirm('Delete this tank and its readings?')) return;
+    if (!await askConfirm('Delete this tank and its readings?')) return;
     await Api.deleteTank(STATE.activeVesselId, tankId);
     await reloadBundle();
     navigate(tank.category);
@@ -3851,10 +3851,10 @@ function renderCalibrationEditor(main, tankId) {
               // The server checks the table against this tank before storing it. Say what it
               // found and let the user decide - never store a refused table silently.
               if (err.status === 422 && /failed the checks/.test(err.message)) {
-                if (!confirm(`${err.message}\n\nImport it anyway, as it was read?`)) return;
+                if (!await askConfirm(`${err.message}\n\nImport it anyway, as it was read?`)) return;
                 res2 = await send({ allowFailed: true, confirmOverwrite: true });
               } else if (err.status === 409) {
-                if (!confirm(`${err.message}\n\nReplace the table stored now?`)) return;
+                if (!await askConfirm(`${err.message}\n\nReplace the table stored now?`)) return;
                 res2 = await send({ confirmOverwrite: true });
               } else {
                 throw err;
@@ -5030,7 +5030,7 @@ function renderReport(main) {
   });
   wrap.querySelectorAll('[data-hist-del]').forEach((btn) => {
     btn.onclick = async () => {
-      if (!confirm('Delete this saved report?')) return;
+      if (!await askConfirm('Delete this saved report?')) return;
       try {
         const res = await Api.request(
           `/api/vessels/${STATE.activeVesselId}/voyage-history/${encodeURIComponent(btn.dataset.histDel)}`,
@@ -5090,7 +5090,7 @@ function renderSetup(main) {
   });
   list.querySelectorAll('[data-del]').forEach((btn) => {
     btn.onclick = async () => {
-      if (!confirm('Delete this vessel database folder?')) return;
+      if (!await askConfirm('Delete this vessel database folder?')) return;
       await Api.deleteVessel(btn.dataset.del);
       const st = await Api.getStatus();
       STATE.vessels = st.vessels;

@@ -398,7 +398,7 @@ const BunkerReports = (() => {
     });
     wrap.querySelectorAll('[data-del]').forEach((btn) => {
       btn.onclick = async () => {
-        if (!confirm('Delete this saved report?')) return;
+        if (!await askConfirm('Delete this saved report?')) return;
         try {
           const res = await Api.request(
             `/api/vessels/${STATE.activeVesselId}/bunker-history/${kind}/${encodeURIComponent(btn.dataset.del)}`,
@@ -453,7 +453,7 @@ const BunkerReports = (() => {
   async function openOperation(id) {
     const e = operationsList().find((x) => x.id === id);
     if (!e || !e.form) return;
-    if (!confirm(`Open "${e.name || (e.operation && e.operation.code) || 'this delivery'}"? The delivery on screen is replaced; save it first if you need it.`)) return;
+    if (!await askConfirm(`Open "${e.name || (e.operation && e.operation.code) || 'this delivery'}"? The delivery on screen is replaced; save it first if you need it.`)) return;
     const op = e.operation || {};
     await saveChainPart('bunker-plan', 'bunkerPlan', e.form, { draft: true, quiet: true });
     if (op.after) await saveChainPart('bunker-after', 'bunkerAfter', op.after, { draft: true, quiet: true });
@@ -465,7 +465,7 @@ const BunkerReports = (() => {
     showToast(`Delivery ${view.opName} opened`);
   }
   async function deleteOperation(id) {
-    if (!confirm('Delete this saved delivery?')) return;
+    if (!await askConfirm('Delete this saved delivery?')) return;
     try {
       const res = await Api.request(`/api/vessels/${STATE.activeVesselId}/bunker-history/plans/${encodeURIComponent(id)}`, { method: 'DELETE' });
       if (res.history) heldBundle().bunkerHistory = res.history;
@@ -473,7 +473,7 @@ const BunkerReports = (() => {
     } catch (err) { showToast(err.message || 'Could not delete'); }
   }
   async function newDelivery() {
-    if (!confirm('Start the next delivery? The plan, the after-bunkering soundings and the summary on screen are cleared. Save the delivery first if you need it.')) return;
+    if (!await askConfirm('Start the next delivery? The plan, the after-bunkering soundings and the summary on screen are cleared. Save the delivery first if you need it.')) return;
     const b = bundle();
     const conv = view.conversion;
     const fresh = Core.normalizePlan(b, Core.emptyBunkerPlan(b, conv), conv);
@@ -608,7 +608,7 @@ const BunkerReports = (() => {
       const mon = bundle().fuelReport;
       if (!mon) { showToast('Monitoring has no soundings yet'); return; }
       const warn = (taken || fromPending) ? '\n\nThe soundings entered here are replaced.' : '';
-      if (!confirm('Copy the daily soundings from Monitoring into the Pre-bunkering Sounding?' + warn)) return;
+      if (!await askConfirm('Copy the daily soundings from Monitoring into the Pre-bunkering Sounding?' + warn)) return;
       prePending = preFormFrom(bundle(), JSON.parse(JSON.stringify(mon)));
       prePending.header = { ...prePending.header, reportType: 'Pre-Bunkering' };
       navigate('bunker-pre');
@@ -647,7 +647,7 @@ const BunkerReports = (() => {
       </div>
       <div class="hint" id="bs-receipts-state">${sent ? 'Sent to Voyage Receipts ' + esc(String(sent).replace('T', ' ').slice(0, 16)) + '.' : 'Not sent yet.'}</div>`;
   }
-  function sendReceipts(auto) {
+  async function sendReceipts(auto) {
     const inAio = typeof isAioEmbedded === 'function' && isAioEmbedded();
     if (!inAio) { if (!auto) showToast('Open Bunkering inside ChEng AIO to add receipts to Voyage Chief'); return false; }
     const { receipts, problems } = receiptPlan();
@@ -657,7 +657,7 @@ const BunkerReports = (() => {
       const list = receipts.map((r) => `${r.type}: ${n(r.qty, 3)} MT${r.bdnNo ? ' · BDN ' + r.bdnNo : ''}`).join('\n');
       const miss = problems.length ? '\n\nFigures missing:\n' + problems.join('\n') : '';
       const again = view.summary && view.summary.receiptsSentAt ? '\n\nThese were sent before; a receipt already logged for the same BDN, tank and date is not logged twice.' : '';
-      if (!confirm(`Add ${receipts.length} receipt${receipts.length === 1 ? '' : 's'} to Voyage Chief > Receipts?\n\n${list}${miss}${again}`)) return false;
+      if (!await askConfirm(`Add ${receipts.length} receipt${receipts.length === 1 ? '' : 's'} to Voyage Chief > Receipts?\n\n${list}${miss}${again}`)) return false;
     }
     let box = [];
     try { box = JSON.parse(localStorage.getItem(RECEIPT_INBOX_KEY) || '[]'); if (!Array.isArray(box)) box = []; } catch (_) { box = []; }
@@ -676,7 +676,7 @@ const BunkerReports = (() => {
     const paint = () => {
       box.innerHTML = receiptsPanelHtml();
       const send = box.querySelector('#bs-send-receipts');
-      if (send) send.onclick = () => { if (sendReceipts(false)) saveChainPart('bunker-summary', 'bunkerSummary', { ...view.summary, updatedAt: view.summary.updatedAt || null }, { draft: true, quiet: true }).catch(() => {}); };
+      if (send) send.onclick = async () => { if (await sendReceipts(false)) saveChainPart('bunker-summary', 'bunkerSummary', { ...view.summary, updatedAt: view.summary.updatedAt || null }, { draft: true, quiet: true }).catch(() => {}); };
       const auto = box.querySelector('#bs-auto-receipts');
       if (auto) auto.onchange = () => { view.summary.autoReceipts = auto.checked; showToast(auto.checked ? 'Receipts will be added to Voyage Chief each time the summary is saved' : 'Receipts will not be added automatically'); };
     };
@@ -2280,8 +2280,8 @@ const BunkerReports = (() => {
       showToast('Distillate line added — set its grade, rate and tanks');
     };
     const rmD = document.getElementById('bp-remove-distillate');
-    if (rmD) rmD.onclick = () => {
-      if (!confirm('Remove the distillate line? Its grade, rate, tanks and clock are cleared.')) return;
+    if (rmD) rmD.onclick = async () => {
+      if (!await askConfirm('Remove the distillate line? Its grade, rate, tanks and clock are cleared.')) return;
       view.pendingPlan = Core.removeDistillateLine(fullPlan());
       view.line = 'A';
       /* The page draws from the pending plan and keeps it as the current draft (planFromPending), which saves it a moment
@@ -2289,8 +2289,8 @@ const BunkerReports = (() => {
          refresh leave the line off. */
       navigate('bunker-plan');
     };
-    document.getElementById('bp-new').onclick = () => {
-      if (!confirm('Start a new plan? The current sequence and targets are cleared.')) return;
+    document.getElementById('bp-new').onclick = async () => {
+      if (!await askConfirm('Start a new plan? The current sequence and targets are cleared.')) return;
       /* A new plan clears both lines; the distillate line stays if there is one. */
       const fresh = Core.normalizePlan(bundle(), Core.emptyBunkerPlan(bundle(), view.conversion), view.conversion);
       view.bpView = null; view.bpViewUser = false; view.pickedTanks = null;
@@ -2461,7 +2461,7 @@ const BunkerReports = (() => {
      * is still in the tank, but the reading that would have caught a short
      * delivery is gone once the barge has cast off.
      */
-    document.getElementById('bp-finish').onclick = () => {
+    document.getElementById('bp-finish').onclick = async () => {
       const c = recomputePlan();
       const open = c.rows.filter((r) => r.tankId && (r.status === 'filling' || r.status === 'paused'));
       const short = c.reconciliation.tanksUnsounded;
@@ -2470,7 +2470,7 @@ const BunkerReports = (() => {
           + ' no final sounding, so the received quantity will be short of the truth'
           + ' and cannot be held against the delivery note.'
         : `Finish bunkering? ${open.length} tank(s) will be closed and the pumping clock stopped.`;
-      if (!confirm(ask)) return;
+      if (!await askConfirm(ask)) return;
 
       const nowIso = new Date().toISOString();
       for (const slot of view.plan.sequence) {
@@ -3256,7 +3256,7 @@ const BunkerReports = (() => {
     document.getElementById('ba-get-data').onclick = async () => {
       /* Soundings typed or loaded on Tank Monitoring but not saved yet are the current monitoring. */
       try { if (window.FuelReport && FuelReport.flushIfDirty) await FuelReport.flushIfDirty(); } catch (_) { /* offline */ }
-      const keep = confirm('Keep the soundings already entered here?\n\n'
+      const keep = await askConfirm('Keep the soundings already entered here?\n\n'
         + 'OK — refresh only the ROB prior bunkering.\n'
         + 'Cancel — reload soundings from the fuel report as well.');
       try {
@@ -3844,17 +3844,17 @@ const BunkerReports = (() => {
       navigate('bunker-summary');
     };
     wrap.querySelectorAll('[data-xbdn-remove]').forEach((btn) => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         const i = Number(btn.dataset.xbdnRemove);
-        if (!confirm(`Remove extra BDN ${i + 1} from this summary?`)) return;
+        if (!await askConfirm(`Remove extra BDN ${i + 1} from this summary?`)) return;
         view.summary.extraBdns = (view.summary.extraBdns || []).filter((_, k) => k !== i);
         view.pendingSummary = view.summary;
         navigate('bunker-summary');
       };
     });
     const rmB2 = document.getElementById('bs-remove-bdn2');
-    if (rmB2) rmB2.onclick = () => {
-      if (!confirm('Remove the second fuel from this summary?')) return;
+    if (rmB2) rmB2.onclick = async () => {
+      if (!await askConfirm('Remove the second fuel from this summary?')) return;
       view.summary.bdn2 = null;
       view.pendingSummary = view.summary;
       navigate('bunker-summary');
@@ -3896,8 +3896,8 @@ const BunkerReports = (() => {
       UI.printHtml(summaryPrintPages(recomputeSummary()));
     const bsMenu = document.getElementById('bs-menu');
     if (bsMenu) bsMenu.onclick = () => navigate('dashboard');
-    document.getElementById('bs-new').onclick = () => {
-      if (!confirm('Start a new summary? The current paperwork is cleared.')) return;
+    document.getElementById('bs-new').onclick = async () => {
+      if (!await askConfirm('Start a new summary? The current paperwork is cleared.')) return;
       view.pendingSummary = Core.emptySummary(bundle());
       navigate('bunker-summary');
     };

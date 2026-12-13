@@ -1,0 +1,13 @@
+{
+  "deviceId": "1bf29841-7bb3-491a-acda-c94ce172c405",
+  "deviceName": "",
+  "enabled": false,
+  "scope": "active",
+  "mode": "auto",
+  "liveBunkering": true,
+  "intervalSec": 20,
+  "userScope": null,
+  "license": null,
+  "paired": [],
+  "peers": []
+}

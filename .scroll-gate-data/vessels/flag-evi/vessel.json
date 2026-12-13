@@ -1,0 +1,20 @@
+{
+  "id": "flag-evi",
+  "name": "M/V FLAG EVI",
+  "imo": "9123456",
+  "callSign": "",
+  "flag": "LR",
+  "company": "",
+  "owner": "",
+  "type": "Cargo / other",
+  "dwt": "",
+  "notes": "",
+  "createdAt": "2026-12-13T22:34:48.911Z",
+  "updatedAt": "2026-12-13T22:36:54.750Z",
+  "voyageRegistryId": "flag-evi",
+  "voyageSlug": "flag-evi",
+  "mcrRpm": 90,
+  "mcrKw": 10000,
+  "pitch": 7.2,
+  "lcvRef": 42700
+}

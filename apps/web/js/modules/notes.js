@@ -270,7 +270,7 @@ window.ChengProModules = window.ChengProModules || {};
       delete host.dataset.editId;
       paint(host);
     });
-    list.addEventListener('click', (e) => {
+    list.addEventListener('click', async (e) => {
       const edit = e.target.closest('[data-edit]');
       const del = e.target.closest('[data-delete]');
       const cal = e.target.closest('[data-calendar]');
@@ -285,7 +285,7 @@ window.ChengProModules = window.ChengProModules || {};
         const id = del.getAttribute('data-delete');
         const row = mine.find((n) => n.id === id);
         const name = row && row.title ? row.title : 'this note';
-        if (!window.confirm('Delete “' + name + '”?')) return;
+        if (!await askConfirm('Delete “' + name + '”?')) return;
         saveAll(loadAll().filter((n) => n.id !== id));
         host.dataset.status = 'Note deleted.';
         if (R() && row && row.calendar) R().removeFromCalendar(id);

@@ -1079,10 +1079,10 @@ const FuelReport = (() => {
 
     document.getElementById('fr-print-save').onclick = () => saveReport({ snapshot: true, print: true });
     document.getElementById('fr-save').onclick = () => saveReport({ snapshot: true, print: false });
-    document.getElementById('fr-get-after').onclick = () => {
+    document.getElementById('fr-get-after').onclick = async () => {
       const after = (currentBundle() || {}).bunkerAfter;
       if (!after || !after.rows || !after.updatedAt) { showToast('No After-bunkering report has been saved yet'); return; }
-      if (!confirm('Replace the soundings on this page with the last After-bunkering report?\nNothing is saved until you press Save only.')) return;
+      if (!await askConfirm('Replace the soundings on this page with the last After-bunkering report?\nNothing is saved until you press Save only.')) return;
       const keepType = view.form && view.form.header ? view.form.header.reportType : undefined;
       const copy = JSON.parse(JSON.stringify(after));
       copy.header = { ...copy.header, ...(keepType ? { reportType: keepType } : {}) };
@@ -1189,7 +1189,7 @@ const FuelReport = (() => {
     });
     wrap.querySelectorAll('[data-del-snapshot]').forEach((btn) => {
       btn.onclick = async () => {
-        if (!confirm('Delete this saved report?')) return;
+        if (!await askConfirm('Delete this saved report?')) return;
         try {
           const res = await Api.deleteFuelReportSnapshot(STATE.activeVesselId, btn.dataset.delSnapshot);
           STATE.bundle.reportHistory = res.history || [];

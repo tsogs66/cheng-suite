@@ -53,7 +53,7 @@ const stored = () => JSON.parse(fs.readFileSync(planFile(), 'utf8'));
     check('adding a distillate line shows it', await hasLine(f));
     check('the added line is saved', !!stored().distillate);
 
-    await f.click('#bp-remove-distillate'); await page.waitForTimeout(3500); f = await frame();
+    await f.click('#bp-remove-distillate'); await f.waitForSelector('[data-ask-confirm] [data-a="yes"]'); await f.click('[data-ask-confirm] [data-a="yes"]'); await page.waitForTimeout(3500); f = await frame();
     check('removing it takes it off the page', !(await hasLine(f)));
     check('the removal is saved', stored().distillate === null && !!stored().distillateRemovedAt);
     await page.waitForTimeout(3500); f = await frame();
@@ -74,7 +74,7 @@ const stored = () => JSON.parse(fs.readFileSync(planFile(), 'utf8'));
     check('and the new line is still there after a refresh', await hasLine(f));
 
     /* refresh straight after removing, before the timed save: the draft kept in local storage carries the removal */
-    await f.click('#bp-remove-distillate'); await page.waitForTimeout(250);
+    await f.click('#bp-remove-distillate'); await f.waitForSelector('[data-ask-confirm] [data-a="yes"]'); await f.click('[data-ask-confirm] [data-a="yes"]'); await page.waitForTimeout(250);
     f = await open();
     check('a refresh made right after removing does not bring it back either', !(await hasLine(f)));
     check('no page errors', errors.length === 0, errors.slice(0, 2).join('; '));
