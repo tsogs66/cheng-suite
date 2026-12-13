@@ -23,6 +23,11 @@ window.ChengProModules.home = {
         <p class="hint" style="margin-top:10px">Start with the ship name and IMO. Home becomes an operational dashboard once a vessel is active.</p>
       </section>` : ''}
 
+      ${(() => {
+        const note = !firstRun && window.ChengStorageCare ? ChengStorageCare.backupNote() : null;
+        return note ? `<section class="panel home-backup-note${note.stale ? ' stale' : ''}" role="status"><span>${note.text}</span> <button type="button" class="btn small" data-go="backup">Back up now</button></section>` : '';
+      })()}
+
       <nav class="home-pane-nav" id="homePaneNav" aria-label="Home screens">
         <button type="button" data-pane="voyage" class="on">Voyage</button>
         <button type="button" data-pane="fuel">Fuel</button>

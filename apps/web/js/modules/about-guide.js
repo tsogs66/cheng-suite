@@ -55,7 +55,7 @@ window.ChengProAboutGuide = (function () {
         'Perf — performance between two times: slip, consumption, run hours.',
         'Spares (under More on a phone) — spare and store requisitions: sent and received.',
         'Setup — Vessel Setup for the suite.',
-        'Backup & Sync — files and the server: export, restore, merge, and the comparison of voyage legs and tank reports.',
+        'Backup & Sync — files and the server: export, restore, merge, and the comparison of voyage legs and tank reports. Home shows when the whole program was last backed up and turns amber after 7 days.',
         'License — activate, pair the PC, or move a lost seat.',
         'About — this guide, and Check for latest release.'
       ],

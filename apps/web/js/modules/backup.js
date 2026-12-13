@@ -980,6 +980,7 @@
             progressSet(90, 'Saving the file…');
             await progressYield();
             const saved = await downloadJson(`cheng-aio-suite-${Date.now()}.json`, suite);
+            if (saved && window.ChengStorageCare) ChengStorageCare.markBackup();
             const partial = [tankError && 'Tank', voyageError && 'Voyage'].filter(Boolean).join(' + ');
             const covered = extra ? extra.companionSummary(suite.companion) : '';
             const miscBits = extra && suite.voyage ? extra.miscCountsFromVoyage(suite.voyage) : null;
