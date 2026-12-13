@@ -1,0 +1,206 @@
+{
+  "plans": [
+    {
+      "id": "plan_mxmekzbf",
+      "savedAt": "2026-12-13T22:16:16.587Z",
+      "date": "2026-12-13",
+      "voyageNo": "",
+      "port": "",
+      "fuelType": "lsfo",
+      "bunkerQuantityMT": null,
+      "receivedMT": 0,
+      "form": {
+        "header": {
+          "date": "2026-12-13",
+          "voyageNo": "",
+          "port": "",
+          "draftFwd": "",
+          "draftAft": "",
+          "afterDraftFwd": "",
+          "afterDraftAft": "",
+          "heel": 0,
+          "fuelType": "lsfo",
+          "fuelGrade": "",
+          "density15": "",
+          "tempC": "",
+          "deliveryRateMTPerHour": "",
+          "bunkerQuantityMT": "",
+          "bdnQuantityMT": ""
+        },
+        "sequence": [
+          {
+            "tankId": "",
+            "targetVolumeM3": "",
+            "currentSoundingMM": "",
+            "status": "pending",
+            "startedAt": null,
+            "pausedAt": null,
+            "elapsedPausedMs": 0,
+            "completedAt": null
+          },
+          {
+            "tankId": "",
+            "targetVolumeM3": "",
+            "currentSoundingMM": "",
+            "status": "pending",
+            "startedAt": null,
+            "pausedAt": null,
+            "elapsedPausedMs": 0,
+            "completedAt": null
+          },
+          {
+            "tankId": "",
+            "targetVolumeM3": "",
+            "currentSoundingMM": "",
+            "status": "pending",
+            "startedAt": null,
+            "pausedAt": null,
+            "elapsedPausedMs": 0,
+            "completedAt": null
+          },
+          {
+            "tankId": "",
+            "targetVolumeM3": "",
+            "currentSoundingMM": "",
+            "status": "pending",
+            "startedAt": null,
+            "pausedAt": null,
+            "elapsedPausedMs": 0,
+            "completedAt": null
+          },
+          {
+            "tankId": "",
+            "targetVolumeM3": "",
+            "currentSoundingMM": "",
+            "status": "pending",
+            "startedAt": null,
+            "pausedAt": null,
+            "elapsedPausedMs": 0,
+            "completedAt": null
+          },
+          {
+            "tankId": "",
+            "targetVolumeM3": "",
+            "currentSoundingMM": "",
+            "status": "pending",
+            "startedAt": null,
+            "pausedAt": null,
+            "elapsedPausedMs": 0,
+            "completedAt": null
+          }
+        ],
+        "distributionMode": "fill85",
+        "soundingEntry": "own",
+        "status": "planning",
+        "startedAt": null,
+        "pausedAt": null,
+        "elapsedPausedMs": 0,
+        "completedAt": null,
+        "updatedAt": "2026-12-13T22:15:20.573Z",
+        "headerAt": "2026-12-13T22:15:20.573Z",
+        "topAt": "2026-12-13T22:15:20.573Z",
+        "distillate": {
+          "header": {
+            "date": "",
+            "voyageNo": "",
+            "port": "",
+            "draftFwd": "",
+            "draftAft": "",
+            "afterDraftFwd": "",
+            "afterDraftAft": "",
+            "heel": "",
+            "fuelType": "mdo",
+            "fuelGrade": "",
+            "density15": "",
+            "tempC": "",
+            "deliveryRateMTPerHour": "",
+            "bunkerQuantityMT": "",
+            "bdnQuantityMT": ""
+          },
+          "sequence": [
+            {
+              "tankId": "",
+              "targetVolumeM3": "",
+              "currentSoundingMM": "",
+              "status": "pending",
+              "startedAt": null,
+              "pausedAt": null,
+              "elapsedPausedMs": 0,
+              "completedAt": null
+            },
+            {
+              "tankId": "",
+              "targetVolumeM3": "",
+              "currentSoundingMM": "",
+              "status": "pending",
+              "startedAt": null,
+              "pausedAt": null,
+              "elapsedPausedMs": 0,
+              "completedAt": null
+            },
+            {
+              "tankId": "",
+              "targetVolumeM3": "",
+              "currentSoundingMM": "",
+              "status": "pending",
+              "startedAt": null,
+              "pausedAt": null,
+              "elapsedPausedMs": 0,
+              "completedAt": null
+            },
+            {
+              "tankId": "",
+              "targetVolumeM3": "",
+              "currentSoundingMM": "",
+              "status": "pending",
+              "startedAt": null,
+              "pausedAt": null,
+              "elapsedPausedMs": 0,
+              "completedAt": null
+            },
+            {
+              "tankId": "",
+              "targetVolumeM3": "",
+              "currentSoundingMM": "",
+              "status": "pending",
+              "startedAt": null,
+              "pausedAt": null,
+              "elapsedPausedMs": 0,
+              "completedAt": null
+            },
+            {
+              "tankId": "",
+              "targetVolumeM3": "",
+              "currentSoundingMM": "",
+              "status": "pending",
+              "startedAt": null,
+              "pausedAt": null,
+              "elapsedPausedMs": 0,
+              "completedAt": null
+            }
+          ],
+          "distributionMode": "fill85",
+          "soundingEntry": "own",
+          "status": "pumping",
+          "startedAt": "2026-12-13T22:15:20.416Z",
+          "pausedAt": null,
+          "elapsedPausedMs": 0,
+          "completedAt": null,
+          "updatedAt": "2026-12-13T22:15:20.553Z",
+          "headerAt": "2026-12-13T22:15:20.553Z",
+          "topAt": "2026-12-13T22:15:20.553Z",
+          "addedAt": "2026-12-13T22:15:20.220Z"
+        },
+        "preSounding": null,
+        "distillateRemovedAt": null
+      },
+      "distillate": {
+        "fuelType": "mdo",
+        "bunkerQuantityMT": null,
+        "receivedMT": 0
+      }
+    }
+  ],
+  "after": [],
+  "summaries": []
+}

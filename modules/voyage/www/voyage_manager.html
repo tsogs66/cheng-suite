@@ -9663,8 +9663,7 @@ function confirmUnsavedLegChoice(message){
     const btnDiscard = document.getElementById('unsavedLegDiscard');
     const btnCancel = document.getElementById('unsavedLegCancel');
     if (!overlay || !btnSave || !btnDiscard || !btnCancel){
-      const ok = confirm(message + '\n\nOK = save then load. Cancel = stay on this leg.');
-      resolve(ok ? 'save' : 'cancel');
+      askConfirm(message + '\n\nOK = save then load. Cancel = stay on this leg.').then(ok => resolve(ok ? 'save' : 'cancel'));
       return;
     }
     if (msg) msg.textContent = message;
@@ -11275,7 +11274,7 @@ async function recalculateLegPack(pack){
 /** Recalculate active voyage + every saved voyage leg for every vessel. */
 async function recalculateAllProgramData({ interactive = true } = {}){
   if (interactive){
-    const ok = confirm(
+    const ok = await askConfirm(
       'Recalculate all existing voyage data?\n\n' +
       'This re-derives M/E average RPM from rev-counter deltas, rebuilds engine distance / slip / %MCR / kW / SFOC-linked performance tables, and refreshes generator & boiler period figures for the active voyage and every saved voyage leg.\n\n' +
       'Manual consumption overrides are kept. Continue?'
@@ -11371,7 +11370,7 @@ async function deleteEntryById(id, { confirmMsg, source } = {}){
   if (!entry) return false;
   if (confirmMsg !== false){
     const msg = confirmMsg || 'Delete this log entry? A local backup is kept on this device (Data → Deleted Entry Backup). Later entries will recalculate from the previous remaining entry.';
-    if (!confirm(msg)) return false;
+    if (!await askConfirm(msg)) return false;
   }
   const laterSnapshots = snapshotLaterEntries(entry.datetime, entry.id);
   const sorted = sortedEntries();
@@ -12968,7 +12967,7 @@ function bindRobSurveyUi(){
   });
   if (clear) clear.addEventListener('click', async ()=>{
     if (!currentVsEntryId) return;
-    if (!confirm('Remove the survey? R.O.B. goes back to the calculated figures. Bunkers received on the ROB table are kept.')) return;
+    if (!await askConfirm('Remove the survey? R.O.B. goes back to the calculated figures. Bunkers received on the ROB table are kept.')) return;
     await clearRobSurvey(currentVsEntryId);
     renderVsSurvey();
     updateVsRobLiveFromCons();
@@ -17039,7 +17038,7 @@ document.getElementById('pmsUnitBody')?.addEventListener('click', async (ev)=>{
   if (delUnit){
     const unit = pmsUnits().find(u => u.id === delUnit);
     if (!unit) return;
-    if (!confirm(`Remove ${unit.name} and its ${(unit.tasks || []).length} task(s)?\n\nThe counter reading and the maintenance history on it go with it.`)) return;
+    if (!await askConfirm(`Remove ${unit.name} and its ${(unit.tasks || []).length} task(s)?\n\nThe counter reading and the maintenance history on it go with it.`)) return;
     state.setup.pmsUnits = pmsUnits().filter(u => u.id !== delUnit);
     await savePmsAndRender();
     return;
@@ -17050,7 +17049,7 @@ document.getElementById('pmsUnitBody')?.addEventListener('click', async (ev)=>{
     const unit = pmsUnits().find(u => u.id === uid);
     if (!unit) return;
     const task = (unit.tasks || []).find(x => x.id === tid);
-    if (task && !confirm(`Remove "${task.name}" from ${unit.name}?`)) return;
+    if (task && !await askConfirm(`Remove "${task.name}" from ${unit.name}?`)) return;
     unit.tasks = (unit.tasks || []).filter(x => x.id !== tid);
     await savePmsAndRender();
   }
@@ -17107,7 +17106,7 @@ document.getElementById('btnPmsAdvance')?.addEventListener('click', async ()=>{
     alert('Nothing to offer.\n\n' + lines.join('\n'));
     return;
   }
-  const ok = confirm('HOURS SINCE THE LAST READING\n\n' + lines.join('\n') +
+  const ok = await askConfirm('HOURS SINCE THE LAST READING\n\n' + lines.join('\n') +
     '\n\nThese are the hours the log accumulated, added to the reading you recorded. ' +
     'They are an estimate — the counter on the machine is what counts. ' +
     '\n\nApply them as the current readings, dated today?');
@@ -17185,7 +17184,7 @@ function restoreCoDraft(){
 document.getElementById('changeoverPanel')?.addEventListener('input', saveCoDraft);
 document.getElementById('changeoverPanel')?.addEventListener('change', saveCoDraft);
 document.getElementById('btnCoClear')?.addEventListener('click', async ()=>{
-  if (!confirm('Clear every figure in the changeover calculator, including the consumer list?')) return;
+  if (!await askConfirm('Clear every figure in the changeover calculator, including the consumer list?')) return;
   document.querySelectorAll('#changeoverPanel [id^="co_"]').forEach(el => { el.value = Object.prototype.hasOwnProperty.call(CO_DEFAULTS, el.id) ? CO_DEFAULTS[el.id] : ''; });
   /* Limit, density, margin and reserve go back to their usual values; the rest is emptied. */
   ['co_sHigh','co_sLow','co_volume','co_consMtHr','co_ecaAt','co_lsOnBoard','co_ecaHours','co_euArrive','co_euDepart','co_euCons','co_euBack'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
@@ -17335,7 +17334,7 @@ function changeoverLogApi(){
     records: changeoverRecords,
     save: async (list)=>{ state.setup.changeoverRecords = list; try{ await saveSetup(); }catch(_e){ alert('The changeover record could not be stored on this device.'); } },
     deleted: (id)=>{ rememberDeleted('changeoverRecords', id); },
-    confirm: (m)=> confirm(m),
+    confirm: (m)=> askConfirm(m),
     vessel: ()=>({ name: state.setup.vesselName || '', imo: state.setup.imoNo || '', company: state.setup.company || '' }),
     tanks: changeoverTanks,
     logEntries: changeoverLogEntries,
@@ -18472,13 +18471,13 @@ function bindSparesUi(){
   document.getElementById('rpWhat')?.addEventListener('change', renderReqOutTab);
   document.getElementById('btnRpSave')?.addEventListener('click', function(){ saveReqReport(); });
   document.getElementById('btnRpCsv')?.addEventListener('click', function(){ saveReqCsv(); });
-  document.getElementById('reqSavedBody')?.addEventListener('click', function(e){
+  document.getElementById('reqSavedBody')?.addEventListener('click', async function(e){
     const v = e.target.closest('[data-rr-view]'), p = e.target.closest('[data-rr-print]'), d = e.target.closest('[data-rr-del]');
     const find = function(id){ return ensureReqReports().find(function(r){ return r.id === id; }); };
     if (v){ const r = find(v.dataset.rrView); if (r) reqPreviewPages(document.getElementById('rpSavedPreview'), r.rows || [], { asOf: r.savedAt }); }
     if (p){ const r = find(p.dataset.rrPrint); if (r && (r.rows || []).length) printPortraitPages(buildRequisitionPrintSheets(r.rows, { asOf: r.savedAt })); }
     if (d){
-      if (!confirm('Delete this saved summary?')) return;
+      if (!(await askConfirm('Delete this saved summary?'))) return;
       state.setup.requisitionReports = ensureReqReports().filter(function(r){ return r.id !== d.dataset.rrDel; });
       saveSetup().catch(function(){}); renderReqOutTab();
       const pv = document.getElementById('rpSavedPreview'); if (pv) pv.innerHTML = '';
@@ -18940,7 +18939,7 @@ document.getElementById('btnBulkSave')?.addEventListener('click', rcvBulkApply);
 document.getElementById('btnBulkCancel')?.addEventListener('click', rcvBulkClose);
 async function deleteRequisition(id){
   if (!id) return;
-  if (!confirm('Delete this requisition and its files?')) return;
+  if (!await askConfirm('Delete this requisition and its files?')) return;
   const viewing = _reqViewFile && ensureRequisitions().some(function(r){
     return r.id === id && (r.files || []).some(function(f){ return f.id === _reqViewFile.id; });
   });
@@ -23920,7 +23919,7 @@ document.getElementById('btnAddVessel').addEventListener('click', async ()=>{
 });
 
 document.getElementById('btnInstallTestFleet').addEventListener('click', async ()=>{
-  const ok = confirm(
+  const ok = await askConfirm(
     'Install / reset the four test vessels?\n\n' +
     '• M/V HARBOUR KEY — port operations\n' +
     '• M/V ROADSTEAD — anchorage & drifting\n' +
@@ -23942,7 +23941,7 @@ document.getElementById('btnPushVesselRemote')?.addEventListener('click', async 
   const vessel = state.vessels.find(v=>v.id===vesselId);
   if (!vessel) return;
   const slug = vesselOwnSyncSlug(vesselId) || vessel.slug;
-  if (!confirm(`Upload "${vessel.name}" to the sync server?\n\nServer folder: ${slug}\nEvery saved B/L voyage leg for this ship is pushed under that folder.\n\nUse this after adding a new vessel on this device.`)) return;
+  if (!await askConfirm(`Upload "${vessel.name}" to the sync server?\n\nServer folder: ${slug}\nEvery saved B/L voyage leg for this ship is pushed under that folder.\n\nUse this after adding a new vessel on this device.`)) return;
   if (btn) btn.disabled = true;
   try{ await pushVesselToServer(vesselId); }
   finally{ if (btn) btn.disabled = false; }
@@ -23952,7 +23951,7 @@ document.getElementById('btnPullVesselRemote').addEventListener('click', async (
   const sel = document.getElementById('s_vesselSelect');
   const vesselId = sel?.value || state.activeVesselId;
   if (!vesselId) return;
-  if (!confirm('Pull this vessel\'s records from the sync server? Local data for this vessel will be replaced by the server copy.')) return;
+  if (!await askConfirm('Pull this vessel\'s records from the sync server? Local data for this vessel will be replaced by the server copy.')) return;
   await pullVesselFromServer(vesselId);
 });
 
@@ -24005,7 +24004,7 @@ function setDepArrRobRecalcStatus(msg){
  * then refresh Opening / Received / Consumed / Present.
  */
 async function recalculateDepArrRobComparison(){
-  if (!confirm(
+  if (!await askConfirm(
     'RECALCULATE DEP / ARR ROB — WARNING\n\n' +
     'This will:\n' +
     '• Save Vessel Data Opening ROB (and any open Ship Details edits)\n' +
@@ -24017,7 +24016,7 @@ async function recalculateDepArrRobComparison(){
   )) return;
 
   const clearOverrides = state.entries.length
-    ? confirm(
+    ? await askConfirm(
         'Clear manual ME / GE / Boiler consumption overrides so meter readings drive the figures?\n\n' +
         'OK = clear overrides (recommended after Opening ROB or bunkering corrections).\n' +
         'Cancel = keep typed overrides and only rebuild the ROB chain / table.'
@@ -24292,7 +24291,7 @@ async function createNewVoyageLeg(opts = {}){
       return false;
     }
     if (newVoyageNo !== oldVoyageNo && newCondition !== 'B'){
-      if (!confirm('New voyage numbers normally start in B. Continue with L anyway?')) return false;
+      if (!await askConfirm('New voyage numbers normally start in B. Continue with L anyway?')) return false;
     } else if (newVoyageNo === oldVoyageNo && normalizeCondition(oldCondition) === 'B' && newCondition !== 'L'){
       alert('To finish this voyage number, switch Ships Condition to L (voyages end laden).');
       return false;
@@ -24303,7 +24302,7 @@ async function createNewVoyageLeg(opts = {}){
     ? `\nNext route: ${(state.setup.arrivePort || '—')} → ${newArrivePort}`
       + (newDistance != null && isFinite(newDistance) ? ` · ${newDistance} nm` : '')
     : '';
-  const ok = confirm(
+  const ok = await askConfirm(
     'Create New Voyage leg?\n\n' +
     `Current leg ${oldVoyageNo || '—'} / ${oldCondition} will be kept in the Voyage Library ` +
     `(and synced folder data/<vessel>/${slugVoyageNo(oldVoyageNo)}/${normalizeCondition(oldCondition)}.json).\n\n` +
@@ -26612,7 +26611,7 @@ function renderPrintHistoryList(){
   });
   body.querySelectorAll('[data-del-print]').forEach(b=>{
     b.addEventListener('click', async ()=>{
-      if (!confirm('Delete this print history entry?')) return;
+      if (!await askConfirm('Delete this print history entry?')) return;
       state.printHistory = state.printHistory.filter(p=>p.id!==b.dataset.delPrint);
       await dbDelete('printHistory', b.dataset.delPrint);
       renderPrintHistoryList();
@@ -27350,6 +27349,7 @@ function askConfirm(message, okLabel){
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.style.cssText = 'position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;';
     ov.innerHTML = '<div style="background:#13283b;color:#fff;padding:18px 20px;border-radius:10px;max-width:460px;width:calc(100% - 32px);box-shadow:0 10px 40px rgba(0,0,0,.5)"><p style="margin:0 0 14px;line-height:1.4"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" class="ghost small" data-a="no">Cancel</button><button type="button" class="primary small" data-a="yes"></button></div></div>';
+    ov.querySelector('p').style.whiteSpace = 'pre-line';
     ov.querySelector('p').textContent = message; ov.querySelector('[data-a="yes"]').textContent = okLabel || 'OK';
     const done = (v) => { document.removeEventListener('keydown', onKey, true); ov.remove(); resolve(v); };
     const onKey = (e) => { if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); done(false); } else if (e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); done(true); } };
@@ -29914,7 +29914,7 @@ document.getElementById('btnDeleteEntry')?.addEventListener('click', async ()=>{
 });
 document.getElementById('btnUndoEntry')?.addEventListener('click', async ()=>{
   if (!entryUndoStack.length) return;
-  if (!confirm('Undo the last entry save/delete? Succeeding entries will be restored to their previous values.')) return;
+  if (!await askConfirm('Undo the last entry save/delete? Succeeding entries will be restored to their previous values.')) return;
   await undoLastEntryAction();
 });
 
@@ -29951,7 +29951,7 @@ function renderAbstractList(){
   });
   body.querySelectorAll('[data-del-abstract]').forEach(b=>{
     b.addEventListener('click', async ()=>{
-      if (!confirm('Delete this saved abstract? A local backup is kept on this device (Data → Deleted Entry Backup).')) return;
+      if (!await askConfirm('Delete this saved abstract? A local backup is kept on this device (Data → Deleted Entry Backup).')) return;
       const abs = state.abstracts.find(a=>a.id===b.dataset.delAbstract);
       if (abs){
         await backupDeletedRecord({ kind:'abstract', source:'saved-abstract', record: abs });
@@ -30017,7 +30017,7 @@ function renderDocList(){
   });
   body.querySelectorAll('[data-del-doc]').forEach(b=>{
     b.addEventListener('click', async ()=>{
-      if (!confirm('Delete this document permanently?')) return;
+      if (!await askConfirm('Delete this document permanently?')) return;
       state.documents = state.documents.filter(d=>d.id!==b.dataset.delDoc);
       await dbDelete('documents', b.dataset.delDoc);
       renderDocList();
@@ -33257,7 +33257,7 @@ async function renderDeletedBackupList(){
   body.querySelectorAll('[data-restore-trash]').forEach(btn=>{
     btn.addEventListener('click', async ()=>{
       const id = btn.dataset.restoreTrash;
-      if (!confirm('Restore this deleted record into the active voyage?')) return;
+      if (!await askConfirm('Restore this deleted record into the active voyage?')) return;
       try{
         await restoreDeletedBackup(id);
         const st = document.getElementById('deletedBackupStatus');
@@ -33270,7 +33270,7 @@ async function renderDeletedBackupList(){
   });
   body.querySelectorAll('[data-purge-trash]').forEach(btn=>{
     btn.addEventListener('click', async ()=>{
-      if (!confirm('Permanently discard this local backup? This cannot be undone.')) return;
+      if (!await askConfirm('Permanently discard this local backup? This cannot be undone.')) return;
       await dbDelete('deletedBackup', btn.dataset.purgeTrash);
       await renderDeletedBackupList();
     });
@@ -33284,7 +33284,7 @@ async function restoreDeletedBackup(trashId){
   if (trash.kind === 'abstract'){
     const abs = cloneEntry(trash.record);
     if (state.abstracts.some(a=>a.id===abs.id)){
-      if (!confirm('A saved abstract with this id already exists. Replace it with the backup?')) return;
+      if (!await askConfirm('A saved abstract with this id already exists. Replace it with the backup?')) return;
       state.abstracts = state.abstracts.filter(a=>a.id!==abs.id);
     }
     state.abstracts.push(abs);
@@ -33297,7 +33297,7 @@ async function restoreDeletedBackup(trashId){
   }
   const entry = typeof normalizeEntry === 'function' ? normalizeEntry(cloneEntry(trash.record)) : cloneEntry(trash.record);
   if (state.entries.some(e=>e.id===entry.id)){
-    if (!confirm('A log entry with this id already exists. Replace it with the backup?')) return;
+    if (!await askConfirm('A log entry with this id already exists. Replace it with the backup?')) return;
     state.entries = state.entries.filter(e=>e.id!==entry.id);
   }
   state.entries.push(entry);
@@ -33613,7 +33613,7 @@ function queueBackgroundSync(){
 })();
 
 document.getElementById('btnSyncNow').addEventListener('click', async ()=>{
-  if (!confirm(
+  if (!await askConfirm(
     'PUSH ACTIVE LEG — WARNING\n\n' +
     'This uploads the current active voyage leg from THIS device and OVERWRITES the same vessel/voyage/condition on the server if it already exists.\n\n' +
     'Server entries that exist only on the server (and not locally) for this leg will be lost.\n\n' +
@@ -33630,7 +33630,7 @@ document.getElementById('btnSyncNow').addEventListener('click', async ()=>{
 });
 
 document.getElementById('btnPullRemote').addEventListener('click', async ()=>{
-  if (!confirm(
+  if (!await askConfirm(
     'PULL ACTIVE LEG — WARNING\n\n' +
     'This downloads the active voyage leg from the server and OVERWRITES the local active leg on this device.\n\n' +
     'Local-only entries for this leg that are not on the server will be lost.\n\n' +
@@ -33642,7 +33642,7 @@ document.getElementById('btnPullRemote').addEventListener('click', async ()=>{
     try{ snap = await snapshotDatabase('before pulling the active leg from the server'); }
     catch(e){ snap = { ok: false, reason: e.message }; }
     if (!snap.ok){
-      const go = confirm(
+      const go = await askConfirm(
         'NO UNDO POINT CAN BE TAKEN\n\n'
         + `A snapshot of this device could not be kept because ${snap.reason}.\n\n`
         + 'A pull OVERWRITES the local active leg. Without a snapshot this cannot be undone '
@@ -33757,7 +33757,7 @@ document.getElementById('btnPullVoyageLeg')?.addEventListener('click', async ()=
   const voyage = (document.getElementById('sync_pullVoyage')?.value || '').trim();
   const condition = normalizeCondition(document.getElementById('sync_pullCondition')?.value);
   if (!voyage){ alert('Select a voyage number first (List Remote Voyages refreshes the list).'); return; }
-  if (!confirm(`Pull ${voyage} / ${condition} from the server and merge it as the active leg?\n\nNewer of local vs server kept for each record.`)) return;
+  if (!await askConfirm(`Pull ${voyage} / ${condition} from the server and merge it as the active leg?\n\nNewer of local vs server kept for each record.`)) return;
   const prevVn = state.setup.voyageNumber;
   const prevCond = state.setup.shipCondition;
   try {
@@ -33885,7 +33885,7 @@ document.getElementById('btnRequestPersist')?.addEventListener('click', async ()
       return;
     }
     const lines = picked.map((row) => `• Voyage ${row.voyage} · ${persistConditionWord(row.condition)}`).join('\n');
-    if (!confirm(
+    if (!await askConfirm(
       'KEEP DATA PERSISTENT\n\n' +
       'These legs will be copied so both databases have them. Where both sides already have the leg, the newer watch is kept. Nothing is deleted.\n\n' +
       lines +
@@ -34148,7 +34148,7 @@ async function refreshVesselLibraryPanel(){
       btn.addEventListener('click', async () => {
         const vesselId = btn.getAttribute('data-vlib-import');
         const ownerSlug = btn.getAttribute('data-vlib-owner') || null;
-        if (!confirm(`Import ship particulars for ${vesselId} into your account (server + this device)? Latest voyage leg will be copied when available.`)) return;
+        if (!await askConfirm(`Import ship particulars for ${vesselId} into your account (server + this device)? Latest voyage leg will be copied when available.`)) return;
         setVesselLibraryStatus('Importing…');
         btn.disabled = true;
         try {
@@ -35220,7 +35220,7 @@ async function guardBeforeOverwrite(payload, reason){
        quietly would leave them believing there is a way back when there is
        none, and refusing outright would make a large database impossible to
        restore onto at all. */
-    const go = confirm(
+    const go = await askConfirm(
       'NO UNDO POINT CAN BE TAKEN\n\n'
       + `A snapshot of this device could not be kept because ${snap.reason}.\n\n`
       + 'If you continue, this cannot be undone from inside the program — the only way back '
@@ -35823,7 +35823,7 @@ async function promptVesselImportMode(payload, fileName){
   const total = Object.values(payload.counts || {}).reduce((a,b)=>a+(b||0),0);
   const summary = vesselExportCountSummary(payload.counts);
   if (!existing){
-    const ok = confirm(
+    const ok = await askConfirm(
       'IMPORT VESSEL BACKUP — WARNING\n\n' +
       `Add "${src.name || 'vessel'}" as a NEW vessel to this database?\n\n` +
       `File: ${fileName || '—'}\nExported: ${payload.exportedAt || 'unknown'}\nIncoming: ${total} record(s) — ${summary}\n\n` +
@@ -35831,7 +35831,7 @@ async function promptVesselImportMode(payload, fileName){
     );
     return ok ? 'replace' : null;
   }
-  const merge = confirm(
+  const merge = await askConfirm(
     'IMPORT VESSEL BACKUP — WARNING\n\n' +
     `Vessel "${existing.name}" already exists in this database.\n\n` +
     `File: ${fileName || '—'}\nExported: ${payload.exportedAt || 'unknown'}\nIncoming: ${total} record(s) — ${summary}\n\n` +
@@ -35840,7 +35840,7 @@ async function promptVesselImportMode(payload, fileName){
     'Cancel = choose Overwrite instead (or abort).'
   );
   if (merge) return 'merge';
-  const overwrite = confirm(
+  const overwrite = await askConfirm(
     'OVERWRITE ENTIRE VESSEL — WARNING\n\n' +
     `Replace ALL local data for "${existing.name}" with this backup file?\n\n` +
     'This erases that ship’s local entries, receipts, documents, voyage legs and e-ORB records first, then loads the file.\n' +
@@ -35852,7 +35852,7 @@ async function promptVesselImportMode(payload, fileName){
 async function runVesselBackupExport(vesselId, statusFn){
   const setStatus = statusFn || setLocalVesselBackupStatus;
   if (!vesselId){ alert('No active vessel to export.'); return; }
-  if (!confirm(
+  if (!await askConfirm(
     'EXPORT ACTIVE VESSEL — WARNING\n\n' +
     'This downloads a complete backup of the selected vessel (details, Opening ROB, every saved voyage leg, log entries, receipts, documents, print history and e-ORB).\n\n' +
     'The sync API token is never written to the file.\n\nContinue?'
@@ -35929,8 +35929,8 @@ document.getElementById('btnExportActiveVessel')?.addEventListener('click', asyn
 });
 
 document.getElementById('btnImportVessel')?.addEventListener('click', ()=> document.getElementById('fileImportVessel')?.click());
-document.getElementById('btnImportVesselBackup')?.addEventListener('click', ()=>{
-  if (!confirm(
+document.getElementById('btnImportVesselBackup')?.addEventListener('click', async ()=>{
+  if (!await askConfirm(
     'IMPORT VESSEL BACKUP — WARNING\n\n' +
     'You will choose a vessel export JSON file.\n' +
     'If that vessel already exists you will be asked to MERGE voyage legs into the existing database, or OVERWRITE the entire vessel.\n\n' +
@@ -36733,7 +36733,7 @@ document.getElementById('fileImportVesselBackup')?.addEventListener('change', as
 
 document.getElementById('btnRefreshDeletedBackup')?.addEventListener('click', ()=>{ renderDeletedBackupList(); showToast('List refreshed'); });
 document.getElementById('btnPurgeDeletedBackup')?.addEventListener('click', async ()=>{
-  if (!confirm('Discard deleted backups older than ' + DELETED_BACKUP_DAYS + ' days (or over the ' + DELETED_BACKUP_MAX + ' cap)?')) return;
+  if (!await askConfirm('Discard deleted backups older than ' + DELETED_BACKUP_DAYS + ' days (or over the ' + DELETED_BACKUP_MAX + ' cap)?')) return;
   await pruneDeletedBackups();
   await renderDeletedBackupList();
 });
@@ -36889,7 +36889,7 @@ document.getElementById('btnUndoLastOverwrite')?.addEventListener('click', async
     return;
   }
   const when = new Date(snap.takenAt).toLocaleString();
-  if (!confirm(
+  if (!await askConfirm(
     'UNDO LAST OVERWRITE\n\n' +
     `This puts the database back to how it stood at ${when}, taken ${snap.reason || 'before an overwrite'}.\n\n` +
     'Anything entered on this device since then will be replaced. The present state is snapshotted first, so this can itself be undone.\n\nContinue?'
@@ -36914,7 +36914,7 @@ document.getElementById('dbSnapshotBody')?.addEventListener('click', async (ev)=
   const snap = all.find(r => r.id === id);
   if (!snap) return;
   const when = new Date(snap.takenAt).toLocaleString();
-  if (!confirm(`Roll the database back to ${when}?\n\nAnything entered since then will be replaced. The present state is snapshotted first.`)) return;
+  if (!await askConfirm(`Roll the database back to ${when}?\n\nAnything entered since then will be replaced. The present state is snapshotted first.`)) return;
   try{
     setSnapshotStatus('Rolling back…');
     await rollBackToSnapshot(id);
@@ -36964,8 +36964,8 @@ document.getElementById('btnDbBackup')?.addEventListener('click', async ()=>{
   }
 });
 
-document.getElementById('btnDbRestore')?.addEventListener('click', ()=>{
-  if (!confirm('RESTORE replaces ALL local ' + APP_NAME + ' data in this browser (every vessel, voyage library, e-ORB).\n\nExport a Backup first if you are unsure.\n\nContinue to choose a backup file?')) return;
+document.getElementById('btnDbRestore')?.addEventListener('click', async ()=>{
+  if (!await askConfirm('RESTORE replaces ALL local ' + APP_NAME + ' data in this browser (every vessel, voyage library, e-ORB).\n\nExport a Backup first if you are unsure.\n\nContinue to choose a backup file?')) return;
   document.getElementById('fileDbRestore')?.click();
 });
 document.getElementById('fileDbRestore')?.addEventListener('change', async (ev)=>{
@@ -36978,7 +36978,7 @@ document.getElementById('fileDbRestore')?.addEventListener('change', async (ev)=
     if (!isFullDatabaseBackup(payload)){
       throw new Error('This file is not a full database backup. Use “Backup Entire Database” to create one (format noon-report-db-v1). Active-leg JSON cannot restore the whole DB.');
     }
-    if (!confirm('Restore database from:\n' + file.name + '\nExported: ' + (payload.exportedAt || 'unknown') + '\nVessels: ' + ((payload.vessels||[]).length) + '\n\nThis ERASES current local data and cannot be undone except by another backup.')) return;
+    if (!await askConfirm('Restore database from:\n' + file.name + '\nExported: ' + (payload.exportedAt || 'unknown') + '\nVessels: ' + ((payload.vessels||[]).length) + '\n\nThis ERASES current local data and cannot be undone except by another backup.')) return;
     setDbBackupStatus('Restoring database…');
     await restoreFullDatabase(payload);
     setDbBackupStatus('Restore complete from ' + file.name + ' (' + (payload.exportedAt || '') + ').');
@@ -36990,8 +36990,8 @@ document.getElementById('fileDbRestore')?.addEventListener('change', async (ev)=
   }
 });
 
-document.getElementById('btnDbMerge')?.addEventListener('click', ()=>{
-  if (!confirm('MERGE combines a full database backup into this browser.\n\n• Same record id → newer timestamp wins\n• New vessels / legs / ORB entries are added\n• Local-only records are kept\n\nContinue to choose a backup file?')) return;
+document.getElementById('btnDbMerge')?.addEventListener('click', async ()=>{
+  if (!await askConfirm('MERGE combines a full database backup into this browser.\n\n• Same record id → newer timestamp wins\n• New vessels / legs / ORB entries are added\n• Local-only records are kept\n\nContinue to choose a backup file?')) return;
   document.getElementById('fileDbMerge')?.click();
 });
 document.getElementById('fileDbMerge')?.addEventListener('change', async (ev)=>{
@@ -37282,7 +37282,7 @@ async function undoVoyageRecalculate(){
   }
   const snap = voyageRecalcUndoStack.pop();
   updateVoyageRecalcUndoButtons();
-  if (!confirm(
+  if (!await askConfirm(
     'Undo the last recalculate and restore the previous log entries?\n\n' +
     `Snapshot: ${snap.label}\nTaken: ${snap.at}`
   )){
@@ -37313,7 +37313,7 @@ async function recalculateFromOpeningMetersAndRob(){
     alert('No log entries to recalculate.');
     return;
   }
-  if (!confirm(
+  if (!await askConfirm(
     'Recalculate ALL log entries from Vessel Data opening flowmeters and Opening ROB?\n\n' +
     'Consumption is re-derived from meter deltas against the voyage-start baseline.\n' +
     'Manual consumption overrides will be cleared.\n\n' +
@@ -37351,12 +37351,12 @@ async function recalculateFromOpeningMetersAndRob(){
 }
 
 async function recalculateVoyageSummaryFigures(entryId){
-  if (!confirm(
+  if (!await askConfirm(
     'Recalculate voyage averages and totals from the log entries that exist now?\n\n' +
     'RPM, engine distance, slip, voyage hours, and averages are rebuilt for this voyage.'
   )) return null;
 
-  const clearOverrides = confirm(
+  const clearOverrides = await askConfirm(
     'Clear manual ME / GE / Boiler consumption overrides so meter readings drive the figures?\n\n' +
     'Choose OK if totals still look like old (frozen) values.\n' +
     'Choose Cancel to keep typed overrides and only rebuild averages/distances.'
@@ -37560,7 +37560,7 @@ function orbSetup(){
 /** Disclaimer is sticky once acknowledged. Live checkbox, stored flag, or a confirm
  *  on first wizard open all count — the old alert-only gate left chiefs stuck when
  *  render() wiped an unsaved tick. */
-function ensureOrbDisclaimerAck(){
+async function ensureOrbDisclaimerAck(){
   const setup = orbSetup();
   const el = document.getElementById('orb_disclaimer');
   if (el && el.checked) setup.disclaimerAck = true;
@@ -37570,7 +37570,7 @@ function ensureOrbDisclaimerAck(){
     saveSetup().catch(()=>{});
     return true;
   }
-  const ok = confirm(
+  const ok = await askConfirm(
     'This guided e-ORB is for operational logging, training and printouts. Using it as the official Oil Record Book requires flag-approved software and a ship-specific Declaration.\n\nAcknowledge and continue?'
   );
   if (!ok) return false;
@@ -38166,7 +38166,7 @@ function renderWeeklyPreview(){
   prev.textContent = text.trim();
 }
 
-function openWeeklyInventoryWizard(){
+async function openWeeklyInventoryWizard(){
   if (!window.EORB) return;
   const sameWeekly = document.getElementById('orbWeeklyWizard') && document.getElementById('orbWeeklyWizard').style.display !== 'none';
   if (!window.__orbSkipGuard && window.orbEntryNeedsGuard && window.orbEntryNeedsGuard() && !sameWeekly){
@@ -38183,7 +38183,7 @@ function openWeeklyInventoryWizard(){
     });
     return;
   }
-  if (!ensureOrbDisclaimerAck()) return;
+  if (!await ensureOrbDisclaimerAck()) return;
   const setup = orbSetup();
   document.getElementById('orbEntryWizard').style.display = 'none';
   const wiz = document.getElementById('orbWeeklyWizard');
@@ -38546,7 +38546,7 @@ function renderOrbWizardFormSheet(){
   syncOrbFuelApiFromBdn();
 }
 
-function openOrbWizard(code, opts){
+async function openOrbWizard(code, opts){
   if (!window.EORB) return;
   opts = opts || {};
   const sameWizard = _orbWizard && String(_orbWizard.code) === String(code)
@@ -38561,7 +38561,7 @@ function openOrbWizard(code, opts){
     });
     return;
   }
-  if (!ensureOrbDisclaimerAck()) return;
+  if (!await ensureOrbDisclaimerAck()) return;
   const setup = orbSetup();
   const part = Number(document.getElementById('orb_part')?.value || 1);
   const op = EORB.getOperation(part, code);
@@ -39132,7 +39132,7 @@ document.getElementById('orbOpGrid')?.addEventListener('click', (e)=>{
   openOrbWizard(card.getAttribute('data-orb-code'));
 });
 /* Scenario picker — plain-language operation → correct code + item numbers. */
-document.getElementById('orbScenarioGroups')?.addEventListener('click', (e)=>{
+document.getElementById('orbScenarioGroups')?.addEventListener('click', async (e)=>{
   if (e.target.closest('[data-orb-weekly]')){
     openWeeklyInventoryWizard();
     return;
@@ -39150,7 +39150,7 @@ document.getElementById('orbScenarioGroups')?.addEventListener('click', (e)=>{
     return;
   }
   const flagWarn = EORB.scenarioFlagWarning(orbSetup(), sc);
-  if (flagWarn && !confirm(flagWarn + '\n\nContinue anyway?')) return;
+  if (flagWarn && !(await askConfirm(flagWarn + '\n\nContinue anyway?'))) return;
   if (sc.wizard === 'weekly'){
     openWeeklyInventoryWizard();
     document.getElementById('orbWeeklyWizard')?.scrollIntoView({ behavior:'smooth', block:'start' });
@@ -39248,9 +39248,9 @@ document.getElementById('btnOrbSaveWeekly')?.addEventListener('click', async ()=
     return;
   }
   if (includeBilge && !entriesToSave.some(e => e.code === 'I')){
-    if (!confirm('No oily bilge / bilge tank retained quantities entered.\n\nWeekly inventory should include sludge and bilge tanks. Save sludge (Code C) only?')) return;
+    if (!await askConfirm('No oily bilge / bilge tank retained quantities entered.\n\nWeekly inventory should include sludge and bilge tanks. Save sludge (Code C) only?')) return;
   } else if (!includeBilge){
-    if (!confirm('Bilge tanks will be omitted. Weekly inventory should cover sludge and bilge. Continue with sludge only?')) return;
+    if (!await askConfirm('Bilge tanks will be omitted. Weekly inventory should cover sludge and bilge. Continue with sludge only?')) return;
   }
   const officerId = document.getElementById('orb_weeklyOfficerSelect')?.value || '';
   const officerRank = document.getElementById('orb_weeklyOfficerRank')?.value?.trim() || '';
@@ -39378,7 +39378,7 @@ document.getElementById('btnOrbSaveEntry')?.addEventListener('click', async ()=>
     return;
   }
   const flagWarn = EORB.scenarioFlagWarning(setup, EORB.getScenario(_orbWizard.scenarioId));
-  if (flagWarn && !confirm(flagWarn + '\n\nSave this entry anyway?')) return;
+  if (flagWarn && !await askConfirm(flagWarn + '\n\nSave this entry anyway?')) return;
   if (_orbWizard.scenarioId === 'ows-weekly-test'){
     values.weeklyOwsTest = true;
     const owsErr = EORB.weeklyInventoryDateError(date, orbLastWeeklyOwsDate(), 'Weekly 15 ppm / OWS test');
@@ -39388,7 +39388,7 @@ document.getElementById('btnOrbSaveEntry')?.addEventListener('click', async ()=>
         alert('Cannot save this ORB entry:\n\n' + owsErr);
         return;
       }
-      if (!confirm(owsErr + '\n\nSave as overdue today?')) return;
+      if (!await askConfirm(owsErr + '\n\nSave as overdue today?')) return;
     }
   }
   orbMergeBunkerTankFields(values);
@@ -39736,7 +39736,7 @@ function confirmOrbDeleteLastDialog(preview){
     const okBtn = document.getElementById('orbDeleteLastConfirm');
     const cancel = document.getElementById('orbDeleteLastCancel');
     if (!overlay || !okBtn || !cancel){
-      resolve(confirm('Delete last entry?\n\n' + (preview || '') + '\n\nThe line stays in the book as a struck-through record. OK to confirm, Cancel to keep it.'));
+      askConfirm('Delete last entry?\n\n' + (preview || '') + '\n\nThe line stays in the book as a struck-through record. OK to confirm, Cancel to keep it.').then(resolve);
       return;
     }
     if (body) body.textContent = preview || '(no contents)';
@@ -39823,9 +39823,9 @@ function printOrbEntries(rows, rangeLabel){
 
 function offerPrintOrbEntriesAfterSave(rows, rangeLabel, savedMessage){
   if (!rows || !rows.length) return;
-  if (confirm((savedMessage || 'Entry saved.') + '\n\nPrint this saved entry now?')) {
-    printOrbEntries(rows, rangeLabel);
-  }
+  askConfirm((savedMessage || 'Entry saved.') + '\n\nPrint this saved entry now?').then((yes) => {
+    if (yes) printOrbEntries(rows, rangeLabel);
+  });
 }
 
 document.getElementById('btnOrbPrint')?.addEventListener('click', ()=>{
@@ -41465,7 +41465,7 @@ async function handleFoCreateAccount(){
   const fleet = session.fleet || [];
   const vessel = fleet.find(v => v.vesselId === vesselId);
   if (vessel && vessel.chiefEngineer && vessel.chiefEngineer !== username){
-    const ok = confirm(
+    const ok = await askConfirm(
       vessel.chiefEngineer + ' is the chief engineer on ' + (vessel.vesselName || vesselId)
       + ' and will be signed off. Create ' + username + ' on that ship instead?'
     );
@@ -41508,7 +41508,7 @@ async function handleFoAssign(username){
   const vessel = fleet.find(v => v.vesselId === vesselId);
   const occupant = vessel && vessel.chiefEngineer;
   if (occupant && occupant !== username){
-    const ok = confirm(
+    const ok = await askConfirm(
       occupant + ' is the chief engineer on ' + (vessel.vesselName || vesselId)
       + ' and will be signed off. Assign ' + username + ' instead?'
     );

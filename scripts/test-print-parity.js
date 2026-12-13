@@ -133,6 +133,10 @@ const INTENDED = [
   ['      <tr><td class="row-lbl">ECA boundary position</td><td>${escPrint(ecaPosText(i.ecaPos))}</td></tr>\n', ''],
   [',\n    printRow(\'Position (this report)\', escPrint(ecaPosText(pos)))', ''],
   ['function printEcaSection(report, entry){', 'function printEcaSection(report){'],
+  /* confirmations are asked in the page's own dialog (askConfirm) instead of the browser's confirm() */
+  ['await askConfirm(', 'confirm('],
+  ["  askConfirm((savedMessage || 'Entry saved.') + '\\n\\nPrint this saved entry now?').then((yes) => {\n    if (yes) printOrbEntries(rows, rangeLabel);\n  });\n",
+   "  if (confirm((savedMessage || 'Entry saved.') + '\\n\\nPrint this saved entry now?')) {\n    printOrbEntries(rows, rangeLabel);\n  }\n"],
   ["  const pos = entry && entry.ecaPosition ? entry.ecaPosition : null;\n", ''],
   [" || (ecaPosText(pos) !== '\\u2014')", ''],
 ];
@@ -145,6 +149,8 @@ function tempWords(text) {
     .replace(/\(°C\)\s*\(°C\)/g, '(°C)');
 }
 const REDESIGNED = new Set(['buildFlowmeterRecordPrintDocument', 'buildFlowmeterRecordSlipHtml', 'buildFlowmeterRecordPageHtml']);
+/* the one change that is meant to show on both sides the same way: the page's own confirmation dialog */
+function INTENDED_BOTH(text) { return text.split('await askConfirm(').join('confirm('); }
 function intended(text) { return tempWords(INTENDED.reduce((t, [now, v1]) => t.split(now).join(v1), text)); }
 
 for (const [label, rel] of PAIRS) {
@@ -158,7 +164,7 @@ for (const [label, rel] of PAIRS) {
       printCssOk(now.get(name));
       continue;
     }
-    assert.strictEqual(norm(intended(sparesSame(name, now.get(name)))), norm(tempWords(old.get(name))), label + ' ' + name + ' print markup drifted from v1');
+    assert.strictEqual(norm(intended(sparesSame(name, now.get(name)))), norm(INTENDED_BOTH(tempWords(old.get(name)))), label + ' ' + name + ' print markup drifted from v1');
   }
   console.log(label + ': ' + names.length + ' print builders match v1');
 }
@@ -166,7 +172,7 @@ for (const [label, rel] of PAIRS) {
 for (const [label, rel, name] of SHEETS) {
   const { now, old } = pair(rel);
   assert.ok(now.has(name) && old.has(name), label + ' (' + name + ') is not in both trees');
-  assert.strictEqual(norm(intended(sparesSame(name, now.get(name)))), norm(tempWords(old.get(name))), label + ' does not match v1');
+  assert.strictEqual(norm(intended(sparesSame(name, now.get(name)))), norm(INTENDED_BOTH(tempWords(old.get(name)))), label + ' does not match v1');
   console.log('printout ' + label + ': match');
 }
 
