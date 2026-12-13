@@ -2710,6 +2710,11 @@ html.can-collapse-nav:not(.use-bottom-nav) #navCollapse {
   justify-content: center;
 }
 
+/* Home: backup reminder */
+.home-backup-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 8px; font-size: 13px; }
+.home-backup-note.stale { border-left: 4px solid #e0a030; }
+.home-backup-note .btn { min-height: 36px; }
+
 /* Keyboard users: first Tab shows this and jumps past the menu. */
 .skip-link{position:fixed;left:8px;top:-60px;z-index:2147483600;padding:10px 14px;border-radius:8px;background:#fff;color:#0a1420;font:600 14px/1.2 system-ui,Segoe UI,sans-serif;text-decoration:none;border:2px solid #0a1420;transition:top .1s}
 .skip-link:focus{top:8px}

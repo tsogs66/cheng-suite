@@ -1363,6 +1363,8 @@
    * Never wait on network (Google Fonts already removed; health/vessels are local).
    */
   async function boot() {
+    /* Ask the browser to keep the offline data when the device runs short of space. */
+    try { if (window.ChengStorageCare) ChengStorageCare.requestPersist(); } catch (_) { /* never stop the start */ }
     /* The bottom of the Back stack: Back from the first page lands here. */
     try { history.replaceState({ aioRoot: true }, ''); } catch { /* ignore */ }
     if (booted) return;
