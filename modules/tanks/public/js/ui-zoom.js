@@ -43,6 +43,7 @@
       + '#cheng-zoom .cz-pct{font-size:12px;min-width:46px}'
       + 'html.cheng-zoomed{overflow:auto!important;height:auto!important;max-height:none!important}'
       + 'html.cheng-zoomed body{overflow:visible!important;height:auto!important;max-height:none!important}'
+      + '@media (pointer:coarse){#cheng-zoom button{min-width:44px;height:44px;border-radius:22px}}'
       + '@media print{#cheng-zoom{display:none!important}html{zoom:1!important}}';
     document.head.appendChild(st);
   }

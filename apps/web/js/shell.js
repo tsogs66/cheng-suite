@@ -795,9 +795,25 @@
     }
   }
 
+  /* A screen reader needs a live region that is always on the page; the toast itself is shown and hidden. */
+  function announce(msg) {
+    let r = document.getElementById('a11yLive');
+    if (!r) {
+      r = document.createElement('div');
+      r.id = 'a11yLive';
+      r.setAttribute('role', 'status');
+      r.setAttribute('aria-live', 'polite');
+      r.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+      document.body.appendChild(r);
+    }
+    r.textContent = '';
+    setTimeout(() => { r.textContent = String(msg == null ? '' : msg); }, 30);
+  }
+
   function showToast(msg, ms) {
     toastEl.hidden = false;
     toastEl.textContent = msg;
+    announce(msg);
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms || 3200);
   }
