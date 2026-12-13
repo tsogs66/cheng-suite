@@ -549,15 +549,15 @@
             : 'Enter the license server URL (ChEng AIO host), then the email and key from your office. Local data stays on this device.'}
         </p>
         <label style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#a9a292;margin-bottom:4px">License server URL</label>
-        <input id="licLockServer" type="url" style="width:100%;margin-bottom:10px;padding:9px 10px;border-radius:8px;
+        <input id="licLockServer" aria-label="Server address" type="url" style="width:100%;margin-bottom:10px;padding:9px 10px;border-radius:8px;
           border:1px solid rgba(233,228,214,.28);background:#0a1420;color:#e9e4d6"
           placeholder="http://192.168.x.x:8080 or https://your-aio-host"
           value="${escapeHtml(savedServer)}">
         <label style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#a9a292;margin-bottom:4px">Email</label>
-        <input id="licLockEmail" type="email" style="width:100%;margin-bottom:10px;padding:9px 10px;border-radius:8px;
+        <input id="licLockEmail" aria-label="Email" type="email" style="width:100%;margin-bottom:10px;padding:9px 10px;border-radius:8px;
           border:1px solid rgba(233,228,214,.28);background:#0a1420;color:#e9e4d6">
         <label style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#a9a292;margin-bottom:4px">License key</label>
-        <input id="licLockKey" style="width:100%;margin-bottom:12px;padding:9px 10px;border-radius:8px;text-transform:uppercase;
+        <input id="licLockKey" aria-label="License key" style="width:100%;margin-bottom:12px;padding:9px 10px;border-radius:8px;text-transform:uppercase;
           border:1px solid rgba(233,228,214,.28);background:#0a1420;color:#e9e4d6" placeholder="${escapeHtml(placeholder)}">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" id="licLockTest" style="padding:10px 14px;border-radius:8px;border:1px solid rgba(233,228,214,.28);background:transparent;color:#e9e4d6;cursor:pointer">Test server</button>

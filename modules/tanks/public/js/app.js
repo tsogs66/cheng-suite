@@ -44,6 +44,21 @@ document.addEventListener('click', (ev) => {
   } catch (_) { /* never block the link */ }
 }, true);
 
+function announce(msg) {
+  /* A screen reader needs a live region that is always on the page; the toast itself is shown and hidden. */
+  let r = document.getElementById('a11yLive');
+  if (!r) {
+    r = document.createElement('div');
+    r.id = 'a11yLive';
+    r.setAttribute('role', 'status');
+    r.setAttribute('aria-live', 'polite');
+    r.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+    document.body.appendChild(r);
+  }
+  r.textContent = '';
+  setTimeout(() => { r.textContent = String(msg == null ? '' : msg); }, 30);
+}
+
 function showToast(msg) {
   /* A message that follows another within a moment (Saved, then Sent to print) waits its turn
      so each one is readable instead of the second wiping out the first. */
@@ -62,6 +77,7 @@ function showToast(msg) {
     document.body.appendChild(el);
   }
   el.textContent = msg;
+  announce(msg);
   el.classList.add('show');
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
@@ -610,7 +626,7 @@ function renderMoreNav() {
     <div class="ship">${vesselName()}</div>
     <div class="sub"><span class="status-dot ${STATE.online ? 'online' : 'offline'}"></span>
       ${STATE.online ? 'Online' : 'Offline'} · ${Branding.APP_NAME}</div>
-    <select class="vessel-select" id="bn-vessel-switcher">
+    <select class="vessel-select" id="bn-vessel-switcher" aria-label="Active vessel">
       <option value="">— Select vessel —</option>
       ${STATE.vessels.map((v) => `<option value="${v.id}" ${v.id === STATE.activeVesselId ? 'selected' : ''}>${v.name}</option>`).join('')}
     </select>`;
@@ -1082,7 +1098,7 @@ function renderNav() {
       <div class="ship">${vesselName()}</div>
       <div class="sub"><span class="status-dot ${STATE.online ? 'online' : 'offline'}"></span>
         ${STATE.online ? 'Online' : 'Offline'}</div>
-      <select class="vessel-select" id="vessel-switcher">
+      <select class="vessel-select" id="vessel-switcher" aria-label="Active vessel">
         <option value="">— Select vessel —</option>
         ${STATE.vessels.map((v) => `<option value="${v.id}" ${v.id === STATE.activeVesselId ? 'selected' : ''}>${v.name}</option>`).join('')}
       </select>`;
@@ -1120,6 +1136,8 @@ function renderNav() {
     label.className = 'nav-group-label';
     label.textContent = title;
     label.setAttribute('aria-haspopup', topNav ? 'true' : 'false');
+    /* Without the top menu the heading is plain text in the sidebar and takes no clicks, so keep it out of the tab order. */
+    if (!topNav) { label.tabIndex = -1; label.setAttribute('aria-disabled', 'true'); label.removeAttribute('aria-haspopup'); }
     label.onclick = (ev) => {
       ev.stopPropagation();
       if (topNav) {
