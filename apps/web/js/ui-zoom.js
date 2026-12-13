@@ -75,6 +75,7 @@
       + 'html.bright #cheng-zoom.cz-inline .cz-toggle{color:#122238;border-color:rgba(18,34,56,.35);background:rgba(18,34,56,.06)}'
       + 'html.cheng-zoomed{overflow:auto!important;height:auto!important;max-height:none!important}'
       + 'html.cheng-zoomed body{overflow:visible!important;height:auto!important;max-height:none!important}'
+      + '@media (pointer:coarse){#cheng-zoom button{min-width:44px;height:44px;border-radius:22px}}'
       + '@media print{#cheng-zoom{display:none!important}html{zoom:1!important}}';
     document.head.appendChild(st);
   }
