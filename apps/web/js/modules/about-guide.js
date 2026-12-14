@@ -25,6 +25,7 @@ window.ChengProAboutGuide = (function () {
       purpose: 'ChEng AIO is the menu for the whole suite. One license and one active ship are shared by Voyage Chief, Tank Chief, the bunker plans, e-ORB, Spares, and Performance.',
       steps: [
         'Open the app. On a phone the menu is along the bottom. More puts Notes directly above Setup, with Home, Spares, Backup & Sync, License, and About beside them. On a wide desktop the left sidebar runs Home, Voyage, Tanks, the plans, e-ORB, Performance, then Spares, Converter, Notes, Vessel Setup, and Backup & Sync. Every Next, Back, step or tab button takes you to the top of the page. On a phone, the Back button goes back one step inside Log Entry, ECA, Daily Soundings, the Consumption Plan and e-ORB; on the first step it leaves the page.',
+        'Find a page: type in the "Find a page" box at the top of the side menu (on a phone, at the top of More). Part of a name works, and so does what you want to do ("noon", "oil record book", "slip", "bilge"). Press Enter for the first match, or tap one. Ctrl+K or / jumps to the box on a keyboard; Escape clears it.',
         'Open License. If the Android app asks for a server, enter the ship ChEng AIO address (usually http://the-server:8080), then Save server URL and Test connection.',
         'Enter the email and the key from the office, then Activate this device.',
         'Open Vessel Setup. Type the ship name and IMO, then Create vessel. That ship becomes the active vessel. The bar above Voyage or Tanks shows its name.',

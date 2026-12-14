@@ -232,3 +232,32 @@ html.can-collapse-nav.nav-collapsed:not(.use-bottom-nav) .nav-group-items {
 .bn-more-group.open > .bn-more-items,
 .bn-more-group.single > .bn-more-items { display: grid; margin-top: 0; }
 @media (max-width: 420px) { .bn-more-items { grid-template-columns: repeat(2, 1fr); } }
+
+/* Find a page: search box above the menu (side menu and More sheet). While a word is typed, only the matches show. */
+.ms-box { margin: 0 0 8px; }
+.ms-input {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong, #3a4b5a);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--text, #e8e4d6);
+  font: 14px var(--font, "Segoe UI", system-ui, sans-serif);
+}
+.ms-input::placeholder { color: var(--muted, #a9a292); }
+.ms-input:focus-visible { outline: 2px solid var(--accent, #57b3ab); outline-offset: 1px; }
+.ms-results { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.ms-results[hidden] { display: none; }
+.ms-result {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  width: 100%; min-height: 44px; padding: 6px 12px; box-sizing: border-box;
+  border: 1px solid transparent; border-radius: 8px; background: transparent;
+  color: var(--text, #e8e4d6); text-align: left; cursor: pointer; font: 600 14px var(--font, "Segoe UI", system-ui, sans-serif);
+}
+.ms-result .ms-group { font: 500 11px var(--font, "Segoe UI", system-ui, sans-serif); color: var(--muted, #a9a292); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+.ms-result:hover, .ms-result.on { border-color: var(--brass, #d9a441); background: rgba(226, 168, 74, 0.12); }
+.ms-note { min-height: 0; margin: 4px 2px 0; font-size: 12px; color: var(--muted, #a9a292); }
+.ms-note:empty { display: none; }
+.ms-searching > .nav-group, .ms-searching > .nav-pins, .ms-searching > .nav-item, .ms-searching > .bn-more-group { display: none !important; }
