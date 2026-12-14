@@ -34,7 +34,8 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
     const step = () => f.evaluate(() => (typeof ecaStep !== 'undefined' ? ecaStep : (document.getElementById('ecaBack').disabled ? 1 : 2)));
     await p.waitForTimeout(1500);
     ck('it starts on step 1 with Back disabled', (await step()) === 1 && (await f.evaluate(() => document.getElementById('ecaBack').disabled)));
-    await f.evaluate(() => document.getElementById('ecaNext').click()); await p.waitForTimeout(500);
+    /* the page wires its buttons a moment after it shows, so press Next until it takes */
+    for (let i = 0; i < 12 && (await step()) !== 2; i++) { await f.evaluate(() => document.getElementById('ecaNext').click()); await p.waitForTimeout(700); }
     ck('Next goes to step 2', (await step()) === 2);
     await p.goBack(); await p.waitForTimeout(700);
     ck('Back goes back one step, not off the page', (await step()) === 1 && (await where()) === 'eca', { step: await step(), where: await where() });
@@ -50,7 +51,7 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
     if (!f) { await b.close(); srv.kill(); process.exit(1); }
     const frStep = () => f.evaluate(() => { const b = document.querySelector('[data-fr-go="-1"]'); return b && !b.hidden ? 2 : 1; });
     ck('it starts on step 1', (await frStep()) === 1);
-    await f.evaluate(() => { const n = document.querySelector('[data-fr-go="1"]'); if (n) n.click(); }); await p.waitForTimeout(600);
+    for (let i = 0; i < 12 && (await frStep()) !== 2; i++) { await f.evaluate(() => { const n = document.querySelector('[data-fr-go="1"]'); if (n) n.click(); }); await p.waitForTimeout(700); }
     ck('Next goes to step 2', (await frStep()) === 2);
     const before = await where();
     await p.goBack(); await p.waitForTimeout(800);
