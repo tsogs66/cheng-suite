@@ -38,7 +38,7 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
     await f.waitForFunction(() => { const h = document.getElementById('ecaHint'); return !!(h && h.textContent.trim()); }, null, { timeout: 60000 }).catch(() => {});
     /* then press Next until it takes */
     for (let i = 0; i < 12 && (await step()) !== 2; i++) { await f.evaluate(() => document.getElementById('ecaNext').click()); await p.waitForTimeout(700); }
-    ck('Next goes to step 2', (await step()) === 2);
+    ck('Next goes to step 2', (await step()) === 2, await f.evaluate(() => ({ step: typeof ecaStep !== 'undefined' ? ecaStep : null, hint: (document.getElementById('ecaHint') || {}).textContent, steps: document.querySelectorAll('#ecaSteps .es-btn').length, nextHidden: document.getElementById('ecaNext').hidden, nextDisabled: document.getElementById('ecaNext').disabled })));
     await p.goBack(); await p.waitForTimeout(700);
     ck('Back goes back one step, not off the page', (await step()) === 1 && (await where()) === 'eca', { step: await step(), where: await where() });
     await p.goBack(); await p.waitForTimeout(1500);
