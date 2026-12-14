@@ -39143,7 +39143,7 @@ document.getElementById('orbScenarioGroups')?.addEventListener('click', async (e
   if (!sc) return;
   const date = toIsoDate(document.getElementById('orb_entryDate')?.value || orbTodayIso());
   const missed = EORB.scenarioOpenErrors(state.orbEntries || [], {
-    date, scenarioId: sc.id, code: sc.code, items: sc.items
+    date, scenarioId: sc.id, part: sc.part, code: sc.code, items: sc.items
   });
   if (missed.length){
     alert(EORB.formatScenarioBlockMessage(sc.title, missed));
@@ -39368,7 +39368,7 @@ document.getElementById('btnOrbSaveEntry')?.addEventListener('click', async ()=>
   const dateErr = orbDateError(date);
   if (dateErr){ alert('Cannot save this ORB entry:\n\n' + dateErr); return; }
   const sequenceErrs = EORB.scenarioOpenErrors(state.orbEntries || [], {
-    date, scenarioId: _orbWizard.scenarioId, code, items: selected
+    date, scenarioId: _orbWizard.scenarioId, part, code, items: selected
   });
   if (sequenceErrs.length){
     alert(EORB.formatScenarioBlockMessage(

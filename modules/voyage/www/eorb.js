@@ -1588,8 +1588,11 @@
     return [];
   }
 
+  /* Code F is two different things: Part I F is the oil filtering equipment (OWS), Part II F is the ballasting of dedicated clean
+     ballast tanks. The OWS failure and restore rules read Code F item 19 / 20, so they must leave Part II alone. */
   function isOwsFailureEntry(entry) {
     if (!entry || entry.voided) return false;
+    if (Number(entry.part) === 2) return false;
     if (entry.scenarioId === 'ows-failure') return true;
     const items = selectedItemNos(entry.selectedItems || []);
     return entry.code === 'F' && items.indexOf('19') !== -1;
@@ -1597,6 +1600,7 @@
 
   function isOwsRestoredEntry(entry) {
     if (!entry || entry.voided) return false;
+    if (Number(entry.part) === 2) return false;
     if (entry.scenarioId === 'ows-restored') return true;
     const items = selectedItemNos(entry.selectedItems || []);
     return entry.code === 'F' && items.indexOf('20') !== -1 && items.indexOf('19') === -1;
@@ -1619,6 +1623,10 @@
 
   function wantsOwsRestore(opts) {
     const o = opts || {};
+    /* the part of the operation being opened: given, else that of its scenario, else Part I */
+    const sc = o.scenarioId ? getScenario(o.scenarioId) : null;
+    const part = o.part != null ? Number(o.part) : (sc && sc.part != null ? Number(sc.part) : 1);
+    if (part === 2) return false;
     if (o.scenarioId === 'ows-restored') return true;
     const items = selectedItemNos(o.items || o.selectedItems || []);
     return o.code === 'F' && items.indexOf('20') !== -1 && items.indexOf('19') === -1;
