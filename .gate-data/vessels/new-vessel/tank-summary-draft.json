@@ -26,7 +26,118 @@
       "engineRoomTemp": 35,
       "seaTemp": 25
     },
-    "rows": {},
+    "rows": {
+      "fuelmxmekq0t": {
+        "fuelType": "hfo",
+        "reading": "",
+        "method": "ullage",
+        "tempC": "",
+        "unit": "den15",
+        "unitValue": "",
+        "inUse": false,
+        "section": ""
+      },
+      "fuelmxmekq0x": {
+        "fuelType": "hfo",
+        "reading": "",
+        "method": "ullage",
+        "tempC": "",
+        "unit": "den15",
+        "unitValue": "",
+        "inUse": false,
+        "section": ""
+      },
+      "fuelmxmekq10": {
+        "fuelType": "hfo",
+        "reading": "",
+        "method": "ullage",
+        "tempC": "",
+        "unit": "den15",
+        "unitValue": "",
+        "inUse": false,
+        "section": ""
+      },
+      "fuelmxmekq14": {
+        "fuelType": "hfo",
+        "reading": "",
+        "method": "ullage",
+        "tempC": "",
+        "unit": "den15",
+        "unitValue": "",
+        "inUse": false,
+        "section": ""
+      },
+      "fuelmxmekq17": {
+        "fuelType": "hfo",
+        "reading": "",
+        "method": "ullage",
+        "tempC": "",
+        "unit": "den15",
+        "unitValue": "",
+        "inUse": false,
+        "section": ""
+      },
+      "fuelmxmekq1a": {
+        "fuelType": "hfo",
+        "reading": "",
+        "method": "ullage",
+        "tempC": "",
+        "unit": "den15",
+        "unitValue": "",
+        "inUse": false,
+        "section": ""
+      },
+      "fuelmxmekq1c": {
+        "fuelType": "lsfo",
+        "reading": "",
+        "method": "ullage",
+        "tempC": "",
+        "unit": "den15",
+        "unitValue": "",
+        "inUse": false,
+        "section": ""
+      },
+      "fuelmxmekq1f": {
+        "fuelType": "lsfo",
+        "reading": "",
+        "method": "ullage",
+        "tempC": "",
+        "unit": "den15",
+        "unitValue": "",
+        "inUse": false,
+        "section": ""
+      },
+      "fuelmxmekq1i": {
+        "fuelType": "lsfo",
+        "reading": "",
+        "method": "ullage",
+        "tempC": "",
+        "unit": "den15",
+        "unitValue": "",
+        "inUse": false,
+        "section": ""
+      },
+      "fuelmxmekq1m": {
+        "fuelType": "mdo",
+        "reading": "",
+        "method": "ullage",
+        "tempC": "",
+        "unit": "den15",
+        "unitValue": "",
+        "inUse": false,
+        "section": ""
+      },
+      "fuelmxmekq1p": {
+        "fuelType": "mdo",
+        "reading": "",
+        "method": "ullage",
+        "tempC": "",
+        "unit": "den15",
+        "unitValue": "",
+        "inUse": false,
+        "section": ""
+      }
+    },
     "logbook": {
       "hfo": "",
       "lsfo": "",
@@ -63,5 +174,5 @@
     },
     "updatedAt": null
   },
-  "updatedAt": "2026-12-13T22:16:15.293Z"
+  "updatedAt": "2026-12-14T20:35:12.930Z"
 }
