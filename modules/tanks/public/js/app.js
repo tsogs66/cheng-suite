@@ -5476,19 +5476,22 @@ function setSettingsBusy(busy) {
 
 function renderSettings(main) {
   const s = STATE.settings || {};
-  main.innerHTML += `<div class="page-head"><div><h1>Backup, Import & Sync</h1>
-    <div class="desc">Save database offline, import backups, and sync between local and Proxmox LXC when the server is online.</div></div></div>
+  const EMB = window.parent !== window;
+  const HID = EMB ? ' style="display:none"' : '';
+  main.innerHTML += `<div class="page-head"><div><h1>${EMB ? 'Tank peer sync' : 'Backup, Import & Sync'}</h1>
+    <div class="desc">${EMB ? 'Push to or pull from another Tank Chief, and send what was saved while offline. Backups, imports and the server address are in Backup &amp; Sync.' : 'Save database offline, import backups, and sync between local and Proxmox LXC when the server is online.'}</div>
+    <p><button class="btn" id="btn-to-backup" type="button">← Backup &amp; Sync</button></p></div></div>
     <div id="settings-progress-host"></div>`;
 
   const cols = document.createElement('div');
   cols.className = 'two-col';
   cols.innerHTML = `
-    <div class="form-panel">
+    <div class="form-panel"${HID}>
       <div class="section-title" style="margin-top:0">Backup</div>
       <p style="color:var(--text-dim);font-size:13px">Download a full JSON backup of all vessels, tanks, calibrations, readings, and settings. On desktop you choose the save folder; on Android use Share → <strong>Save to Files / Drive / USB</strong> (dismissing the sheet saves nothing).</p>
       <button class="btn primary" id="btn-backup">Download backup</button>
     </div>
-    <div class="form-panel">
+    <div class="form-panel"${HID}>
       <div class="section-title" style="margin-top:0">Import backup</div>
       <p style="color:var(--text-dim);font-size:13px">Merge or restore from a previously saved backup file.</p>
       <input type="file" id="import-file" accept="application/json,.json">
@@ -5498,9 +5501,10 @@ function renderSettings(main) {
     </div>
     <div class="form-panel">
       <div class="section-title" style="margin-top:0">Remote sync (Proxmox / office)</div>
-      <div class="form-row"><label>Peer sync URL</label>
+      <div class="hint" id="peer-line" style="margin:0 0 8px"${EMB ? '' : ' hidden'}>Peer: <strong>${s.syncUrl||'not set'}</strong> — change it in Backup &amp; Sync.</div>
+      <div class="form-row"${HID}><label>Peer sync URL</label>
         <input id="sync-url" value="${s.syncUrl||''}" placeholder="http://192.168.1.50:8080 or :3080"></div>
-      <div class="form-row"><label>Sync API token</label>
+      <div class="form-row"${HID}><label>Sync API token</label>
         <input id="sync-token" type="password" value="${s.syncApiToken||''}" placeholder="Optional — required when peer uses SYNC_API_TOKEN"></div>
       <div class="btn-row">
         <button class="btn" id="btn-save-sync">Save settings</button>
@@ -5514,7 +5518,7 @@ function renderSettings(main) {
         Pull brings the files uploaded for the ship that is open. Push sends this ship's database. Offline edits stay until you press Flush, Push, or Pull.
       </div>
     </div>
-    <div class="form-panel">
+    <div class="form-panel"${HID}>
       <div class="section-title" style="margin-top:0">Single vessel backup</div>
       <p style="color:var(--text-dim);font-size:13px">Export or import one vessel as JSON — works offline on this device or via the server.</p>
       <div class="btn-row">
@@ -5525,6 +5529,10 @@ function renderSettings(main) {
     </div>`;
   main.appendChild(cols);
   if (window.LanSyncUI) window.LanSyncUI.mount(cols, { toast: showToast });
+
+  const toBackup = document.getElementById('btn-to-backup');
+  if (toBackup) toBackup.onclick = () => { try { window.parent.postMessage({ type: 'chengaio-navigate', module: 'backup' }, '*'); } catch (e) { /* standalone */ } };
+  if (toBackup && window.parent === window) toBackup.hidden = true;
 
   const progressHost = () => document.getElementById('settings-progress-host');
 

@@ -105,7 +105,7 @@ window.ChengProModules.about = {
         </p>
         <div class="form-actions">
           <button type="button" class="btn" data-go-about="license">License</button>
-          <button type="button" class="btn" data-go-about="vessel">Vessel Setup</button>
+          <button type="button" class="btn" data-go-about="vessel">Fleet Register</button>
         </div>
       </section>
 

@@ -28,12 +28,12 @@ window.ChengProAboutGuide = (function () {
         'Find a page: type in the "Find a page" box at the top of the side menu (on a phone, at the top of More). Part of a name works, and so does what you want to do ("noon", "oil record book", "slip", "bilge"). Press Enter for the first match, or tap one. Ctrl+K or / jumps to the box on a keyboard; Escape clears it.',
         'Open License. If the Android app asks for a server, enter the ship ChEng AIO address (usually http://the-server:8080), then Save server URL and Test connection.',
         'Enter the email and the key from the office, then Activate this device.',
-        'Open Vessel Setup. Type the ship name and IMO, then Create vessel. That ship becomes the active vessel. The bar above Voyage or Tanks shows its name.',
+        'Open Fleet Register. Type the ship name and IMO, then Create vessel. That ship becomes the active vessel. The bar above Voyage or Tanks shows its name.',
         'Open Voyage or Tanks from the menu. They use the license and the ship you just set. You do not activate again inside them.'
       ],
       buttons: [
         'License — the seat for this phone or this PC',
-        'Vessel Setup — the ship name, IMO, Chief Engineer, signature, and stamp used by the other programs',
+        'Fleet Register — the ship name, IMO, Chief Engineer, signature, and stamp used by the other programs',
         'About — this guide',
         'Bright — day colours for sunlight. It sits with the version on a desktop, and on the bar above Voyage or Tanks on a phone'
       ],
@@ -55,14 +55,14 @@ window.ChengProAboutGuide = (function () {
         'e-ORB — Oil Record Book Part I. Lines are coded, signed, and kept. A wrong line is voided, not deleted.',
         'Perf — performance between two times: slip, consumption, run hours.',
         'Spares (under More on a phone) — spare and store requisitions: sent and received.',
-        'Setup — Vessel Setup for the suite.',
+        'Setup — Fleet Register for the suite.',
         'Backup & Sync — files and the server: export, restore, merge, and the comparison of voyage legs and tank reports. Home shows when the whole program was last backed up and turns amber after 7 days.',
         'License — activate, pair the PC, or move a lost seat.',
         'About — this guide, and Check for latest release.'
       ],
       buttons: [
         '‹ Dashboard — the bar that appears above Voyage or Tanks. It names the module and the active ship, and returns to Home',
-        'Active vessel — the Vessel list on Vessel Setup. Load vessel data opens that ship for the whole suite'
+        'Active vessel — the Vessel list on Fleet Register. Load vessel data opens that ship for the whole suite'
       ],
       undo: [
         'Opening the wrong module does not change data. Press ‹ Dashboard or Home and open the right one.'
@@ -214,20 +214,20 @@ window.ChengProAboutGuide = (function () {
     {
       group: 'Vessel',
       q: 'How do I create the ship and select it?',
-      purpose: 'Vessel Setup is the one place in ChEng AIO for the ship name, IMO, call sign, flag, company, type, DWT, Chief Engineer, signature, and stamp. Voyage Chief and Tank Chief read that record. They match on IMO first, then on the name. The prefixes MV, M/V, and M.V. are ignored.',
+      purpose: 'Fleet Register is the one place in ChEng AIO for the ship name, IMO, call sign, flag, company, type, DWT, Chief Engineer, signature, and stamp. Voyage Chief and Tank Chief read that record. They match on IMO first, then on the name. The prefixes MV, M/V, and M.V. are ignored.',
       steps: [
-        'Open Vessel Setup from the menu (Setup on a phone).',
+        'Open Fleet Register from the menu (Setup on a phone).',
         'Fill Name and IMO. Add the Chief Engineer name if it should print on sheets.',
         'Press Create vessel the first time, or Save vessel after that.',
         'In Fleet register, press Activate on the ship you are standing. The bar above Voyage or Tanks changes to that name.',
-        'Or open Vessel Setup, choose the ship in the Vessel list, and press Load vessel data. The ship you leave is saved first, including a log line you had started but not yet added. That opens the selected ship’s latest voyage log, its tank readings, and the notes and other records kept for that ship.',
+        'Or open Fleet Register, choose the ship in the Vessel list, and press Load vessel data. The ship you leave is saved first, including a log line you had started but not yet added. That opens the selected ship’s latest voyage log, its tank readings, and the notes and other records kept for that ship.',
         'Open Voyage or Tanks. The bar above the program shows the same ship.'
       ],
       buttons: [
         'Create vessel / Save vessel — writes the form to this device',
         'New vessel — clears the form so you can add another ship. It does not delete the current one',
         'Activate — makes that row the ship every program uses',
-        'Load vessel data — on Vessel Setup, opens the ship chosen in the Vessel list: its latest voyage leg, tank readings, notes, and the other records for that ship',
+        'Load vessel data — on Fleet Register, opens the ship chosen in the Vessel list: its latest voyage leg, tank readings, notes, and the other records for that ship',
         'Take photo / Sign on screen — the Chief Engineer signature stored under the name in the form',
         'Remove background now — drops a white paper background so the stamp or signature prints cleanly'
       ],
@@ -242,7 +242,7 @@ window.ChengProAboutGuide = (function () {
       purpose: 'Each ship keeps its own voyage log, voyage library, tanks, and spares. Only one ship is active at a time.',
       steps: [
         'Create the second ship with New vessel, then Create vessel.',
-        'Open Vessel Setup, choose the ship in the Vessel list, and press Load vessel data. The open ship is saved first. A log line that was not finished stays with that ship and is put back on the form when you open it again. Voyage Chief then opens the selected ship’s latest saved voyage leg, Tank Chief opens its tank readings, and notes and the other records follow that ship.',
+        'Open Fleet Register, choose the ship in the Vessel list, and press Load vessel data. The open ship is saved first. A log line that was not finished stays with that ship and is put back on the form when you open it again. Voyage Chief then opens the selected ship’s latest saved voyage leg, Tank Chief opens its tank readings, and notes and the other records follow that ship.',
         'Activate in the fleet register also makes that row the ship the suite is on.',
         'Check the ship name on the bar above Voyage or Tanks before you type a log or a sounding.'
       ],
@@ -273,7 +273,7 @@ window.ChengProAboutGuide = (function () {
     {
       group: 'Voyage Chief',
       q: 'What is each Voyage Chief tab for?',
-      purpose: 'Voyage Chief is the engine log. The tabs along the top (or More on a small screen) split the work. In ChEng AIO the ship identity itself is edited in Vessel Setup, so the vessel-selection panels inside Voyage are hidden.',
+      purpose: 'Voyage Chief is the engine log. The tabs along the top (or More on a small screen) split the work. In ChEng AIO the ship identity itself is edited in Fleet Register, so the vessel-selection panels inside Voyage are hidden.',
       steps: [
         'Summary — the voyage picture and the noon / departure / arrival sheet for the open entry.',
         'Log Entry — the watch: date, operation, flowmeters, and Add Entry.',
@@ -287,7 +287,7 @@ window.ChengProAboutGuide = (function () {
         'e-ORB — the oil record book, when the license includes it. The AIO menu opens the same book.',
         'Setup — sync, database backup, deleted-entry backup, and export of the active leg. In the AIO Backup page these jobs are also gathered in one place.',
         'Voyage Setup — voyage number, ballast or laden, ports, distance, and opening ROB.',
-        'Vessel Data — the voyage library: save the current leg, or load an older leg. Ship-detail panels here are hidden in ChEng AIO because Vessel Setup owns them.'
+        'Vessel Data — the voyage library: save the current leg, or load an older leg. Ship-detail panels here are hidden in ChEng AIO because Fleet Register owns them.'
       ],
       buttons: [
         '‹ Dashboard — leave Voyage and return to the AIO home without closing the log'
@@ -686,9 +686,9 @@ window.ChengProAboutGuide = (function () {
     {
       group: 'Performance',
       q: 'How do I calculate slip, consumption, and run hours for a period?',
-      purpose: 'Performance uses the main-engine basis on Vessel Setup (MCR, CSR, pitch, SFOC, densities) and the hours, distance, and consumption you type for this period. It does not change the voyage log.',
+      purpose: 'Performance uses the main-engine basis on Fleet Register (MCR, CSR, pitch, SFOC, densities) and the hours, distance, and consumption you type for this period. It does not change the voyage log.',
       steps: [
-        'Open Vessel Setup and fill Main engine & performance basis if the results say the basis is missing. Save vessel.',
+        'Open Fleet Register and fill Main engine & performance basis if the results say the basis is missing. Save vessel.',
         'Open Performance. Set the period start and end, and any clock change in the period.',
         'Enter distance, revolutions or run hours, and consumption.',
         'Press Calculate. The results panel shows slip and the related figures. Only those result numbers are the answer; the inputs stay as you typed them.',
@@ -696,9 +696,9 @@ window.ChengProAboutGuide = (function () {
       ],
       buttons: [
         'Calculate — runs the period you typed',
-        'Clear inputs — empties the form. It does not change Vessel Setup or the voyage log',
+        'Clear inputs — empties the form. It does not change Fleet Register or the voyage log',
         'Demo from MCR 85% — example figures, not your voyage',
-        'Edit vessel engine data — jumps to Vessel Setup'
+        'Edit vessel engine data — jumps to Fleet Register'
       ],
       undo: [
         'A wrong hour or distance: type the right figure and press Calculate again. The previous result is only what was on screen.',
@@ -718,7 +718,7 @@ window.ChengProAboutGuide = (function () {
       ],
       buttons: [
         'Unit tabs — one kind of unit each',
-        'Fill from the active vessel — pitch, MCR and SFOC from Vessel Setup',
+        'Fill from the active vessel — pitch, MCR and SFOC from Fleet Register',
         'Table buttons — Beaufort, Douglas, MARPOL, ISO 8217 and the rest'
       ],
       undo: [
@@ -765,7 +765,7 @@ window.ChengProAboutGuide = (function () {
       steps: [
         'On your device, open Backup & Sync and Export entire program. Copy the file to a USB stick or to the ship server. Export miscellaneous data as well when the relief needs the requisitions, the consumption plan, and the oil record book called out on their own. Also export the active vessel from tanks and from voyage if you want a ship-only file.',
         'On the relief’s device, activate License with the office key. If your device still holds the only seat, use Request seat transfer or ask the office to clear it.',
-        'Create or activate the same ship (same IMO) under Vessel Setup.',
+        'Create or activate the same ship (same IMO) under Fleet Register.',
         'Open Backup & Sync and Merge entire program from the file if the new device should keep anything already on it, or Restore if the new device should become a copy of yours.',
         'Open Voyage and confirm the latest leg. Open Tanks and confirm the latest readings and the latest sounding report.',
         'On Voyage → Vessel Data, Save Current Leg to Library on the machine that will stay in use.'
@@ -789,7 +789,7 @@ window.ChengProAboutGuide = (function () {
         'Connect when you can. Open About and press Check for latest release.',
         'If it names a newer version, download the APK it offers.',
         'Open the APK and allow install from this source if the phone asks. Android updates in place.',
-        'Open the app, open Vessel Setup and confirm the ship, then open Voyage and Tanks and confirm the latest entries are still there.'
+        'Open the app, open Fleet Register and confirm the ship, then open Voyage and Tanks and confirm the latest entries are still there.'
       ],
       buttons: [
         'Check for latest release — asks GitHub which APK is current and whether this device is older',
@@ -813,7 +813,7 @@ window.ChengProAboutGuide = (function () {
         'For requisitions, plan snapshots and e-ORB, open the same vessel in Voyage Chief on both devices. ChEng AIO must stay open on the other device while you check.',
         'If Find devices finds nothing: the Wi-Fi may keep devices apart (guest or login Wi-Fi). Use a phone hotspot instead, or type the address.',
         'If it says Voyage Chief on the other device did not answer: open ChEng AIO on that device and keep it open, then check again.',
-        'If a voyage leg says the vessel is not on the other device: create or import that vessel there first (Vessel Setup), then check again.'
+        'If a voyage leg says the vessel is not on the other device: create or import that vessel there first (Fleet Register), then check again.'
       ],
       buttons: [
         'Show pairing code — makes a code that works once, for five minutes',
@@ -923,7 +923,7 @@ window.ChengProAboutGuide = (function () {
         "Wait about ten seconds. The program you left is saving your work, and the next page opens by itself.",
         "If it is still blank, press the same menu button once more.",
         "Open Home and then the page again.",
-        "Open Vessel Setup and confirm a ship is chosen. The bar above Voyage or Tanks names that ship.",
+        "Open Fleet Register and confirm a ship is chosen. The bar above Voyage or Tanks names that ship.",
         "Open About and read the version. Press Check for latest release, and install the new app if one is offered.",
         "Last resort: close the app from the Android recent-apps list and open it again. Saved data is kept on the device."
 ],
@@ -1175,7 +1175,7 @@ window.ChengProAboutGuide = (function () {
       q: "The e-ORB says Tank Chief has no tanks.",
       purpose: "The e-ORB tank button reads the tanks of the active ship.",
       steps: [
-        "Open Vessel Setup and confirm the ship.",
+        "Open Fleet Register and confirm the ship.",
         "Add the fuel and lube oil tanks in Tanks (More → Add Tank) if they are missing.",
         "In e-ORB → Vessel Setup press Get fuel & lube oil tanks from Tank Chief.",
         "If it says Tank Chief is still loading, wait and press again."
@@ -1205,7 +1205,7 @@ window.ChengProAboutGuide = (function () {
       purpose: "Most problems are an old version, a ship that is still loading, or a field that was left empty.",
       steps: [
         "Open About and read the version. Press Check for latest release and install the update.",
-        "Open Vessel Setup and confirm the ship, and check the licence in License.",
+        "Open Fleet Register and confirm the ship, and check the licence in License.",
         "Search this guide for the page you are on.",
         "Wait ten seconds after opening a page on a big ship.",
         "Export a backup (Backup & Sync) before you try anything drastic.",
@@ -1335,7 +1335,7 @@ window.ChengProAboutGuide = (function () {
         "Make sure the last log entry is saved and ChEng AIO has the same ship active.",
         "A bunker survey made on an entry is that entry's Previous ROB: the measured figure is the opening of the period, and the period's receipts and consumption are then applied. It is not the closing ROB.",
         "A receipt with a time joins the first report at or after that time. A receipt later than the last entry does not count yet.",
-        "If no carry-over has been saved, the opening meters come from Vessel Setup (the flowmeter readings and the date and time of the voyage start). Check them.",
+        "If no carry-over has been saved, the opening meters come from Fleet Register (the flowmeter readings and the date and time of the voyage start). Check them.",
         "Open ChEng AIO again so the dashboard re-reads the log."
 ],
       buttons: [

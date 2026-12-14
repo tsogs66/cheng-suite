@@ -705,12 +705,20 @@
         : 'none selected';
 
       root.innerHTML = `
-        <section class="panel backup-page">
+        <section class="backup-page">
           <h1>Backup &amp; Sync</h1>
           <p class="hint">Everything that moves a vessel's data — to a file, to a server, or from another engineer's account — in the order you do it. On the phone a file goes to <strong>Downloads/ChEngAIO</strong>; on desktop you pick the folder. Suite files restore in standalone Tank or Voyage too — each app takes its own half.</p>
           <p class="hint">${isMaster ? 'Master license: full-database Tank backups include all user accounts on this server.' : 'Your license email scopes Tank backups and sync to your account only.'} Active vessel: <strong>${esc(activeLabel)}</strong></p>
           <div id="bk-progress-host"></div>
 
+          <div class="bk-tabs" role="tablist" aria-label="Backup and sync sections">
+            <button type="button" class="bk-tab" role="tab" id="bk-tab-server" data-bk-tab="server" aria-controls="bk-pane-server">Server &amp; sync</button>
+            <button type="button" class="bk-tab" role="tab" id="bk-tab-main" data-bk-tab="main" aria-controls="bk-pane-main">Main database</button>
+            <button type="button" class="bk-tab" role="tab" id="bk-tab-voyage" data-bk-tab="voyage" aria-controls="bk-pane-voyage">Voyage data</button>
+            <button type="button" class="bk-tab" role="tab" id="bk-tab-tank" data-bk-tab="tank" aria-controls="bk-pane-tank">Tank data</button>
+          </div>
+
+          <div class="bk-pane" id="bk-pane-server" role="tabpanel" aria-labelledby="bk-tab-server">
           <h2 class="backup-step"><span class="backup-step-no">⇄</span> Sync with a nearby device</h2>
           <p class="hint backup-step-hint">One pairing for every program, over the same Wi-Fi or a phone hotspot: Tank Chief, Voyage Chief, and the other reports. No server needed.</p>
           <div id="bk-live-sync-host"></div>
@@ -718,8 +726,8 @@
           <h2 class="backup-step"><span class="backup-step-no">1</span> Connect to your server</h2>
           <p class="hint backup-step-hint">Set the address once. It serves Tank Chief and Voyage Chief together, and the vessel list in step 2 fills itself once it answers. Step 3 needs no network at all.</p>
 
-          <details class="form-panel backup-section" id="bk-suite-server" open>
-            <summary><span class="backup-section-title">Cheng Suite server</span><span class="hint backup-summary-note" id="bk-suite-summary">not set</span></summary>
+          <div class="backup-section" id="bk-suite-server">
+            <div class="backup-section-head"><h3 class="backup-section-title">Cheng Suite server</h3><span class="hint backup-summary-note" id="bk-suite-summary">not set</span></div>
             <p class="hint">One address and one token for Tank Chief and Voyage Chief. Save &amp; connect stores them for both, checks that each half answers, and brings down the tank files uploaded for the ship that is open. Everything else moves through Database consistency below.</p>
             <div class="grid-2">
               <div class="field span2"><label for="bk-suite-url">Server URL</label>
@@ -736,10 +744,10 @@
               <button type="button" class="btn" id="bk-suite-test">Test connection</button>
             </div>
             <p class="hint" id="bk-suite-status">Loading server settings…</p>
-          </details>
+          </div>
 
-          <details class="form-panel backup-section" id="bk-consistency" open>
-            <summary><span class="backup-section-title">Database consistency</span><span class="hint backup-summary-note" id="bk-consistency-summary">not checked</span></summary>
+          <div class="backup-section" id="bk-consistency">
+            <div class="backup-section-head"><h3 class="backup-section-title">Database consistency</h3><span class="hint backup-summary-note" id="bk-consistency-summary">not checked</span></div>
             <p class="hint">Compares every voyage leg, every saved tank report, and the miscellaneous data (requisitions, the consumption plan and its snapshots, the oil record book) on this device with the server. Open work in Tank Chief and Voyage Chief is saved first. Every copy between this device and the server goes through here. Nothing here deletes a leg, a report or a requisition. Where both sides have the same one, the newer copy is kept and records that exist on only one side stay.</p>
             <div class="btn-row">
               <button type="button" class="btn primary" id="bk-check-voyage">Check voyage legs</button>
@@ -749,25 +757,28 @@
             </div>
             <div id="bk-consistency-list" class="bk-consistency-list hint">Not checked yet.</div>
             <p class="hint" id="bk-consistency-status">Ready.</p>
-          </details>
+          </div>
 
           <h2 class="backup-step"><span class="backup-step-no">2</span> Vessels on the server</h2>
           <p class="hint backup-step-hint">Every vessel on this server, from Tank Chief and Voyage Chief together — one row per ship, matched by IMO or by name with the MV / M/V prefix ignored. Your own vessels come first.</p>
 
-          <div class="form-panel backup-section">
+          <div class="backup-section">
             <div class="backup-section-head">
-              <span class="backup-section-title">Vessel library</span>
+              <h3 class="backup-section-title">Vessel library</h3>
               <button type="button" class="btn" id="bk-lib-refresh">Refresh list</button>
             </div>
             <div id="bk-lib-list" class="backup-lib-list hint">Loading…</div>
             <p class="hint" id="bk-lib-status">Ready.</p>
           </div>
 
+          </div>
+
+          <div class="bk-pane" id="bk-pane-main" role="tabpanel" aria-labelledby="bk-tab-main" hidden>
           <h2 class="backup-step"><span class="backup-step-no">3</span> Backup files</h2>
           <p class="hint backup-step-hint">Plain JSON, written and read with no server involved. This is the half that still works at sea.</p>
 
-          <div class="form-panel backup-section">
-            <div class="backup-section-head"><span class="backup-section-title">Entire suite</span></div>
+          <div class="backup-section">
+            <div class="backup-section-head"><h3 class="backup-section-title">Entire suite</h3></div>
             <p class="hint">One file with Tank Chief, Voyage Chief, and the records the other programs need from this device: notes, the ship clock, sync and license-server addresses, spare and store requisitions, the consumption plan and its snapshots, and the oil record book. The license key and the sign-in session stay on this device.</p>
             <div class="btn-row">
               <button type="button" class="btn primary" id="bk-suite-all">Export entire program</button>
@@ -778,8 +789,8 @@
             <p class="hint" id="bk-suite-status">Ready.</p>
           </div>
 
-          <div class="form-panel backup-section">
-            <div class="backup-section-head"><span class="backup-section-title">Miscellaneous data</span></div>
+          <div class="backup-section">
+            <div class="backup-section-head"><h3 class="backup-section-title">Miscellaneous data</h3></div>
             <p class="hint">A separate file for the lists that are not a log line or a tank sounding: spare and store requisitions, the consumption plan and its saved snapshots, the oil record book, plus this device’s theme, dashboard layout, and Tank Chief screen choices.</p>
             <div class="btn-row">
               <button type="button" class="btn primary" id="bk-misc-export">Export miscellaneous data</button>
@@ -790,8 +801,11 @@
             <p class="hint" id="bk-misc-status">Ready.</p>
           </div>
 
-          <div class="form-panel backup-section">
-            <div class="backup-section-head"><span class="backup-section-title">Tank Chief database</span></div>
+          </div>
+
+          <div class="bk-pane" id="bk-pane-tank" role="tabpanel" aria-labelledby="bk-tab-tank" hidden>
+          <div class="backup-section">
+            <div class="backup-section-head"><h3 class="backup-section-title">Tank Chief database</h3></div>
             <p class="hint">Source: <strong>${esc(tankSourceLabel())}</strong>. Tanks, calibrations, readings, bunkering, settings.</p>
             <div class="btn-row">
               <button type="button" class="btn primary" id="bk-tank-full">Download full backup</button>
@@ -805,9 +819,16 @@
             </div>
             <p class="hint" id="bk-tank-status">Ready.</p>
           </div>
+          <div class="backup-section">
+            <div class="backup-section-head"><h3 class="backup-section-title">Peer sync and offline queue</h3></div>
+            <p class="hint">Push to or pull from another Tank Chief on the network, and send what was saved while offline.</p>
+            <div class="btn-row"><button type="button" class="btn" id="bk-open-tank-tools">Open Tank peer sync…</button></div>
+          </div>
+          </div>
 
-          <div class="form-panel backup-section">
-            <div class="backup-section-head"><span class="backup-section-title">Voyage Chief database</span></div>
+          <div class="bk-pane" id="bk-pane-voyage" role="tabpanel" aria-labelledby="bk-tab-voyage" hidden>
+          <div class="backup-section">
+            <div class="backup-section-head"><h3 class="backup-section-title">Voyage Chief database</h3></div>
             <p class="hint">Noon reports and voyage legs on this device (IndexedDB).</p>
             <div class="btn-row">
               <button type="button" class="btn primary" id="bk-voyage-db">Download voyage database</button>
@@ -822,9 +843,59 @@
             </div>
             <p class="hint" id="bk-voyage-status">Ready.</p>
           </div>
+          <div class="backup-section">
+            <div class="backup-section-head"><h3 class="backup-section-title">Leg sync, safety and exports</h3></div>
+            <p class="hint">Push or pull the active leg, undo a restore, sync history, deleted entries, CSV, IMO DCS / EU MRV and the handover pack.</p>
+            <div class="btn-row"><button type="button" class="btn" id="bk-open-voyage-tools">Open Voyage data tools…</button></div>
+          </div>
+          </div>
 
           <div id="bk-voyage-bridge-host" class="aio-backup-voyage-bridge" hidden aria-hidden="true"></div>
         </section>`;
+
+      /* Tabs: one topic per screen. The chosen tab is remembered, and another page can ask for one
+         (sessionStorage chengBackupTab) so old links to "Setup" or "Tank backup" land on the right tab. */
+      (function setupTabs() {
+        const tabs = Array.from(root.querySelectorAll('.bk-tab'));
+        const panes = {};
+        root.querySelectorAll('.bk-pane').forEach((p) => { panes[p.id.replace('bk-pane-', '')] = p; });
+        function show(name) {
+          if (!panes[name]) name = 'server';
+          tabs.forEach((t) => {
+            const on = t.dataset.bkTab === name;
+            t.classList.toggle('active', on);
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            t.tabIndex = on ? 0 : -1;
+          });
+          Object.keys(panes).forEach((k) => { panes[k].hidden = k !== name; });
+          try { localStorage.setItem('chengBackupTab', name); } catch { /* storage blocked */ }
+        }
+        tabs.forEach((t, i) => {
+          t.addEventListener('click', () => show(t.dataset.bkTab));
+          t.addEventListener('keydown', (e) => {
+            const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            if (!d) return;
+            const n = tabs[(i + d + tabs.length) % tabs.length];
+            n.focus(); show(n.dataset.bkTab); e.preventDefault();
+          });
+        });
+        let start = '';
+        try {
+          start = sessionStorage.getItem('chengBackupTab') || '';
+          sessionStorage.removeItem('chengBackupTab');
+          if (!start) start = localStorage.getItem('chengBackupTab') || '';
+        } catch { /* storage blocked */ }
+        show(start);
+        /* The few tools that live in the Voyage / Tank pages (leg sync, undo, exports, peer sync). */
+        const go = (module, key, page) => {
+          try { sessionStorage.setItem(key, page); } catch { /* ignore */ }
+          window.dispatchEvent(new CustomEvent('chengpro:navigate', { detail: { module, force: true } }));
+        };
+        const vt = root.querySelector('#bk-open-voyage-tools');
+        if (vt) vt.onclick = () => go('voyage', 'chengAioPendingVoyagePage', 'shipsetup');
+        const tt = root.querySelector('#bk-open-tank-tools');
+        if (tt) tt.onclick = () => go('tanks', 'chengAioPendingTankPage', 'settings');
+      })();
 
       /* One live sync for every program (see js/lan-sync-all.js). It tells Tank Chief's engine and Voyage
          Chief's engine what to do; the records themselves keep taking the path they always took. */

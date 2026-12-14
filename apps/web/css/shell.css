@@ -2718,3 +2718,52 @@ html.can-collapse-nav:not(.use-bottom-nav) #navCollapse {
 /* Keyboard users: first Tab shows this and jumps past the menu. */
 .skip-link{position:fixed;left:8px;top:-60px;z-index:2147483600;padding:10px 14px;border-radius:8px;background:#fff;color:#0a1420;font:600 14px/1.2 system-ui,Segoe UI,sans-serif;text-decoration:none;border:2px solid #0a1420;transition:top .1s}
 .skip-link:focus{top:8px}
+
+/* Backup & Sync: tabs instead of one long page. Works on a phone, a tablet in either direction and a desktop window. */
+.backup-page .bk-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 12px 0 14px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--bg, var(--panel, #0f1722));
+  padding: 6px 0;
+}
+.backup-page .bk-tabs::-webkit-scrollbar { display: none; }
+.backup-page .bk-tab {
+  flex: 1 1 0;
+  min-width: max-content;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--border, rgba(128, 144, 168, 0.45));
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.backup-page .bk-tab.active {
+  background: var(--accent, var(--brass, #2a6fb0));
+  border-color: var(--accent, var(--brass, #2a6fb0));
+  color: var(--on-accent, #fff);
+}
+.backup-page .bk-tab:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.backup-page .bk-pane[hidden] { display: none; }
+.backup-page .bk-pane { max-width: 980px; }
+.backup-page .backup-section {
+  padding: 4px 0 14px;
+  border-bottom: 1px solid var(--border, rgba(128, 144, 168, 0.28));
+  margin-bottom: 14px;
+}
+.backup-page .backup-section:last-child { border-bottom: 0; }
+.backup-page h3.backup-section-title { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.backup-page .backup-section .btn { min-height: 44px; }
+@media (min-width: 700px) {
+  .backup-page .bk-tab { flex: 0 1 auto; }
+}

@@ -8,7 +8,7 @@ const ENGINE_FIELDS = [
 const TONNAGE_FIELDS = ['grossTonnage', 'netTonnage', 'auxPowerKw'];
 
 window.ChengProModules.vessel = {
-  title: 'Vessel Setup',
+  title: 'Fleet Register',
   async render(root) {
     const active = ChengPro.vessel.getActive();
     let shared = null;
@@ -39,7 +39,7 @@ window.ChengProModules.vessel = {
       <section class="panel">
         <div class="section-head">
           <div>
-            <h2>Vessel Setup</h2>
+            <h2>Fleet Register</h2>
             <div class="vessel-load-bar">
               <label class="vessel-load-label" for="activeVessel">Vessel</label>
               <select id="activeVessel" aria-label="Vessel list"></select>

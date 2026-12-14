@@ -1485,7 +1485,7 @@
       <p>Could not finish startup: ${escapeHtml(e.message || 'unknown error')}.</p>
       <div class="form-actions" style="margin-top:16px">
         <button type="button" class="btn primary" id="retryBoot">Try again</button>
-        <button type="button" class="btn" id="gotoVessel">Open Vessel Setup</button>
+        <button type="button" class="btn" id="gotoVessel">Open Fleet Register</button>
       </div>
     </section>`;
     document.getElementById('retryBoot')?.addEventListener('click', () => {
