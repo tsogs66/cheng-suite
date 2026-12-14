@@ -5035,7 +5035,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <div class="btn-row" data-ec="3" style="margin-bottom:6px;"><button type="button" class="ghost small" id="btnCoToRecord">Start an ECA record from the plan (step 2)</button></div>
       <div id="changeoverLogHost"></div>
     </div>
-    <div class="es-nav no-print" id="ecaNav"><button type="button" class="btn" id="ecaBack">‹ Back</button><span class="es-hint" id="ecaHint"></span><button type="button" class="btn primary" id="ecaNext">Next ›</button></div>
+    <div class="es-nav no-print" id="ecaNav"><button type="button" class="btn" id="ecaBack" disabled>‹ Back</button><span class="es-hint" id="ecaHint"></span><button type="button" class="btn primary" id="ecaNext">Next ›</button></div>
   </div>
 
   <!-- RANGE TOTALS -->
@@ -33963,7 +33963,7 @@ function registerServiceWorker(){
 
 let deferredInstallPrompt = null;
 let androidInstallBusy = false;
-let androidInstallCacheName = 'noon-report-v395';
+let androidInstallCacheName = 'noon-report-v396';
 
 /*
  * What the program is called.
@@ -42483,5 +42483,6 @@ window.chengGoTop = function(){
 </script>
 <link rel="stylesheet" href="/css/station-pages.css">
 <script src="noon-steps.js"></script>
+<script src="step-back.js"></script>
 </body>
 </html>

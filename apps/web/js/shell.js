@@ -73,11 +73,32 @@
       }
     } catch { /* history is a convenience, never a blocker */ }
   }
+  /* A stepped page inside a frame (Log Entry, ECA, Daily Soundings, Consumption Plan, e-ORB) tells the shell when it can go back one
+     step; Back then steps the page instead of leaving it. */
+  let stepFrame = null;
+  function stepFrameLive() {
+    if (!stepFrame) return false;
+    const frames = main ? Array.prototype.slice.call(main.querySelectorAll('iframe')) : [];
+    return frames.some((f) => { try { return f.contentWindow === stepFrame && f.offsetParent !== null; } catch { return false; } });
+  }
+  window.addEventListener('message', (e) => {
+    const d = e && e.data;
+    if (!d || d.type !== 'cheng-step-state') return;
+    const frames = main ? Array.prototype.slice.call(main.querySelectorAll('iframe')) : [];
+    if (!frames.some((f) => { try { return f.contentWindow === e.source; } catch { return false; } })) return;
+    if (d.canBack) stepFrame = e.source; else if (stepFrame === e.source) stepFrame = null;
+  });
   window.addEventListener('popstate', (e) => {
     const st = e.state;
     if (moreSheet && moreSheet.classList.contains('open')) {
       closeMoreSheet();
       try { history.pushState({ aioModule: current }, ''); } catch { /* ignore */ }
+      return;
+    }
+    if (stepFrameLive()) {
+      /* keep the stack as it was and let the page go back one step */
+      try { history.pushState({ aioModule: current, aioPage: currentPage || '' }, ''); } catch { /* ignore */ }
+      try { stepFrame.postMessage({ type: 'cheng-step-back' }, '*'); } catch { /* ignore */ }
       return;
     }
     if (st && st.aioModule) {
@@ -383,6 +404,7 @@
 
   let settledPage = '';
   async function navigate(module, opts) {
+    stepFrame = null;
     /* A vessel load owns the page until its records are open. */
     if (vesselLoadDepth > 0 && !(opts && opts.allowDuringLoad)) return;
     let next = module || 'home';

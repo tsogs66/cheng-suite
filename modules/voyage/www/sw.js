@@ -7,7 +7,7 @@
  * - Install precaches a small critical shell first (waitUntil), then fills the
  *   rest of the asset list without blocking activation.
  */
-const CACHE = 'noon-report-v395';
+const CACHE = 'noon-report-v396';
 const CRITICAL = [
   './voyage_manager.html',
   './ship_time.js',
@@ -37,6 +37,7 @@ const PRECACHE = [
   './camera-capture.js',
   './guide.js',
   './ui-zoom.js',
+  './step-back.js',
   './lan-sync.js',
   './notes.js',
   './clock-picker.js',

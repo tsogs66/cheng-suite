@@ -27,7 +27,8 @@ check('the chart colours are defined for the dark themes and for bright', () => 
 });
 check('the guide lists the page and the service worker cache was bumped', () => {
   assert.ok(fs.readFileSync(path.join(dir, 'guide.js'), 'utf8').includes('Trends —'));
-  assert.ok(/noon-report-v395/.test(fs.readFileSync(path.join(dir, 'sw.js'), 'utf8')));
+  const v = /noon-report-v(\d+)/.exec(fs.readFileSync(path.join(dir, 'sw.js'), 'utf8'));
+  assert.ok(v && Number(v[1]) >= 395, 'cache name is noon-report-v395 or later');
 });
 
 const from = a.indexOf('/* ---------- Consumption trends page ---------- */');
