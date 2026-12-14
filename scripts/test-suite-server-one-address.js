@@ -40,7 +40,7 @@ vm.createContext(box);
 vm.runInContext(['normalizeSuiteUrl', 'pickSuiteServer'].map(extract).join('\n'), box);
 
 console.log('\nOne panel, one address, one token');
-const panel = after('id="bk-suite-server"', 3000).split('</details>')[0];
+const panel = after('id="bk-suite-server"', 3000).split('id="bk-consistency"')[0];
 check('the panel is called Cheng Suite server', panel.includes('>Cheng Suite server<'));
 check('one URL field and one token field', (panel.match(/type="url"/g) || []).length === 1 && (panel.match(/type="password"/g) || []).length === 1);
 check('one Save & connect and one Test connection', (panel.match(/<button/g) || []).length === 2

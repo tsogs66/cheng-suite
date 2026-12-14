@@ -24,14 +24,14 @@
       'bunkerplan', 'bunkeringplan'] },
     { id: 'compliance', label: 'Compliance', keys: [
       'ce-rob', 'ce-alerts', 'ce-summary', 'ce-inspect', 'eorb', 'eca'] },
-    { id: 'engine', label: 'Engine & ship', keys: ['performance', 'spares', 'converter', 'notes'] },
+    { id: 'engine', label: 'Engine & ship', keys: ['performance', 'spares', 'converter', 'tanks:vcf-wcf', 'notes'] },
     { id: 'setup', label: 'Setup', keys: [
-      'vessel', 'voyage:voyagesetup', 'voyage:shipsetup', 'voyage:setup', 'tanks:add-tank', 'tanks:calibration'] },
+      'vessel', 'voyage:setup', 'voyage:voyagesetup', 'tanks:add-tank', 'tanks:calibration'] },
     { id: 'reference', label: 'Reference & help', keys: [
-      'voyage:reference', 'voyage:guide', 'tanks:vcf-wcf', 'tanks:iso8217', 'tanks:about', 'about'] },
-    { id: 'data', label: 'Data & licence', keys: ['backup', 'tanks:settings', 'license'] },
+      'voyage:reference', 'voyage:guide', 'tanks:iso8217', 'tanks:about', 'about'] },
+    { id: 'data', label: 'Backup & licence', keys: ['backup', 'license'] },
   ];
-  var PINS = [['voyage:entry', 'Log Entry'], ['tanks:fuel-report', 'Soundings'], ['bunkerplan', 'Cons. Plan'], ['bunkeringplan', 'Bunkering']];
+  var PINS = [['voyage:entry', 'Log Entry'], ['tanks:fuel-report', 'Daily Soundings'], ['bunkerplan', 'Consumption Plan'], ['bunkeringplan', 'Bunkering']];
   var STORE = 'chengMenuOpen';
 
   var open = '';

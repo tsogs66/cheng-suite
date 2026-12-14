@@ -3862,9 +3862,9 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
     </div>
     <div class="tab-group">
       <span class="tab-group-label">Ship</span>
-      <div class="tab" data-page="data">Setup</div>
+      <div class="tab" data-page="data">Voyage data tools</div>
       <div class="tab" data-page="voyagesetup">Voyage Setup</div>
-      <div class="tab" data-page="setup">Vessel Data</div>
+      <div class="tab" data-page="setup">Vessel &amp; Engine Data</div>
     </div>
   </div>
 
@@ -5892,16 +5892,56 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
   </div>
 
   <!-- SETUP / SYNC (internal page id: data) -->
+  <style>
+html.chengaio-embed #page-data .vt-gone{display:none !important}
+html.chengaio-embed #page-data .vt-shared{display:none !important}
+html:not(.chengaio-embed) #page-data .vt-lead,html:not(.chengaio-embed) #page-data .vt-server-line{display:none}
+#page-data .vt-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+#page-data .vt-tab{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line,rgba(128,144,168,.5));background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+#page-data .vt-tab.active{background:var(--accent,#2a6fb0);color:#fff;border-color:transparent}
+#page-data .vt-tab:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+#page-data [data-vt][hidden]{display:none !important}
+#page-data .vt-title{margin:4px 0 4px;font-size:1.25rem}
+</style>
+<script>
+(function(){
+  function init(){
+    var page=document.getElementById('page-data'); if(!page||page.dataset.vtReady) return; page.dataset.vtReady='1';
+    var tabs=[].slice.call(page.querySelectorAll('.vt-tab[data-vt-tab]'));
+    function show(n){ tabs.forEach(function(t){var on=t.dataset.vtTab===n;t.classList.toggle('active',on);t.setAttribute('aria-selected',on?'true':'false');});
+      [].forEach.call(page.querySelectorAll('[data-vt]'),function(p){p.hidden=p.dataset.vt!==n;}); try{localStorage.setItem('chengVoyageToolsTab',n);}catch(e){} }
+    tabs.forEach(function(t){t.addEventListener('click',function(){show(t.dataset.vtTab);});});
+    var back=document.getElementById('vtBackToBackup');
+    if(back) back.addEventListener('click',function(){try{window.parent.postMessage({type:'chengaio-navigate',module:'backup'},'*');}catch(e){}});
+    if(!window.parent||window.parent===window) back&&(back.hidden=true);
+    var line=document.getElementById('vtServerLine'), url=document.getElementById('sync_serverUrl');
+    function sync(){ if(line) line.textContent=(url&&url.value.trim())||'not set'; }
+    if(url){ url.addEventListener('input',sync); setInterval(sync,2000); }
+    sync(); var start='sync'; try{start=localStorage.getItem('chengVoyageToolsTab')||'sync';}catch(e){} show(start);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  window.addEventListener('load',init);
+})();
+</script>
   <div class="page" id="page-data">
-    <div class="panel" id="serverSyncPanel">
+    <h1 class="vt-title">Voyage data tools</h1>
+    <p class="hint vt-lead">The server address and the whole-database backups are in <strong>Backup &amp; Sync</strong>. This page keeps what only the voyage log needs.</p>
+    <div class="vt-tabs" role="tablist" aria-label="Voyage data tools">
+      <button type="button" class="vt-tab" role="tab" data-vt-tab="sync">Leg sync</button>
+      <button type="button" class="vt-tab" role="tab" data-vt-tab="safety">Undo &amp; history</button>
+      <button type="button" class="vt-tab" role="tab" data-vt-tab="exports">Exports &amp; tools</button>
+      <button type="button" class="vt-tab" id="vtBackToBackup" data-vt-back="1">← Backup &amp; Sync</button>
+    </div>
+    <div class="panel" id="serverSyncPanel" data-vt="sync">
       <h2>Server Sync</h2>
+      <div class="hint vt-server-line">Server: <strong id="vtServerLine">not set</strong> — change it in Backup &amp; Sync.</div>
       <div id="syncBanner" class="sync-banner warn">Configure your self-hosted sync server to back up and merge data when internet is available. Works offline — changes queue locally until you press Sync Now.</div>
       <div class="form-grid cols2">
-        <div class="field span2"><label>Sync Server URL</label><input id="sync_serverUrl" placeholder="http://192.168.x.x:8080 or https://sync.yourdomain.com (not voyage_manager.html)">
+        <div class="field span2 vt-shared"><label>Sync Server URL</label><input id="sync_serverUrl" placeholder="http://192.168.x.x:8080 or https://sync.yourdomain.com (not voyage_manager.html)">
           <span class="hint" id="syncUrlSchemeWarn" hidden></span></div>
-        <div class="field"><label>API Token</label><input id="sync_apiToken" type="password" placeholder="Bearer token"></div>
-        <div class="field"><label>Vessel ID (slug)</label><input id="sync_vesselId" placeholder="e.g. captain-veniamis"></div>
-        <div class="field"><label>Device name</label><input id="sync_deviceName" placeholder="e.g. ER tablet / Chief PC"></div>
+        <div class="field vt-shared"><label>API Token</label><input id="sync_apiToken" type="password" placeholder="Bearer token"></div>
+        <div class="field vt-shared"><label>Vessel ID (slug)</label><input id="sync_vesselId" placeholder="e.g. captain-veniamis"></div>
+        <div class="field vt-shared"><label>Device name</label><input id="sync_deviceName" placeholder="e.g. ER tablet / Chief PC"></div>
         <div class="field"><label>Auto-sync</label><select id="sync_auto"><option value="false" selected>Manual only</option><option value="true">Background push after each save</option></select></div>
         <div class="field"><label>Conflict policy</label><select id="sync_conflict"><option value="merge">Merge by record (recommended)</option><option value="local">Prefer this device</option><option value="remote">Prefer server</option></select></div>
       </div>
@@ -5929,7 +5969,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <div class="hint">Server folders: <code>data/&lt;vessel&gt;/&lt;voyageNo&gt;/B.json</code> and <code>…/L.json</code> (B = ballast, L = laden).</div>
     </div>
 
-    <div class="panel" id="vesselLibraryPanel">
+    <div class="panel vt-gone" id="vesselLibraryPanel" data-vt="sync">
       <h2>Server vessel library</h2>
       <div class="hint">Vessels stored on this Voyage Chief sync server (name + IMO), across every license user’s database. Import ship particulars only, plus the latest voyage leg when one exists, into <strong>your</strong> server folder and this device.</div>
       <div class="btn-row" style="margin-top:10px;">
@@ -5982,7 +6022,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       </div>
       <div class="hint">After install: use Desktop shortcut <strong>Voyage Chief</strong>. To update later, run <code>Update-NoonReport.bat</code> in <code>%LOCALAPPDATA%\NoonReport\bin</code> (or paste the same PowerShell command again).</div>
     </div>
-    <div class="panel">
+    <div class="panel vt-gone" data-vt="exports">
       <h2>Database Backup / Restore / Merge</h2>
       <p class="hint">Full IndexedDB snapshot for this browser — all vessels, voyage library legs, log entries, receipts, documents, abstracts, print history, and e-ORB records. Use <strong>Backup</strong> before a PC change, <strong>Restore</strong> to replace this browser’s database, or <strong>Merge</strong> to combine another device’s backup without wiping local records (newer <code>updatedAt</code> / <code>savedAt</code> wins per id).</p>
       <div class="btn-row">
@@ -5995,7 +6035,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <div class="hint" id="dbBackupStatus">No full-database action yet this session.</div>
       <div class="hint" id="dbIntegrityHint" style="margin-top:6px;">Every backup carries a checksum and a record count. A restore or merge checks them first and refuses a damaged file, and keeps a snapshot of this device before it writes.</div>
     </div>
-    <div class="panel" id="dbSnapshotPanel">
+    <div class="panel" id="dbSnapshotPanel" data-vt="safety">
       <h2>Undo a restore, pull or merge</h2>
       <p class="hint">Before a restore, a merge, or a sync that overwrites this device, the database as it stood is kept here. The last five are held, on this device only — they are not pushed to the server and not included in a backup file, so restoring a backup can never wipe the snapshot that undoes it.</p>
       <div class="btn-row">
@@ -6010,7 +6050,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       </div>
       <div class="hint" id="dbSnapshotStatus" style="margin-top:8px;" role="status" aria-live="polite">Ready.</div>
     </div>
-    <div class="panel" id="syncLogPanel">
+    <div class="panel" id="syncLogPanel" data-vt="safety">
       <h2>Sync history</h2>
       <p class="hint">What this device pushed, pulled and merged, and how many records each one changed. Kept on this device so two tablets that disagree can be compared against what each actually did.</p>
       <div class="btn-row">
@@ -6023,7 +6063,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         </table>
       </div>
     </div>
-    <div class="panel" id="deletedBackupPanel">
+    <div class="panel" id="deletedBackupPanel" data-vt="safety">
       <h2>Deleted Entry Backup</h2>
       <p class="hint">When a log entry or saved voyage abstract is deleted, a copy is kept <strong>on this device only</strong> so an accidental delete can be restored. Restoring puts the record back into the active voyage and clears its sync tombstone so the server can receive it again — the trash itself is never pushed as a separate sync store.</p>
       <div class="btn-row">
@@ -6049,12 +6089,12 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       </div>
       <div class="hint" id="deletedBackupStatus" style="margin-top:8px;" role="status" aria-live="polite"></div>
     </div>
-    <div class="panel">
+    <div class="panel" data-vt="exports">
       <h2>Local Database (active voyage)</h2>
       <p class="hint">All data is stored automatically in this browser's IndexedDB. Use the vessel backup buttons to move or restore a full ship. Leg export/import below affects only the <em>active vessel’s working voyage</em>. Full-database tools are in Database Backup / Restore / Merge above.</p>
       <div class="btn-row">
-        <button class="primary small" id="btnExportActiveVessel" type="button">Export Active Vessel</button>
-        <button class="ghost small" id="btnImportVesselBackup" type="button">Import Vessel Backup…</button>
+        <button class="primary small vt-gone" id="btnExportActiveVessel" type="button">Export Active Vessel</button>
+        <button class="ghost small vt-gone" id="btnImportVesselBackup" type="button">Import Vessel Backup…</button>
         <button class="ghost small" id="btnExportJSON">Export Active Leg (JSON)</button>
         <button class="ghost small" id="btnExportSetupJSON">Export Setup Only (JSON)</button>
         <button class="ghost small" id="btnImportSetupJSON">Import Setup Only (JSON)</button>
@@ -6790,7 +6830,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       </button>
       <button type="button" class="bn-more-item" data-page="data">
         <span class="bn-ic" aria-hidden="true"><img class="illu" alt="" src="/icons/emoji/gear.svg"></span>
-        <span>Setup</span>
+        <span>Voyage data tools</span>
       </button>
       <button type="button" class="bn-more-item" data-page="voyagesetup">
         <span class="bn-ic" aria-hidden="true"><img class="illu" alt="" src="/icons/emoji/ship.svg"></span>
@@ -6798,7 +6838,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       </button>
       <button type="button" class="bn-more-item" data-page="setup">
         <span class="bn-ic" aria-hidden="true"><img class="illu" alt="" src="/icons/emoji/cabinet.svg"></span>
-        <span>Vessel Data</span>
+        <span>Vessel &amp; Engine Data</span>
       </button>
     </div>
     <button type="button" class="theme-toggle bn-more-theme" data-theme-toggle title="Colour theme">Bright</button>

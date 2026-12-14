@@ -130,7 +130,6 @@ function waitListen() {
       'tanks:report': /voyage report|tank condition/i,
       'tanks:vcf-wcf': /VCF/,
       'tanks:iso8217': /ISO 8217|distillate/i,
-      'voyage:shipsetup': /sync|ship details|live sync/i,
       'voyage:trends': /trend/i,
       'bunkerplan:': /consumption|voyage leg|distance/i,
       'bunkeringplan:': /bunker|no vessel selected/i,
