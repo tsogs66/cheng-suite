@@ -43,7 +43,7 @@ const IDS = ['bk-live-sync-host', 'bk-suite-url', 'bk-suite-token', 'bk-voy-sync
     const menu = await p.evaluate(() => [...document.querySelectorAll('#sidebar .nav-item')].map((a) => a.textContent.trim()));
     ck('no "Setup" entry any more', !menu.includes('Setup'), menu);
     ck('no "Tank backup" entry any more', !menu.includes('Tank backup'), menu);
-    ck('the renamed entries are there', ['Fleet Register', 'Vessel & Engine Data', 'Superintendent summary', 'Tank Voyage Report', 'Tank guide'].every((n) => menu.includes(n)), menu);
+    ck('the renamed entries are there', ['Fleet Register', 'Fuel & Machinery Setup', 'Superintendent summary', 'Tank Voyage Report', 'Tank guide'].every((n) => menu.includes(n)), menu);
     await goBackup(p, false);
     ck('four tabs', (await p.$$eval('.bk-tab', (a) => a.map((x) => x.textContent.trim()))).join('|') === 'Server & sync|Main database|Voyage data|Tank data');
     const missing = await p.evaluate((ids) => ids.filter((i) => !document.getElementById(i)), IDS);
