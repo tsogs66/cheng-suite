@@ -34,7 +34,9 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
     const step = () => f.evaluate(() => (typeof ecaStep !== 'undefined' ? ecaStep : (document.getElementById('ecaBack').disabled ? 1 : 2)));
     await p.waitForTimeout(1500);
     ck('it starts on step 1 with Back disabled', (await step()) === 1 && (await f.evaluate(() => document.getElementById('ecaBack').disabled)));
-    /* the page wires its buttons a moment after it shows, so press Next until it takes */
+    /* the page is ready once it has written the first step's hint; before that its buttons are not wired yet (slower on a busy machine) */
+    await f.waitForFunction(() => { const h = document.getElementById('ecaHint'); return !!(h && h.textContent.trim()); }, null, { timeout: 60000 }).catch(() => {});
+    /* then press Next until it takes */
     for (let i = 0; i < 12 && (await step()) !== 2; i++) { await f.evaluate(() => document.getElementById('ecaNext').click()); await p.waitForTimeout(700); }
     ck('Next goes to step 2', (await step()) === 2);
     await p.goBack(); await p.waitForTimeout(700);
