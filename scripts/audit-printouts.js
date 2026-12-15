@@ -137,14 +137,16 @@ function measureDoc() {
     }
     for (const e of caught.errors) rows.push({ name: e.name, error: e.error });
     for (const pr of caught.prints) {
+      const isLand = /<body[^>]*\bprinting-calib\b/i.test(pr.html) || /@page\s*\{\s*size\s*:\s*A4\s+landscape/i.test(pr.html);
       const pg = await ctx.newPage();
+      await pg.setViewportSize({ width: isLand ? 1123 : 794, height: isLand ? 794 : 1123 });
       await pg.emulateMedia({ media: 'print' });
       await pg.setContent(pr.html, { waitUntil: 'load' }); await pg.waitForTimeout(600);
       if (process.env.DUMP_DIR) { fs.mkdirSync(process.env.DUMP_DIR, { recursive: true }); fs.writeFileSync(path.join(process.env.DUMP_DIR, pr.name + '.html'), pr.html); }
       const m = await pg.evaluate(measureDoc);
       const pdf = await pg.pdf({ preferCSSPageSize: true, printBackground: true });
       const sheets = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-      const landscape = /size\s*:\s*A4\s+landscape/i.test(pr.html) || /printing-calib/.test(pr.html);
+      const landscape = isLand;
       rows.push({ name: pr.name, title: pr.title, sheets, landscape, minPt: m.minPt, bodyPt: m.bodyPt, minZoom: m.minZoom, where: m.where });
       await pg.close();
     }
