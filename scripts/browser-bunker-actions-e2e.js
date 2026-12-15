@@ -47,6 +47,7 @@ const stored = () => JSON.parse(fs.readFileSync(planFile(), 'utf8'));
     const hasLine = (f) => f.evaluate(() => !!document.getElementById('bp-remove-distillate'));
 
     let f = await open();
+    for (let i = 0; i < 20 && !(await f.evaluate(() => !!document.getElementById('bp-save')).catch(() => false)); i++) { await page.waitForTimeout(1000); f = await frame(); }
     const where = () => f.evaluate(() => {
       const ids = ['bp-print-save', 'bp-save', 'bp-print-only', 'bp-new'];
       const bar = document.querySelector('.bk-actions');
