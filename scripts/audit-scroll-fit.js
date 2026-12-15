@@ -36,15 +36,15 @@ function measure() {
   const barRect = bar && bar.getBoundingClientRect().height > 0 && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect() : null;
   out.barTop = barRect ? barRect.top : innerHeight;
   const seen = [];
-  function walk(doc, ox, oy, depth) {
+  function walk(doc, ox, oy, depth, rootEl) {
     const win = doc.defaultView;
-    const all = doc.querySelectorAll('body *');
+    const all = (rootEl || doc.body).querySelectorAll('*');
     for (const el of all) {
       const cs = win.getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed' || cs.position === 'sticky') continue;
-      if (el.closest('[hidden], [aria-hidden="true"], #menuSearchResults, .toast, #toast, .loading-splash, [data-dirty-dialog]')) continue;
+      if (el.closest('[hidden], [aria-hidden="true"], #menuSearchResults, .toast, #toast, .loading-splash, [data-dirty-dialog], .aio-background-save')) continue;
       if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'IFRAME') {
-        if (el.tagName === 'IFRAME' && depth < 2) { try { const r = el.getBoundingClientRect(); walk(el.contentDocument, ox + r.left, oy + r.top, depth + 1); } catch (e) { /* cross origin */ } }
+        if (el.tagName === 'IFRAME' && depth < 2) { try { const r = el.getBoundingClientRect(); walk(el.contentDocument, ox + r.left, oy + r.top, depth + 1, null); } catch (e) { /* cross origin */ } }
         continue;
       }
       const r = el.getBoundingClientRect();
@@ -61,7 +61,7 @@ function measure() {
     }
     return;
   }
-  walk(document, 0, 0, 0);
+  walk(document, 0, 0, 0, document.querySelector('.main') || document.body);
   out.docOverflow = document.documentElement.scrollWidth - innerWidth;
   out.sideways = out.sideways.slice(0, 4);
   return out;
