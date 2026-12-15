@@ -35,7 +35,8 @@ function measure() {
   const out = { maxBottom: 0, lastTag: '', sideways: [], docOverflow: 0 };
   const bar = document.querySelector('.bottom-nav, #bottomNav, nav.bottom') ;
   const barRect = bar && bar.getBoundingClientRect().height > 0 && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect() : null;
-  out.barTop = barRect ? barRect.top : innerHeight;
+  /* only a bar along the BOTTOM takes room from the page; a side rail (tablet landscape) or a top chip row (phone landscape) does not */
+  out.barTop = barRect && barRect.top > innerHeight * 0.5 && barRect.width > innerWidth * 0.5 ? barRect.top : innerHeight;
   const seen = [];
   function walk(doc, ox, oy, depth, rootEl) {
     const win = doc.defaultView;
