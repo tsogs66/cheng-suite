@@ -101,10 +101,10 @@ const SAFE_FILL_RATIO = 0.85;
 const LUBE_DENSITY = 0.882;
 
 const LUBE_FIELDS = [
-  { id: 'cylHigh', label: 'CYL. OIL HIGH TBN' },
-  { id: 'cylLow', label: 'CYL. OIL LOW TBN' },
   { id: 'meSystem', label: 'M/E SYSTEM OIL' },
   { id: 'dgSystem', label: 'D/G SYSTEM OIL' },
+  { id: 'cylHigh', label: 'CYL. OIL HIGH TBN' },
+  { id: 'cylLow', label: 'CYL. OIL LOW TBN' },
 ];
 
 const RECEIVED_FIELDS = [
@@ -417,7 +417,7 @@ function emptyFuelReport(bundle) {
     },
     rows,
     logbook: { hfo: '', lsfo: '', mdo: '', lsmgo: '' },
-    lube: { cylHigh: '', cylLow: '', meSystem: '', dgSystem: '' },
+    lube: { meSystem: '', dgSystem: '', cylHigh: '', cylLow: '' },
     received: { hfo: '', lsHfo: '', mdoMgo: '', water: '' },
     consumption: {
       atSea: '', atAnchor: '', atPort: '',

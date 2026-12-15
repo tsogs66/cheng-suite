@@ -1145,16 +1145,16 @@
 
   /** Default Voyage lube tanks when setup.lubeTanks is empty. */
   const DEFAULT_HOME_LUBE_TANKS = [
-    { id: 'cylhigh', name: 'CYL HIGH', kind: 'cylHigh' },
-    { id: 'cyllow', name: 'CYL LOW', kind: 'cylLow' },
     { id: 'mesysoil', name: 'ME SYS OIL', kind: 'meSys' },
     { id: 'gesysoil', name: 'GE SYS OIL', kind: 'geSys' },
+    { id: 'cylhigh', name: 'CYL HIGH', kind: 'cylHigh' },
+    { id: 'cyllow', name: 'CYL LOW', kind: 'cylLow' },
   ];
   const HOME_LUBE_KIND_LABEL = {
-    cylHigh: 'CYL HIGH',
-    cylLow: 'CYL LOW',
     meSys: 'ME SYS OIL',
     geSys: 'GE SYS OIL',
+    cylHigh: 'CYL HIGH',
+    cylLow: 'CYL LOW',
   };
 
   function homeLubeTankList(setup) {
@@ -1182,7 +1182,7 @@
    * matching the Voyage Calculated ROB book when no survey re-base applies.
    */
   function homeSavedLubeConsByKind(entries, carryover) {
-    const kinds = { 'CYL HIGH': 0, 'CYL LOW': 0, 'ME SYS OIL': 0, 'GE SYS OIL': 0 };
+    const kinds = { 'ME SYS OIL': 0, 'GE SYS OIL': 0, 'CYL HIGH': 0, 'CYL LOW': 0 };
     const list = (entries || []).slice()
       .sort((a, b) => String(a.datetime || '').localeCompare(String(b.datetime || '')));
     let prev = carryover || null;
@@ -1191,7 +1191,7 @@
       const cylD = homeMeterDelta(e.cylMeter, prev.cylMeter);
       const meLoD = homeMeterDelta(e.meLo, prev.meLo);
       const geLoD = homeMeterDelta(e.geLo, prev.geLo);
-      const raw = { 'CYL HIGH': 0, 'CYL LOW': 0, 'ME SYS OIL': 0, 'GE SYS OIL': 0 };
+      const raw = { 'ME SYS OIL': 0, 'GE SYS OIL': 0, 'CYL HIGH': 0, 'CYL LOW': 0 };
       if (cylD != null && cylD > 0) {
         raw[e.tbn === 'LOW' ? 'CYL LOW' : 'CYL HIGH'] += cylD;
       }

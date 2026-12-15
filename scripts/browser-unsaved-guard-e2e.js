@@ -59,6 +59,7 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
     console.log('== Voyage Setup (inside Voyage Chief)');
     await go('voyage:voyagesetup'); await p.waitForTimeout(4500);
     let f = frame(/voyage/i);
+    await f.waitForSelector('#s_voyageNumber', { state: 'visible', timeout: 30000 }).catch(() => {});
     await f.focus('#s_voyageNumber'); await f.fill('#s_voyageNumber', 'GUARD-1'); await p.waitForTimeout(200);
     await go('voyage:entry'); await p.waitForTimeout(900);
     dlg = await dialog(); ck('an edited Voyage Setup form asks first', !!dlg && /unsaved changes in the Voyage Setup form/.test(dlg.text), dlg);
