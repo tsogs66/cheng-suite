@@ -29,11 +29,17 @@ const IDS = ["accountAssignmentPanel", "aioEngineManagedNote", "assignedVesselLa
       return { ctx, p, errs };
     };
     const goPage = async (p, page, touch) => {
-      if (touch) { await p.evaluate(() => { const m = document.querySelector('#bnMore, .bn-more, [data-module="more"]'); if (m) m.click(); }); await p.waitForTimeout(300); }
-      await p.evaluate((pg) => { const sel = touch => (touch ? '#bnMoreSheet ' : '#sidebar ') + '[data-module="voyage"][data-page="' + pg + '"]'; const a = document.querySelector(sel(false)) || document.querySelector(sel(true)); a.click(); }, page);
-      await p.waitForTimeout(2200);
-      const f = p.frames().find((x) => /voyage/i.test(x.url()) && x !== p.mainFrame());
-      if (f) await f.waitForSelector('#page-' + page + '.active [data-pg-tabs] .pg-tab', { timeout: 10000 }).catch(() => {});
+      /* The page can be slow to appear on a busy machine (CI). Ask for it again if it has not shown after a few seconds. */
+      let f = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (touch) { await p.evaluate(() => { const m = document.querySelector('#bnMore, .bn-more, [data-module="more"]'); if (m) m.click(); }); await p.waitForTimeout(300); }
+        await p.evaluate((pg) => { const sel = (t) => (t ? '#bnMoreSheet ' : '#sidebar ') + '[data-module="voyage"][data-page="' + pg + '"]'; const a = document.querySelector(sel(false)) || document.querySelector(sel(true)); a.click(); }, page);
+        await p.waitForTimeout(2200);
+        f = p.frames().find((x) => /voyage/i.test(x.url()) && x !== p.mainFrame());
+        if (!f) continue;
+        const ok = await f.waitForSelector('#page-' + page + '.active [data-pg-tabs] .pg-tab', { state: 'visible', timeout: 9000 }).then(() => true).catch(() => false);
+        if (ok) return f;
+      }
       return f;
     };
     const vis = (f, id) => f.evaluate((i) => { const e = document.getElementById(i); return !!e && e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility !== 'hidden'; }, id);
