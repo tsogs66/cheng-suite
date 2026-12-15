@@ -47,7 +47,11 @@ const stored = () => JSON.parse(fs.readFileSync(planFile(), 'utf8'));
     const hasLine = (f) => f.evaluate(() => !!document.getElementById('bp-remove-distillate'));
 
     let f = await open();
-    for (let i = 0; i < 20 && !(await f.evaluate(() => !!document.getElementById('bp-save')).catch(() => false)); i++) { await page.waitForTimeout(1000); f = await frame(); }
+    for (let i = 0; i < 24 && !(await f.evaluate(() => !!document.getElementById('bp-save')).catch(() => false)); i++) {
+      await page.waitForTimeout(1000); f = await frame();
+      if (i === 8 || i === 16) { await page.evaluate(() => { const el = [...document.querySelectorAll('.nav-item')].find((n) => n.dataset.module === 'bunkeringplan'); if (el) el.click(); }); await page.waitForTimeout(2500); f = await frame(); }
+    }
+    if (!(await f.evaluate(() => !!document.getElementById('bp-save')).catch(() => false))) console.log('DEBUG frame', f.url(), JSON.stringify(await f.evaluate(() => ({ t: document.body.innerText.slice(0, 200), main: (document.getElementById('main') || {}).children && [...document.getElementById('main').children].map((c) => c.tagName + '.' + c.className).slice(0, 6) })).catch((e) => String(e))), 'frames', page.frames().map((x) => x.url().replace(/^.*\/\/[^/]+/, '')).join(' | '));
     const where = () => f.evaluate(() => {
       const ids = ['bp-print-save', 'bp-save', 'bp-print-only', 'bp-new'];
       const bar = document.querySelector('.bk-actions');
