@@ -16,6 +16,7 @@ const PORT = Number(process.env.AUDIT_PORT || 8195), root = path.join(__dirname,
 const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'cheng-audit-'));
 const env = Object.assign({}, process.env, { PORT: String(PORT), CHENG_PRO_DATA_DIR: DATA, TMS_DATA_DIR: DATA, SYNC_ADMIN_PASSWORD: 'qa', SYNC_API_TOKEN: 'qa' });
 const args = process.argv.slice(2); const QUIET = args.includes('--quiet');
+const VIEWF = (args.find((a) => a.startsWith('--views=')) || '').replace('--views=', '').split(',').filter(Boolean);
 const ONLY = (args.find((a) => a.startsWith('--only=')) || '').replace('--only=', '').split(',').filter(Boolean);
 const VIEWS = [
   { id: 'phone-portrait 390x844', w: 390, h: 844, touch: true },
@@ -43,6 +44,8 @@ function measure() {
       const cs = win.getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed' || cs.position === 'sticky') continue;
       if (el.closest('[hidden], [aria-hidden="true"], #menuSearchResults, .toast, #toast, .loading-splash, [data-dirty-dialog], .aio-background-save')) continue;
+      /* the body of a closed <details> is not shown */
+      { const d = el.closest('details'); if (d && !d.open && !el.closest('summary') && el.parentElement && d.contains(el) && !(d === el)) continue; }
       if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'IFRAME') {
         if (el.tagName === 'IFRAME' && depth < 2) { try { const r = el.getBoundingClientRect(); walk(el.contentDocument, ox + r.left, oy + r.top, depth + 1, null); } catch (e) { /* cross origin */ } }
         continue;
@@ -75,6 +78,7 @@ function measure() {
     const b = await pw.chromium.launch({ executablePath: chrome, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
     let checked = 0;
     for (const v of VIEWS) {
+      if (VIEWF.length && !VIEWF.some((f) => v.id.startsWith(f))) continue;
       const ctx = await b.newContext({ viewport: { width: v.w, height: v.h }, screen: { width: v.w, height: v.h }, isMobile: v.touch, hasTouch: v.touch });
       await ctx.addInitScript(([raw]) => { try { localStorage.setItem('chengAioLicenseEntitlement', raw); localStorage.setItem('chengAioLicenseEntitlementFb', raw); } catch (e) { /* no storage */ } window.print = () => {}; }, [ENT]);
       const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.accept());
