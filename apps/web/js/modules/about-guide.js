@@ -384,7 +384,7 @@ window.ChengProAboutGuide = (function () {
         'Save Current Leg to Library — stores the working log, receipts, documents, and setup for this voyage number and condition',
         'Load Selected Leg — makes the chosen library leg the working log',
         'Refresh List — re-reads the library for the selected ship',
-        'New Voyage — on the log, archives this leg and starts the next voyage from the last entry'
+        'New Voyage — on the log, archives this leg and starts the next voyage from the last entry. It works only when the last entry is a departure (from port, or from anchor for a ship-to-ship operation); otherwise it explains what to record first'
       ],
       undo: [
         'Loaded the wrong leg: the warning is the safety. If you chose save, the previous leg is in the library. Load it again from the list.',
@@ -466,7 +466,7 @@ window.ChengProAboutGuide = (function () {
       ],
       buttons: [
         'Load Selected Leg — replaces the working set with the library leg',
-        'New Voyage — archives the current leg when it can, then opens the next voyage from the last entry',
+        'New Voyage — after a departure entry, archives the current leg, then opens the next voyage from the last entry',
         'Create New Voyage… — the voyage-setup path that starts another number'
       ],
       undo: [
