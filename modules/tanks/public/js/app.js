@@ -3419,6 +3419,7 @@ function renderAddTank(main) {
     const csvPick = document.getElementById('csv-file');
     const file = STATE._csvImportFile || (csvPick && csvPick.files && csvPick.files[0]);
     const replaceExisting = document.getElementById('csv-replace-existing')?.checked === true;
+    if (replaceExisting && !await askConfirm('Replace existing tanks with this file?\n\nTanks that already exist are updated with the file\'s values instead of being left as they are. Tanks that are not in the file stay.', 'Replace tanks')) return;
     Progress.start(document.getElementById('btn-csv-apply').closest('.form-panel'),
       `Importing ${file ? file.name : 'tanks'}…`);
     let res;
@@ -5403,7 +5404,10 @@ function buildPrintIdentityPanel() {
     }
   };
   panel.querySelector('#sig-remove').onclick = async () => {
-    delete vesselAssets().chEngSignatures[signatureKeyFor(currentChEngName())];
+    const who = currentChEngName();
+    if (!vesselAssets().chEngSignatures[signatureKeyFor(who)]) { showToast('There is no signature to remove'); return; }
+    if (!await askConfirm(`Remove the signature of ${who || 'the Chief Engineer'}?\n\nReports and printouts will show no signature until it is uploaded or drawn again. Saved readings are not changed.`, 'Remove signature')) return;
+    delete vesselAssets().chEngSignatures[signatureKeyFor(who)];
     await saveVesselAssets();
     renderPreviews();
   };
@@ -5452,6 +5456,8 @@ function buildPrintIdentityPanel() {
     }
   };
   panel.querySelector('#logo-remove').onclick = async () => {
+    if (!vesselAssets().vesselLogo) { showToast('There is no logo to remove'); return; }
+    if (!await askConfirm('Remove the vessel logo?\n\nIt will no longer print on reports until you upload it again. Saved readings are not changed.', 'Remove logo')) return;
     vesselAssets().vesselLogo = null;
     await saveVesselAssets();
     renderPreviews();
@@ -5572,6 +5578,12 @@ function renderSettings(main) {
     const file = importInput && importInput.files && importInput.files[0];
     if (!file) { showToast('Choose a backup file'); return; }
     const merge = document.getElementById('import-merge').checked;
+    if (!await askConfirm(
+      `${merge ? 'Merge this backup into' : 'REPLACE everything with'} the Tank Chief data on this device?\n\nFile: ${file.name}\n\nWhat will happen:\n` +
+      (merge
+        ? '1. Vessels, tanks, calibrations, readings and settings in the file are merged into this device.\n2. Vessels already here that are not in the file stay.\n3. Download a backup first if you may need what is here now.'
+        : '1. The vessels in the file replace the same vessels on this device (restore, no merge).\n2. Download a backup first if you may need what is here now.\n3. Tick "Merge with existing vessels" instead if you only want to add.'),
+      merge ? 'Merge backup' : 'Replace everything')) return;
     setSettingsBusy(true);
     Progress.start(progressHost(), merge ? 'Restoring backup (merge)…' : 'Restoring backup…',
       `Reading ${file.name}…`);
@@ -5649,6 +5661,7 @@ function renderSettings(main) {
     if (!url) { showToast('Enter a peer sync URL'); return; }
     const vessel = activeVesselForSync();
     if (!vessel) { showToast('Open the vessel first. Pull brings the files uploaded for that ship.'); return; }
+    if (!await askConfirm(`Pull ${vessel.name || 'this vessel'} from ${url}?\n\nWhat will happen:\n1. Open gaugings and drafts on this device are saved first.\n2. The files uploaded for this ship on the peer are downloaded and merged into this device.\n3. Other ships on this device are not touched.`, 'Pull vessel')) return;
     setSettingsBusy(true);
     Progress.start(progressHost(), 'Pulling this vessel…', 'Writing open gaugings and drafts…');
     try {
@@ -5696,6 +5709,7 @@ function renderSettings(main) {
     const url = document.getElementById('sync-url').value.trim();
     const token = document.getElementById('sync-token').value.trim();
     if (!url) { showToast('Enter a peer sync URL'); return; }
+    if (!await askConfirm(`Push this ship's Tank Chief database to ${url}?\n\nWhat will happen:\n1. Open gaugings and drafts are saved first.\n2. This ship's database is uploaded to the peer.\n3. The peer's copy of this ship is updated with it.`, 'Push to peer')) return;
     setSettingsBusy(true);
     Progress.start(progressHost(), 'Pushing to peer…', 'Writing open gaugings and drafts…');
     try {
@@ -5778,6 +5792,7 @@ function renderSettings(main) {
     const file = ev.target.files && ev.target.files[0];
     ev.target.value = '';
     if (!file) return;
+    if (!await askConfirm(`Import this vessel file?\n\nFile: ${file.name}\n\nWhat will happen:\n1. The vessel in the file is added to this device, or merged into the same vessel if it is already here.\n2. Other vessels are not touched.`, 'Import vessel')) return;
     setSettingsBusy(true);
     Progress.start(progressHost(), 'Importing vessel…', `Reading ${file.name}…`);
     try {

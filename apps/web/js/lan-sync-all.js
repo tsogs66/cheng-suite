@@ -584,7 +584,11 @@
         };
       });
       host.querySelectorAll('[data-ls-forget]').forEach(function (b) {
-        b.onclick = function () { act(function () { return controller.forget(b.getAttribute('data-ls-forget')); }, 'Forgotten'); };
+        b.onclick = async function () {
+          var label = b.getAttribute('data-ls-forget');
+          if (typeof askConfirm === 'function' && !await askConfirm('Forget the paired device ' + label + '?\n\nThis device stops syncing with it. Nothing is deleted on either device; pair again with its code to reconnect.', 'Forget device')) return;
+          act(function () { return controller.forget(label); }, 'Forgotten');
+        };
       });
     }
 
