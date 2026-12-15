@@ -30552,16 +30552,27 @@ function esSetStep(n, opts){
 /* Step 1 is the source of the figures in the other steps. What is typed there that the open watch does not have yet is said in
    steps 2 to 4 (with a button to file it). */
 var esBaseFields = null;
+/* The note only speaks of what the PERSON changed in step 1 since the watch was filed. Fields the program fills in or
+   re-fills a moment after a save (fuel properties from Tank Chief, defaults, clocks) can differ from the first snapshot
+   without anyone having typed: that left the note on screen for good after Add Entry. So it needs a real touch of the
+   form (a tap or a key press by the person) after the baseline was taken, as well as a difference. */
+var esTouched = false;
+function esRebase(){ try { esBaseFields = esFormSnapshot(); } catch (_) {} esTouched = false; }
 function esFormSnapshot(){ return JSON.stringify(readFormFields(document.getElementById('logEntryFormPanel'))); }
 function esUpdateStale(){
   const el = document.getElementById('esStale');
   if (!el) return;
   let stale = false;
   if (esStep > 1 && esSummaryOpen() && esBaseFields != null && typeof editingId !== 'undefined' && editingId){
-    try { stale = esFormSnapshot() !== esBaseFields; } catch (_) { stale = false; }
+    try { stale = esTouched && esFormSnapshot() !== esBaseFields; } catch (_) { stale = false; }
+    /* No touch since the baseline: whatever differs is the program's own doing, so it becomes the baseline. */
+    if (!esTouched) { try { esBaseFields = esFormSnapshot(); } catch (_) {} }
   }
   el.hidden = !stale;
 }
+['pointerdown', 'keydown', 'touchstart'].forEach((t) => {
+  document.getElementById('logEntryFormPanel').addEventListener(t, (ev) => { if (ev.isTrusted !== false) esTouched = true; }, true);
+});
 document.getElementById('logEntryFormPanel').addEventListener('input', () => { esUpdateStale(); });
 document.getElementById('logEntryFormPanel').addEventListener('change', () => { esUpdateStale(); });
 /* An entry is saved: carry on to the next step. */
@@ -30573,8 +30584,8 @@ document.getElementById('logEntryFormPanel').addEventListener('change', () => { 
     esVsDirty = false;
     /* What step 1 holds now is what the saved watch holds: nothing is waiting to be filed. */
     if (ok){
-      try { esBaseFields = esFormSnapshot(); } catch (_) {}
-      setTimeout(() => { try { esBaseFields = esFormSnapshot(); esUpdateStale(); } catch (_) {} }, 400);
+      esRebase();
+      setTimeout(() => { try { esRebase(); esUpdateStale(); } catch (_) {} }, 400);
     }
     esRender();
     return ok;
@@ -30585,7 +30596,8 @@ document.getElementById('logEntryFormPanel').addEventListener('change', () => { 
   loadEntryIntoForm = function(){
     const r = load.apply(this, arguments);
     esBaseFields = null;
-    setTimeout(() => { try { esBaseFields = esFormSnapshot(); esUpdateStale(); } catch (_) {} }, 400);
+    esTouched = false;
+    setTimeout(() => { try { esRebase(); esUpdateStale(); } catch (_) {} }, 400);
     return r;
   };
   const close = closeVoyageSummaryPanel;
