@@ -9780,6 +9780,25 @@ async function loadSelectedVoyageLeg(vn, cond, opts){
   const fromVid = state.activeVesselId;
   const choice = await confirmUnsavedVoyageLegBeforeLoad(vn, cond);
   if (choice === 'cancel') return false;
+  if (choice === 'ok'){
+    /* Nothing was unsaved, so the three-way question did not apply. A leg still must not be replaced by one stray tap. */
+    const cur = activeVoyageIdentity();
+    const n = (state.entries || []).length;
+    const sameLeg = cur.vn === vn && cur.cond === cond;
+    const scopeName = (() => { const sv = libraryScopeVesselId(); const t = sv && sv !== state.activeVesselId ? state.vessels.find(v => v.id === sv) : null; return t ? t.name : ''; })();
+    const lines = [`Load voyage ${vn} / ${cond}?`, ''];
+    lines.push(cur.vn
+      ? `On screen now: voyage ${cur.vn} / ${cur.cond}${n ? ` (${n} log ${n === 1 ? 'entry' : 'entries'})` : ' (no log entries)'}.`
+      : 'On screen now: no voyage number yet' + (n ? ` (${n} log ${n === 1 ? 'entry' : 'entries'})` : '') + '.');
+    lines.push('', 'What will happen:');
+    let k = 1;
+    if (scopeName) lines.push(`${k++}. The ship switches to ${scopeName}; the ship on screen is saved first.`);
+    if (cur.vn && !sameLeg) lines.push(`${k++}. The current leg ${cur.vn} / ${cur.cond} is saved to the Voyage Library first.`);
+    else if (cur.vn) lines.push(`${k++}. The current leg is saved to the Voyage Library first and then reloaded.`);
+    lines.push(`${k++}. Voyage ${vn} / ${cond} replaces what is on screen.`);
+    lines.push(`${k}. Nothing is deleted. Every saved leg stays in the Library and can be loaded again.`);
+    if (!await askConfirm(lines.join('\n'), 'Load voyage')) return false;
+  }
   if (choice === 'save'){
     const saved = await saveActiveVoyageLegFromLoadWarning();
     if (!saved) return false;
@@ -13686,7 +13705,11 @@ function renderFuelTypeManagement(){
       </tr>`;
     }).join('');
     fuelBody.querySelectorAll('[data-remove-fuel]').forEach(btn=>{
-      btn.addEventListener('click', ()=> removeFuelType(btn.dataset.removeFuel));
+      btn.addEventListener('click', async ()=>{
+        const t = fuelTankList().find(x=>x.id===btn.dataset.removeFuel);
+        if (!await askConfirm(`Remove ${t ? t.name : 'this fuel type'}?\n\nIt is taken out of the setup together with its opening ROB and capacity. Existing log entries are not changed.`, 'Remove')) return;
+        removeFuelType(btn.dataset.removeFuel);
+      });
     });
     fuelBody.querySelectorAll('[data-fuel-tank-grade]').forEach(sel=>{
       sel.addEventListener('change', ()=>{
@@ -13724,7 +13747,11 @@ function renderFuelTypeManagement(){
       </tr>`;
     }).join('');
     lubeBody.querySelectorAll('[data-remove-lube]').forEach(btn=>{
-      btn.addEventListener('click', ()=> removeLubeType(btn.dataset.removeLube));
+      btn.addEventListener('click', async ()=>{
+        const t = lubeTankList().find(x=>x.id===btn.dataset.removeLube);
+        if (!await askConfirm(`Remove ${t ? t.name : 'this lube type'}?\n\nIt is taken out of the setup together with its opening ROB and capacity. Existing log entries are not changed.`, 'Remove')) return;
+        removeLubeType(btn.dataset.removeLube);
+      });
     });
   }
   if (fwBody){
@@ -13737,7 +13764,11 @@ function renderFuelTypeManagement(){
       </tr>`;
     }).join('');
     fwBody.querySelectorAll('[data-remove-fw]').forEach(btn=>{
-      btn.addEventListener('click', ()=> removeFwType(btn.dataset.removeFw));
+      btn.addEventListener('click', async ()=>{
+        const t = fwTankList().find(x=>x.id===btn.dataset.removeFw);
+        if (!await askConfirm(`Remove ${t ? t.name : 'this fresh water tank'}?\n\nIt is taken out of the setup together with its opening ROB and capacity. Existing log entries are not changed.`, 'Remove')) return;
+        removeFwType(btn.dataset.removeFw);
+      });
     });
   }
 }
@@ -23873,7 +23904,14 @@ async function snapshotMetersAsNextReportReference(){
   );
 }
 document.getElementById('btnSnapshotMetersBaseline')?.addEventListener('click', ()=> snapshotMetersAsNextReportReference());
-document.getElementById('btnLoadMetersFromLastEntry')?.addEventListener('click', ()=> snapshotMetersAsNextReportReference());
+document.getElementById('btnLoadMetersFromLastEntry')?.addEventListener('click', async ()=>{
+  const last = sortedEntries()[sortedEntries().length - 1];
+  if (last && !await askConfirm(
+    'Use the current meters as the next-report reference?\n\n' +
+    `The meter and counter readings of the last log entry (${canonicalOperation(last.operation) || 'last entry'}${last.datetime ? ', ' + String(last.datetime).replace('T', ' ') : ''}) become the reference for the next report.\n\n` +
+    'What will happen:\n1. The opening meters in Fuel & Machinery Setup are replaced by those readings.\n2. The carryover for the next entry is replaced by the last entry.\n3. Log entries and ROB are not changed.', 'Use these meters')) return;
+  snapshotMetersAsNextReportReference();
+});
 
 document.getElementById('s_initTzOffset')?.addEventListener('change', ()=>{
   const n = parseInt(document.getElementById('s_initTzOffset').value, 10);
@@ -23954,6 +23992,14 @@ document.getElementById('btnLoadVessel').addEventListener('click', async ()=>{
     if (vesselId === state.activeVesselId) alert('This vessel is already loaded.');
     return;
   }
+  const target = state.vessels.find(v => v.id === vesselId);
+  const here = vesselStatusName() || state.setup.vesselName || 'the ship on screen';
+  if (!await askConfirm(
+    `Load ${target ? target.name : 'this vessel'}?\n\nOn screen now: ${here}.\n\nWhat will happen:\n` +
+    `1. ${here} is saved first (its voyage, log, receipts and setup).\n` +
+    `2. ${target ? target.name : 'The selected vessel'} opens in its place.\n` +
+    '3. Nothing is deleted. You can come back to this ship the same way.',
+    'Load vessel')) return;
   await switchVessel(vesselId);
   alert(`Loaded ${state.setup.vesselName || 'vessel'} — ${state.entries.length} log entries, ${state.receipts.length} receipts.`);
 });
@@ -25058,6 +25104,8 @@ document.getElementById('btnCutoutVesselStamp')?.addEventListener('click', async
   }catch(err){ console.error(err); alert('Could not process that image.'); }
 });
 document.getElementById('btnRemoveVesselStamp')?.addEventListener('click', async ()=>{
+  if (!state.setup.vesselStamp) return;
+  if (!await askConfirm('Remove the vessel stamp?\n\nThe stamp will no longer print on reports until you upload it again. Saved log entries are not changed.', 'Remove stamp')) return;
   state.setup.vesselStamp = null;
   await saveSetup();
   renderVesselStampPreview();
@@ -25099,6 +25147,8 @@ document.getElementById('btnCutoutChEngSignature')?.addEventListener('click', as
 });
 document.getElementById('btnRemoveChEngSignature')?.addEventListener('click', async ()=>{
   const name = (document.getElementById('s_chEng')?.value || state.setup.chEng || '').trim();
+  if (!name || !chEngSignatureMap()[name]) return;
+  if (!await askConfirm(`Remove the signature of ${name}?\n\nReports and printouts will show no signature for ${name} until it is uploaded or drawn again. Saved log entries are not changed.`, 'Remove signature')) return;
   if (name) delete chEngSignatureMap()[name];
   await saveSetup();
   renderChEngSignaturePreview();
@@ -29210,10 +29260,11 @@ function renderEntryConsTable(){
   });
 }
 
-document.getElementById('btnVsResetConsOverride')?.addEventListener('click', ()=>{
+document.getElementById('btnVsResetConsOverride')?.addEventListener('click', async ()=>{
   if (!currentVsEntryId) return;
   const entry = state.entries.find(e=>e.id===currentVsEntryId);
   if (!entry) return;
+  if (!await askConfirm('Reset the consumption figures of this entry?\n\nThe values you typed over the calculated consumption are discarded and the calculated values are shown again. Other entries are not changed.', 'Reset figures')) return;
   entry.consOverride = {};
   openVoyageSummary(currentVsEntryId);
 });
@@ -37128,6 +37179,22 @@ document.getElementById('fileImport').addEventListener('change', (ev)=>{
   reader.onload = async () => {
     try{
       const payload = JSON.parse(reader.result);
+      {
+        const inc = payload.setup || {};
+        const incN = (payload.entries || []).length, incR = (payload.receipts || []).length;
+        const cur = activeVoyageIdentity(), curN = (state.entries || []).length;
+        const canFile = !!cur.vn;
+        const lines = ['Replace the active leg with this backup file?', '',
+          `The file holds: voyage ${(inc.voyageNumber || '—')} / ${normalizeCondition(inc.shipCondition) || '—'}, ${incN} log ${incN === 1 ? 'entry' : 'entries'}, ${incR} ${incR === 1 ? 'receipt' : 'receipts'}.`,
+          `On screen now: voyage ${cur.vn || '—'} / ${cur.cond || '—'}, ${curN} log ${curN === 1 ? 'entry' : 'entries'}.`, '', 'What will happen:'];
+        let k = 1;
+        if (curN && canFile) lines.push(`${k++}. The current leg ${cur.vn} / ${cur.cond} is saved to the Voyage Library first.`);
+        else if (curN) lines.push(`${k++}. WARNING: the current leg has no voyage number, so it cannot be kept in the Library. Its log entries and receipts will be lost.`);
+        lines.push(`${k++}. The log entries, receipts, documents and voyage setup on screen are replaced by the file's.`);
+        lines.push(`${k}. Other legs in the Library are not touched.`);
+        if (!await askConfirm(lines.join('\n'), curN && !canFile ? 'Replace anyway' : 'Replace leg')){ ev.target.value = ''; return; }
+        if (curN && canFile) await archiveActiveVoyageLeg();
+      }
       if (payload.setup) state.setup = migrateSetup(payload.setup);
       state.entries = (payload.entries || []).map(e=> normalizeEntry({...e, vesselId: state.activeVesselId}));
       state.receipts = (payload.receipts || []).map(r=> tagVesselId({...r}));
@@ -37157,6 +37224,19 @@ document.getElementById('fileImportSetup').addEventListener('change', (ev)=>{
     try{
       const payload = JSON.parse(reader.result);
       if (!payload.setup) throw new Error('no setup');
+      {
+        const inc = payload.setup;
+        const cur = activeVoyageIdentity();
+        if (!await askConfirm(
+          'Replace the ship and voyage setup with this file?\n\n' +
+          `The file holds the setup of: ${inc.vesselName || 'a vessel'}, voyage ${inc.voyageNumber || '—'} / ${normalizeCondition(inc.shipCondition) || '—'}.\n` +
+          `On screen now: ${state.setup.vesselName || 'this vessel'}, voyage ${cur.vn || '—'} / ${cur.cond || '—'}.\n\n` +
+          'What will happen:\n' +
+          '1. The current leg is saved to the Voyage Library first (when it has a voyage number).\n' +
+          '2. Engine data, flowmeters, tank names, opening ROB, defaults and voyage details are replaced by the file\'s.\n' +
+          '3. Log entries and receipts are not changed.', 'Replace setup')){ ev.target.value = ''; return; }
+        if (cur.vn && (state.entries || []).length) await archiveActiveVoyageLeg();
+      }
       state.setup = migrateSetup(payload.setup);
       // entries and receipts are left untouched
       await saveSetup();
@@ -42329,7 +42409,7 @@ function askText(opts){
     guarded.__orbGuard = true;
     window.switchTab = guarded;
   }
-  document.addEventListener('click', (ev) => {
+  document.addEventListener('click', async (ev) => {
     const save = ev.target.closest && ev.target.closest('[data-orb-save-setup]');
     if (save && save.id !== 'btnOrbSaveSetup'){
       ev.preventDefault();
@@ -42339,6 +42419,7 @@ function askText(opts){
     const discard = ev.target.closest && ev.target.closest('[data-orb-discard]');
     if (discard){
       ev.preventDefault();
+      if (!await askConfirm('Discard this e-ORB entry?\n\nEverything entered in the guided entry is thrown away. Nothing is added to the oil record book. Entries already saved are not changed.', 'Discard entry')) return;
       orbDiscardEntry();
       return;
     }
