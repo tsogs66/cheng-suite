@@ -138,6 +138,24 @@ window.ChengProModules.vessel = {
       </div>
     `;
 
+    /* Leaving this page with typing that was not saved asks first (js/dirty-guard.js). */
+    if (window.ChengDirty) {
+      const watch = ChengDirty.watch(() => root.querySelector('#vesselForm'), { label: 'the vessel details' });
+      watch.rebase();
+      root._vesselWatch = watch;
+      ChengDirty.register('vessel', {
+        label: 'the vessel details',
+        isDirty: () => watch.isDirty(),
+        save: async () => {
+          const btn = root.querySelector('#saveVessel');
+          if (!btn) return false;
+          btn.click();
+          for (let i = 0; i < 40; i++) { await new Promise((r) => setTimeout(r, 100)); if (!watch.isDirty()) return true; }
+          return !watch.isDirty();
+        },
+      });
+    }
+
     if (window.ChengProFillVesselSelect) await window.ChengProFillVesselSelect();
 
     await renderFleet(root.querySelector('#fleetTable tbody'));
@@ -229,12 +247,14 @@ window.ChengProModules.vessel = {
             method: 'PUT', body: JSON.stringify(data),
           });
           toast('Vessel saved');
+          if (root._vesselWatch) root._vesselWatch.rebase();
         } else {
           saved = await ChengPro.api.fetch('/api/shell/vessels', {
             method: 'POST', body: JSON.stringify(data),
           });
           await ChengPro.vessel.setActive(saved.id);
           toast('Vessel created');
+          if (root._vesselWatch) root._vesselWatch.rebase();
           root._forceNew = false;
         }
         if (window.ChengProVoyageBridge && saved) {

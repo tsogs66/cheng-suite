@@ -29,7 +29,8 @@ window.ChengProAboutGuide = (function () {
         'Open License. If the Android app asks for a server, enter the ship ChEng AIO address (usually http://the-server:8080), then Save server URL and Test connection.',
         'Enter the email and the key from the office, then Activate this device.',
         'Open Fleet Register. Type the ship name and IMO, then Create vessel. That ship becomes the active vessel. The bar above Voyage or Tanks shows its name.',
-        'Open Voyage or Tanks from the menu. They use the license and the ship you just set. You do not activate again inside them.'
+        'Open Voyage or Tanks from the menu. They use the license and the ship you just set. You do not activate again inside them.',
+        'Unsaved typing: if you leave a form that holds typing the program would lose (Fleet Register, a note, Voyage Setup, Add Tank, the calibration table, an e-ORB entry), it asks first. Stay here keeps you on the page; Save and leave saves it; Leave without saving drops it. Pages with nothing typed never ask, and a Log Entry in progress is kept as a draft.'
       ],
       buttons: [
         'License — the seat for this phone or this PC',
