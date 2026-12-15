@@ -27,7 +27,7 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
     const f = p.frames().find((x) => /voyage/i.test(x.url()) && x !== p.mainFrame());
     for (let i = 0; i < 60; i++) { if (await f.evaluate(() => typeof esUpdateStale === 'function' && !!document.getElementById('esStale'))) break; await p.waitForTimeout(500); }
     // an entry on screen with its summary open (steps 2 to 4 show the saved watch)
-    const ready = await f.evaluate(async () => {
+    const openEntry = () => f.evaluate(async () => {
       state.setup.voyageNumber = state.setup.voyageNumber || 'N1';
       const e = normalizeEntry({ id: 'qa-note-1', datetime: '2026-07-01T12:00', operation: 'NOON - AT SEA', vesselId: state.activeVesselId, me: { meter: 1000, type: 'HFO', sg: 0.98 }, ge: { meter: 500, type: 'MDO/MGO', sg: 0.87 }, blr: { meter: 200, type: 'MDO/MGO', sg: 0.87 } });
       state.entries = [e];
@@ -38,6 +38,9 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
       await new Promise((r) => setTimeout(r, 700));
       return { editing: !!editingId, open: esSummaryOpen(), step: esStep };
     });
+    // the demo vessel can finish loading in the background a moment later and redraw the page: ask again until the entry stays open
+    let ready = await openEntry();
+    for (let i = 0; i < 6 && !(ready.editing && ready.open && ready.step === 2); i++) { await p.waitForTimeout(1500); ready = await openEntry(); }
     ck('an entry is open on step 2', ready.editing && ready.open && ready.step === 2, ready);
     const shown = () => f.evaluate(() => { esUpdateStale(); const el = document.getElementById('esStale'); return !!el && !el.hidden; });
     ck('nothing changed: the note is not shown', !(await shown()));
