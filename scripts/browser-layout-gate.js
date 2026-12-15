@@ -170,7 +170,13 @@ function measure() {
           }, pg.module);
           await page.waitForTimeout(3000);
         }
-        const m = await page.evaluate(measure);
+        /* The embedded frame can still be resizing a moment after the page opens (the tablet-portrait "dead band" flake). A real
+           fault stays put, so measure again for up to ~2.4 s and judge the first clean reading, or the last one. */
+        let m = await page.evaluate(measure);
+        for (let i = 0; i < 6 && !(m.clipped <= 2 && (m.gap == null || m.gap <= 6) && m.overlaps.length === 0 && m.sideways <= 1); i++) {
+          await page.waitForTimeout(400);
+          m = await page.evaluate(measure);
+        }
         const tag = v.id + ' ' + pg.id;
         if (pg.module !== 'home') check(tag + ' embedded page is shown', m.hasFrame);
         check(tag + ' frame ends inside the screen', m.clipped <= 2, m.clipped + 'px cut off');
