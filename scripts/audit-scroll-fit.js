@@ -103,9 +103,13 @@ function measure() {
           const bottomsAfter = [];
           for (let i = 0; i < 14; i++) {
             if (v.touch) {
-              await p.evaluate(([cx, cy]) => { /* a swipe up as a real touch sequence */ }, [x, y]);
+              /* a swipe up as a real touch sequence (the same one the scroll-gate test uses) */
               const cdp = await ctx.newCDPSession(p);
-              await cdp.send('Input.synthesizeScrollGesture', { x, y, yDistance: -Math.round(v.h * 0.6), speed: 1800, gestureSourceType: 'touch' });
+              await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+              const dy = -Math.round(v.h * 0.6);
+              await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
+              for (let st = 1; st <= 8; st++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + dy * (st / 8), id: 1 }] });
+              await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
               await cdp.detach();
             } else {
               await p.mouse.move(x, y); await p.mouse.wheel(0, Math.round(v.h * 0.6));
