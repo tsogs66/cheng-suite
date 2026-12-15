@@ -22694,11 +22694,17 @@ function printDocumentCss(){
 /* Reading size on paper: body text at least 8 pt (10.7 px), small labels at least 7 pt (9.4 px). Sizes in the sheet rules below those are raised;
    larger ones stay as they are. The fit steps then work from these sizes. */
 function printReadableCss(css){
-  return String(css).replace(/font-size:\s*([\d.]+)px/g, (m, v)=>{
-    const n = parseFloat(v);
-    if (n >= 11) return m;
-    if (n >= 10) return 'font-size:10.7px';
-    return 'font-size:9.4px';
+  /* labels, units, notes, footers and credits may be 7 pt; everything else (cells, values, headings, text) is at least 8 pt */
+  const smallKind = /lbl|label|foot|unit|note|credit|byline|stamp|badge|subtitle|legal|dept|hint|copy|small|caption|sign-role|sign-name/i;
+  return String(css).replace(/([^{}]+)\{([^{}]*)\}/g, (all, sel, body)=>{
+    const small = smallKind.test(sel) && !/row-lbl|row-val/.test(sel);
+    const out = body.replace(/font-size:\s*([\d.]+)px/g, (m, v)=>{
+      const n = parseFloat(v);
+      if (n >= 11) return m;
+      if (small) return 'font-size:' + Math.max(n, 9.4) + 'px';
+      return 'font-size:' + Math.max(n, 10.7) + 'px';
+    });
+    return sel + '{' + out + '}';
   });
 }
 
