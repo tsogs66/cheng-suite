@@ -46,7 +46,7 @@ function measure() {
       if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position === 'fixed' || cs.position === 'sticky') continue;
       if (el.closest('[hidden], [aria-hidden="true"], #menuSearchResults, .toast, #toast, .loading-splash, [data-dirty-dialog], .aio-background-save')) continue;
       /* the body of a closed <details> is not shown */
-      { const d = el.closest('details'); if (d && !d.open && !el.closest('summary') && el.parentElement && d.contains(el) && !(d === el)) continue; }
+      { let hid = false; for (let d = el.parentElement && el.parentElement.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) { if (!d.open && !(el.closest('summary') && el.closest('summary').parentElement === d)) { hid = true; break; } } if (hid) continue; }
       if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'IFRAME') {
         if (el.tagName === 'IFRAME' && depth < 2) { try { const r = el.getBoundingClientRect(); walk(el.contentDocument, ox + r.left, oy + r.top, depth + 1, null); } catch (e) { /* cross origin */ } }
         continue;
