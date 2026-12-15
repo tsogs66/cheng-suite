@@ -47,8 +47,11 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
     await f.evaluate(() => { esStep = 2; esRender(); });
     ck('…and it stays away after the screen is redrawn', !(await shown()));
     // now the person edits step 1
-    await f.evaluate(() => esSetStep(1, { quiet: true })); await p.waitForTimeout(700);
-    const sel = await f.evaluate(() => { const vis = (n) => n.offsetWidth > 0 && n.offsetHeight > 0; const el = [...document.querySelectorAll('#logEntryFormPanel input[type="number"]:not([readonly]):not([disabled])')].find(vis); el.id = el.id || 'qa-edit'; return '#' + el.id; });
+    let sel = null;
+    for (let i = 0; i < 20 && !sel; i++) {
+      await f.evaluate(() => { if (esStep !== 1) esSetStep(1, { quiet: true }); }); await p.waitForTimeout(500);
+      sel = await f.evaluate(() => { const vis = (n) => n.offsetWidth > 0 && n.offsetHeight > 0; const el = [...document.querySelectorAll('#logEntryFormPanel input[type="number"]:not([readonly]):not([disabled])')].find(vis); if (!el) return null; el.id = el.id || 'qa-edit'; return '#' + el.id; });
+    }
     await f.click(sel); await p.keyboard.type('7');
     await f.evaluate(() => esSetStep(2, { quiet: true }));
     ck('the person changed step 1: the note appears', await shown());
