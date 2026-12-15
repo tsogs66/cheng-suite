@@ -288,7 +288,7 @@ window.ChengProAboutGuide = (function () {
         'e-ORB — the oil record book, when the license includes it. The AIO menu opens the same book.',
         'Setup — sync, database backup, deleted-entry backup, and export of the active leg. In the AIO Backup page these jobs are also gathered in one place.',
         'Voyage Setup — voyage number, ballast or laden, ports, distance, and opening ROB.',
-        'Vessel Data — the voyage library: save the current leg, or load an older leg. Ship-detail panels here are hidden in ChEng AIO because Fleet Register owns them.'
+        'Voyage Setup (Legs tab) — the voyage library: save the current leg, or load an older leg. Ship-detail panels here are hidden in ChEng AIO because Fleet Register owns them.'
       ],
       buttons: [
         '‹ Dashboard — leave Voyage and return to the AIO home without closing the log'
@@ -306,12 +306,12 @@ window.ChengProAboutGuide = (function () {
         'Type Voyage No., choose B or L, set the initial date and time, the time zone, departure, arrival, and distance.',
         'Enter opening ROB only when the log for this leg is still empty. Once entries exist, those fields show the live ROB and are not a second opening.',
         'Press Update Voyage Details.',
-        'On Vessel Data, press Save Current Leg to Library so this leg is kept even if you later load another one.'
+        'On Voyage Setup (Legs tab), press Save Current Leg to Library so this leg is kept even if you later load another one.'
       ],
       buttons: [
         'Update Voyage Details — writes the voyage number, condition, ports, and opening figures into the working leg',
         'Create New Voyage… — starts another voyage. It asks before it replaces the working set. Save the current leg first',
-        'Save Types & Opening ROB — on Vessel Data, stores the fuel, lube, and fresh-water names and the opening quantities'
+        'Save Types & Opening ROB — on Fuel & Machinery Setup, stores the fuel, lube, and fresh-water names and the opening quantities'
       ],
       undo: [
         'If you saved the wrong voyage number and you have not logged watches yet, type the right number and press Update Voyage Details again.',
@@ -373,10 +373,10 @@ window.ChengProAboutGuide = (function () {
     {
       group: 'Voyage Chief',
       q: 'How do I save this voyage into the library, and how do I open an older one?',
-      purpose: 'The library on Vessel Data holds each voyage number as a B leg and an L leg. The log on screen is only the active leg. Saving copies the working leg into the library on this device, including photos and documents, in small pieces so a large leg does not close the app.',
+      purpose: 'The library on Voyage Setup (Legs tab) holds each voyage number as a B leg and an L leg. The log on screen is only the active leg. Saving copies the working leg into the library on this device, including photos and documents, in small pieces so a large leg does not close the app.',
       steps: [
         'Confirm the voyage number and B or L on Voyage Setup, and press Update Voyage Details if you changed them.',
-        'Open Vessel Data.',
+        'Open Voyage Setup (Legs tab).',
         'Press Save Current Leg to Library. The list gains that voyage number, with the entry count under B or L.',
         'To open an older leg, choose it in Voyage No. (library), choose the condition, and press Load Selected Leg. You can also press the row in the list.',
         'If the leg on screen is not in the library yet, the program asks you to save it, discard it, or cancel before it loads the other one.'
@@ -440,11 +440,11 @@ window.ChengProAboutGuide = (function () {
     {
       group: 'Fix a voyage mistake',
       q: 'Recalculate changed the voyage and the figures look wrong.',
-      purpose: 'Recalculate from opening meters & ROB rebuilds every log entry from the opening meters and the opening ROB on Vessel Data. Recalculate Averages only rebuilds the summary totals. Both can be undone immediately.',
+      purpose: 'Recalculate from opening meters & ROB rebuilds every log entry from the opening meters and the opening ROB on Fuel & Machinery Setup. Recalculate Averages only rebuilds the summary totals. Both can be undone immediately.',
       steps: [
         'If you just pressed Recalculate Averages on the summary, press Undo Recalculate. The same button appears at the top of the summary.',
         'If you just rebuilt from opening meters, press the Undo Recalculate that appeared for that action.',
-        'If the undo button is already gone, load the library copy of this leg from Vessel Data, if you saved the leg before the recalculate. That replaces the working log with the library copy.'
+        'If the undo button is already gone, load the library copy of this leg from Voyage Setup (Legs tab), if you saved the leg before the recalculate. That replaces the working log with the library copy.'
       ],
       buttons: [
         'Recalculate from opening meters & ROB — rebuilds the whole leg from the opening figures. Use it when the chain is wrong, not for a single typo',
@@ -461,7 +461,7 @@ window.ChengProAboutGuide = (function () {
       q: 'I loaded another leg, or I started a new voyage, and I want the previous one back.',
       purpose: 'The screen holds one working leg. The library holds the saved legs. Loading and New Voyage change what is on screen. They do not erase a leg that was already saved.',
       steps: [
-        'Open Vessel Data and read the library. If the voyage number is listed, select it and press Load Selected Leg.',
+        'Open Voyage Setup (Legs tab) and read the library. If the voyage number is listed, select it and press Load Selected Leg.',
         'When asked, save the leg now on screen if it is worth keeping, or discard it if it was only a mistaken start.',
         'Press cancel on that question if you are unsure. You stay on the current leg.'
       ],
@@ -769,7 +769,7 @@ window.ChengProAboutGuide = (function () {
         'Create or activate the same ship (same IMO) under Fleet Register.',
         'Open Backup & Sync and Merge entire program from the file if the new device should keep anything already on it, or Restore if the new device should become a copy of yours.',
         'Open Voyage and confirm the latest leg. Open Tanks and confirm the latest readings and the latest sounding report.',
-        'On Voyage → Vessel Data, Save Current Leg to Library on the machine that will stay in use.'
+        'On Voyage Setup → Legs, Save Current Leg to Library on the machine that will stay in use.'
       ],
       buttons: [
         'Export entire program — the file you hand over',
