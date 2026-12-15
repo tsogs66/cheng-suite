@@ -33,14 +33,14 @@ async function checkAioAppUpdate() {
   if (status) status.textContent = 'Checking GitHub for the latest ChEng AIO release…';
   if (link) link.style.display = 'none';
   try {
-    const res = await fetch('https://api.github.com/repos/tsogs66/Cheng-Pro/releases/latest', {
+    const res = await fetch('https://api.github.com/repos/tsogs66/cheng-suite/releases/latest', {
       headers: { Accept: 'application/vnd.github+json' },
       cache: 'no-store',
     });
     if (!res.ok) throw new Error('GitHub returned HTTP ' + res.status);
     const data = await res.json();
     const tag = String(data.tag_name || '').replace(/^v/i, '');
-    const url = data.html_url || 'https://github.com/tsogs66/Cheng-Pro/releases/latest';
+    const url = data.html_url || 'https://github.com/tsogs66/cheng-suite/releases/latest';
     const apk = Array.isArray(data.assets)
       ? data.assets.find((a) => /\.apk$/i.test(a.name || ''))
       : null;
@@ -69,7 +69,7 @@ async function checkAioAppUpdate() {
         '). Open GitHub releases when you have internet.';
     }
     if (link) {
-      link.href = 'https://github.com/tsogs66/Cheng-Pro/releases/latest';
+      link.href = 'https://github.com/tsogs66/cheng-suite/releases/latest';
       link.textContent = 'Open latest release';
       link.style.display = 'inline';
     }
@@ -91,7 +91,7 @@ window.ChengProModules.about = {
         <p class="home-meta">ts0gs · Marvin C. Endozo · v${ver}</p>
         <div class="form-actions" style="margin-top:14px;">
           <button type="button" class="btn primary" id="btnCheckAioUpdate">Check for latest release</button>
-          <a class="btn" id="about-update-link" href="https://github.com/tsogs66/Cheng-Pro/releases/latest" target="_blank" rel="noopener" style="display:none;">Open latest release</a>
+          <a class="btn" id="about-update-link" href="https://github.com/tsogs66/cheng-suite/releases/latest" target="_blank" rel="noopener" style="display:none;">Open latest release</a>
         </div>
         <p class="hint" id="about-update-status" role="status" aria-live="polite" style="margin-top:10px;"></p>
       </section>

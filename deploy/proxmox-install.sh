@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Cheng-Pro — install inside a Debian 12 LXC (run as root).
+# ChEng AIO (repo: tsogs66/cheng-suite) — install or update inside a Debian 12 LXC (run as root).
+# An install made from the old tsogs66/Cheng-Pro repo is switched to cheng-suite automatically on the next run.
 set -euo pipefail
 
 APP_DIR="${APP_DIR:-/opt/cheng-pro}"
 APP_USER="${APP_USER:-chengpro}"
 PORT="${PORT:-8080}"
-REPO_URL="${REPO_URL:-https://github.com/tsogs66/Cheng-Pro.git}"
+REPO_URL="${REPO_URL:-https://github.com/tsogs66/cheng-suite.git}"
 BRANCH="${BRANCH:-main}"
-INSTALL_URL="${INSTALL_URL:-https://raw.githubusercontent.com/tsogs66/Cheng-Pro/main/deploy/proxmox-install.sh}"
+INSTALL_URL="${INSTALL_URL:-https://raw.githubusercontent.com/tsogs66/cheng-suite/main/deploy/proxmox-install.sh}"
 
 export DEBIAN_FRONTEND=noninteractive
 
@@ -56,13 +57,18 @@ if [[ -d "$APP_DIR/.git" ]]; then
   # package-lock.json (e.g. after a version bump), which then makes `git pull`
   # abort with "local changes would be overwritten". Reset hard to origin and
   # keep vessel data (gitignored under data/).
+  CUR_REMOTE="$(git -C "$APP_DIR" remote get-url origin 2>/dev/null || true)"
+  if [[ "$CUR_REMOTE" != "$REPO_URL" ]]; then
+    log "Switching this install's source from ${CUR_REMOTE:-none} to $REPO_URL"
+    git -C "$APP_DIR" remote set-url origin "$REPO_URL"
+  fi
   git -C "$APP_DIR" fetch origin
   git -C "$APP_DIR" checkout "$BRANCH"
   git -C "$APP_DIR" reset --hard "origin/$BRANCH"
   # Drop stray untracked build junk only — never touch data/ or env files.
   git -C "$APP_DIR" clean -fd -e data -e 'data/**' -e node_modules -e 'node_modules/**'
 else
-  log "Cloning Cheng-Pro…"
+  log "Cloning ChEng AIO (cheng-suite)…"
   rm -rf "$APP_DIR"
   git clone --branch "$BRANCH" "$REPO_URL" "$APP_DIR"
 fi
