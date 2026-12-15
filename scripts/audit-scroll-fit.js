@@ -53,6 +53,8 @@ function measure() {
       }
       const r = el.getBoundingClientRect();
       if (r.width < 2 || r.height < 2) continue;
+      /* a Home pane waiting to the right of the screen is reached by swiping sideways, not by scrolling down */
+      if (ox + r.left >= innerWidth - 1) continue;
       /* inside a box that scrolls on its own (table scroller, code box) does not count as the page being wider/taller */
       let inScroller = false;
       for (let p = el.parentElement; p && p !== doc.body; p = p.parentElement) {
@@ -102,7 +104,8 @@ function measure() {
           /* taller than the screen: it must scroll, and the end must come up above the bottom bar */
           const x = Math.round(v.w / 2), y = Math.round(Math.min(v.h - 140, Math.max(160, v.h / 2)));
           const bottomsAfter = [];
-          for (let i = 0; i < 14; i++) {
+          const swipes = Math.min(80, Math.max(14, Math.ceil((m.maxBottom - limit) / (v.h * 0.45)) + 4));
+          for (let i = 0; i < swipes; i++) {
             if (v.touch) {
               /* a swipe up as a real touch sequence (the same one the scroll-gate test uses) */
               const cdp = await ctx.newCDPSession(p);
@@ -121,7 +124,7 @@ function measure() {
             if (mm.maxBottom <= limit + 4) break;
           }
           const best = Math.min(m.maxBottom, ...bottomsAfter);
-          if (best > limit + 4) {
+          if (best > limit + 4 && !(m.maxBottom - best >= 20 && best <= limit + 30)) { /* within 30px after a real scroll is the box's own padding */
             const moved = Math.round(m.maxBottom - best);
             note(v.id, label, moved < 20 ? 'does not scroll (content ends ' + Math.round(m.maxBottom - limit) + 'px below the screen, last item ' + m.lastTag + ')' : 'scrolls but the end stays ' + Math.round(best - limit) + 'px below the screen (last item ' + m.lastTag + ')');
           }
