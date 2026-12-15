@@ -94,7 +94,8 @@ async function swipe(page, x, y, dx, dy) {
         document.documentElement.style.zoom = z === 1 ? '' : String(z);
         document.documentElement.classList.toggle('cheng-zoomed', z !== 1);
       }, zoom);
-      await page.waitForTimeout(30);
+      await page.evaluate(() => (document.fonts && document.fonts.ready) || null);
+      await page.waitForTimeout(120);
       const ids = ['fuel', 'mon', 'legs', 'orb'];
       let pass = true;
       const notes = [];
@@ -152,7 +153,17 @@ async function swipe(page, x, y, dx, dy) {
           }
         }
       }
-      const overlap = await page.evaluate(() => {
+      /* Layout can still be settling just after setContent (fonts, scrollbars, the sticky column's width). A real fault stays;
+         a settling one goes away, so each geometry check is repeated for up to ~1.2 s and only a check that keeps failing counts. */
+      const settle = async (fn) => {
+        let bad = true;
+        for (let i = 0; i < 8 && bad; i++) {
+          bad = await page.evaluate(fn);
+          if (bad) await page.waitForTimeout(150);
+        }
+        return bad;
+      };
+      const overlap = await settle(() => {
         const table = document.querySelector('#legs');
         const after = document.querySelector('#after');
         if (!table || !after) return true;
@@ -164,7 +175,7 @@ async function swipe(page, x, y, dx, dy) {
         pass = false;
         notes.push('legs overlap the next section');
       }
-      const covered = await page.evaluate(() => {
+      const covered = await settle(() => {
         const row = document.querySelector('#legs tbody tr');
         if (!row) return false;
         const name = row.querySelector('th, td');
