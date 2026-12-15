@@ -57,7 +57,7 @@ function measure() {
       let inScroller = false;
       for (let p = el.parentElement; p && p !== doc.body; p = p.parentElement) {
         const pc = win.getComputedStyle(p);
-        if ((pc.overflowX === 'auto' || pc.overflowX === 'scroll') && p.scrollWidth > p.clientWidth + 1 && p !== doc.documentElement) { inScroller = true; break; }
+        if ((pc.overflowX === 'auto' || pc.overflowX === 'scroll' || pc.overflowX === 'hidden' || pc.overflowX === 'clip') && p.scrollWidth > p.clientWidth + 1 && p !== doc.documentElement) { inScroller = true; break; }
       }
       const right = ox + r.right, bottom = oy + r.bottom;
       if (!inScroller && right > innerWidth + 2 && r.width < innerWidth * 2) out.sideways.push((el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : '')) + ' +' + Math.round(right - innerWidth));
