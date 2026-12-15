@@ -44,7 +44,7 @@ if (!chrome) {
   process.exit(1);
 }
 
-const ROB = ['LSFO', 'LSMGO', 'CYL HIGH', 'CYL LOW', 'ME SYS OIL', 'GE SYS OIL', 'TOTAL LUBES', 'FW TK 1', 'FW TK 2', 'TOTAL WATER'];
+const ROB = ['LSFO', 'LSMGO', 'ME SYS OIL', 'GE SYS OIL', 'CYL HIGH', 'CYL LOW', 'TOTAL LUBES', 'FW TK 1', 'FW TK 2', 'TOTAL WATER'];
 
 function fuelTable(port) {
   if (port) {
