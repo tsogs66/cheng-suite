@@ -3096,7 +3096,8 @@
   .pr-sheet.pr-sheet-noon .pr-row,
   .pr-sheet.pr-sheet-report .pr-row{ padding:0.25mm 0; }
   .pr-sheet.pr-sheet-noon .pr-remarks,
-  .pr-sheet.pr-sheet-report .pr-remarks{
+  .pr-sheet.pr-sheet-report .cp-pg-tag{ font-size:9pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#556; margin:2px 0 6px; }
+.pr-remarks{
     margin:1mm 0; min-height:4mm; max-height:10mm; padding:1mm;
   }
   .pr-doc-header{
@@ -18383,6 +18384,20 @@ function mountBunkerPlan(){
         endPrintHold();
         throw err;
       }
+    },
+    /* One A4 sheet per voyage leg (text stays at reading size), the combined totals on the last sheet, the route map after it. */
+    printPages(pages, plan, extra){
+      beginPrintHold();
+      try {
+        const sheets = pages.map(h=>`<div class="pr-sheet pr-bunker-sheet">${h}</div>`);
+        if (extra && extra.mapHtml){
+          sheets.push(`<div class="pr-sheet pr-bunker-sheet">${printDocHeader({ title: 'Route Map', subtitle: 'Consumption plan routes', badge: (plan && plan.voyageNo) || '' })}${extra.mapHtml}${printSignatory()}</div>`);
+        }
+        printPortraitPages(sheets);
+      } catch (err) {
+        endPrintHold();
+        throw err;
+      }
     }
   });
 }
@@ -22671,9 +22686,20 @@ function printDocumentCss(){
     const text = tags[i].textContent || '';
     const start = text.indexOf('.pr-page{');
     const end = text.indexOf(endMarker);
-    if (start >= 0 && end > start) return text.slice(start, end + endMarker.length);
+    if (start >= 0 && end > start) return printReadableCss(text.slice(start, end + endMarker.length));
   }
   return '';
+}
+
+/* Reading size on paper: body text at least 8 pt (10.7 px), small labels at least 7 pt (9.4 px). Sizes in the sheet rules below those are raised;
+   larger ones stay as they are. The fit steps then work from these sizes. */
+function printReadableCss(css){
+  return String(css).replace(/font-size:\s*([\d.]+)px/g, (m, v)=>{
+    const n = parseFloat(v);
+    if (n >= 11) return m;
+    if (n >= 10) return 'font-size:10.7px';
+    return 'font-size:9.4px';
+  });
 }
 
 function sizePrintTables(root){
