@@ -6703,3 +6703,71 @@ window.addEventListener('message', (ev) => {
   if (!msg || msg.type !== 'chengaio-show-page' || !msg.page) return;
   try { navigate(String(msg.page)); } catch (_) { /* ignore */ }
 });
+
+/* ---------- Unsaved edits (answers the suite shell's question before it leaves this page) ----------
+   Only forms that are kept by a Save button: Add Tank and the calibration table. Soundings and the rest are kept by the
+   program itself (flushUnsavedTankWork), so they never ask. See apps/web/js/dirty-guard.js. */
+(function installDirtyFrame() {
+  if (!window.parent || window.parent === window || window.__chengDirtyFrame) return;
+  window.__chengDirtyFrame = true;
+  let base = null;
+  let stamp = '';
+  const ident = () => [STATE.activeVesselId, STATE.route && STATE.route.page, STATE.route && STATE.route.tankId].join('|');
+  const area = () => {
+    const m = document.getElementById('main');
+    if (!m) return null;
+    if (m.querySelector('#btn-add-tank')) return { m, label: 'the Add Tank form', btn: '#btn-add-tank' };
+    if (m.querySelector('#btn-save-calib')) return { m, label: 'the calibration table', btn: '#btn-save-calib' };
+    return null;
+  };
+  const snap = (m) => {
+    const o = {};
+    [...m.querySelectorAll('input, select, textarea')].forEach((el, i) => {
+      const t = (el.type || '').toLowerCase();
+      if (t === 'file' || t === 'button' || t === 'submit' || t === 'hidden') return;
+      o[(el.id || el.name || '#') + '|' + i] = (t === 'checkbox' || t === 'radio') ? (el.checked ? '1' : '0') : String(el.value == null ? '' : el.value);
+    });
+    return o;
+  };
+  const arm = (ev) => {
+    if (ev && ev.isTrusted === false) return;
+    const a = area();
+    if (a && base == null) { base = snap(a.m); stamp = ident(); }
+  };
+  ['focusin', 'input', 'change'].forEach((t) => document.addEventListener(t, arm, true));
+  /* A real tap on Save: what is on screen is now the saved state. */
+  document.addEventListener('click', (ev) => {
+    if (ev.isTrusted === false) return;
+    const a = area();
+    if (a && ev.target && ev.target.closest && ev.target.closest(a.btn)) base = null;
+  }, true);
+  const dirty = () => {
+    const a = area();
+    if (!a || base == null || stamp !== ident()) { if (!a || stamp !== ident()) base = null; return null; }
+    const now = snap(a.m);
+    for (const k in now) if (base[k] !== now[k]) return a;
+    return null;
+  };
+  window.addEventListener('message', (ev) => {
+    const d = ev && ev.data;
+    if (!d || typeof d !== 'object') return;
+    const reply = (o) => { try { ev.source.postMessage(Object.assign({ nonce: d.nonce || '' }, o), '*'); } catch (e) { /* gone */ } };
+    if (d.type === 'chengaio-dirty-query') {
+      const a = dirty();
+      reply({ type: 'chengaio-dirty-reply', dirty: !!a, label: a ? a.label : '', canSave: !!a });
+    } else if (d.type === 'chengaio-dirty-save') {
+      (async () => {
+        const a = dirty();
+        if (!a) return true;
+        const btn = a.m.querySelector(a.btn);
+        if (!btn) return true;
+        btn.click();
+        for (let i = 0; i < 30; i++) {
+          await new Promise((r) => setTimeout(r, 100));
+          if (!dirty()) return true;
+        }
+        return false;
+      })().then((ok) => reply({ type: 'chengaio-dirty-saved', ok })).catch(() => reply({ type: 'chengaio-dirty-saved', ok: false }));
+    }
+  });
+})();

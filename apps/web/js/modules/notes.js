@@ -202,6 +202,26 @@ window.ChengProModules = window.ChengProModules || {};
       }).join('');
     }
 
+    /* Leaving Notes with a note typed but not saved asks first (js/dirty-guard.js). */
+    if (window.ChengDirty) {
+      const watch = ChengDirty.watch(() => host.querySelector('#noteForm'), { label: 'the note you are writing' });
+      watch.rebase();
+      host._noteWatch = watch;
+      ChengDirty.register('notes', {
+        label: 'the note you are writing',
+        isDirty: () => watch.isDirty() && !!((host.querySelector('#noteTitle') || {}).value || (host.querySelector('#noteBody') || {}).value),
+        save: async () => {
+          const f = host.querySelector('#noteForm');
+          if (!f) return false;
+          const filled = !!(host.querySelector('#noteTitle').value.trim() || host.querySelector('#noteBody').value.trim());
+          if (!filled) return false;
+          if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true }));
+          await new Promise((r) => setTimeout(r, 150));
+          return true;
+        },
+      });
+    }
+
     host.querySelector('#noteForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const title = host.querySelector('#noteTitle').value.trim();

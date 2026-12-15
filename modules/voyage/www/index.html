@@ -13891,6 +13891,7 @@ async function saveFuelTypeManagement(){
   readFuelTypeManagementFromDom();
   ensureTankStores();
   await saveSetup();
+  window.__voyageSetupDirtyReset && window.__voyageSetupDirtyReset();
   render();
   alert('Fuel, lube oil, and fresh water types & Opening ROB saved.');
 }
@@ -23890,6 +23891,7 @@ async function saveVoyageDetails(){
     document.querySelectorAll('[data-setup-fw-rob]').forEach(inp=> state.setup.robLube[inp.dataset.setupFwRob] = parseFwM3Field(inp.value)||0);
   }
   await saveSetup();
+  window.__voyageSetupDirtyReset && window.__voyageSetupDirtyReset();
   await saveVesselRegistry();
   render();
   alert('Voyage Details saved.');
@@ -24371,6 +24373,7 @@ async function saveSetupFromForm(opts){
   }
 
   await saveSetup();
+  window.__voyageSetupDirtyReset && window.__voyageSetupDirtyReset();
   await saveVesselRegistry();
   applyEntryDefaults();
   render();
@@ -42685,5 +42688,67 @@ window.chengGoTop = function(){
 <link rel="stylesheet" href="/css/station-pages.css">
 <script src="noon-steps.js"></script>
 <script src="step-back.js"></script>
+<script>
+/* Unsaved edits (js/dirty-guard.js in the suite shell asks before the page is left). This page answers the shell's question.
+   Voyage Setup and the Vessel Data forms are only kept when Update / Save is pressed, so typing there is lost on leaving;
+   the Log Entry and the e-ORB entry are different: the Log Entry is kept as a draft by the program (esFlushMirror), and the
+   e-ORB entry has its own leave question. Only the first two are asked about here, the e-ORB one when it holds an entry. */
+(function(){
+  if (!window.parent || window.parent === window) return;
+  var PAGES = [['page-voyagesetup', 'Voyage Setup'], ['page-setup', 'Fuel & Machinery Setup']];
+  var base = null, stamp = '';
+  function fields(pageId){
+    var root = document.getElementById(pageId), out = [];
+    if (!root) return out;
+    [].forEach.call(root.querySelectorAll('input, select, textarea'), function(el){
+      var t = (el.type || '').toLowerCase();
+      if (t === 'file' || t === 'button' || t === 'submit' || t === 'hidden') return;
+      out.push(el);
+    });
+    return out;
+  }
+  function val(el){ var t = (el.type || '').toLowerCase(); return (t === 'checkbox' || t === 'radio') ? (el.checked ? '1' : '0') : String(el.value == null ? '' : el.value); }
+  function snap(){ var o = {}; PAGES.forEach(function(p){ fields(p[0]).forEach(function(el, i){ o[p[0] + '|' + (el.id || el.name || '#') + '|' + i] = val(el); }); }); return o; }
+  function identity(){ try { return String(state.activeVesselId || '') + '|' + String((state.setup && state.setup.voyageNumber) || '') + '|' + String((state.setup && state.setup.shipCondition) || ''); } catch (e) { return ''; } }
+  /* The first real keystroke (not a script filling the form) remembers what the forms held a moment before. */
+  function arm(ev){ if (ev && ev.isTrusted === false) return; if (base == null) { base = snap(); stamp = identity(); } }
+  ['focusin', 'input', 'change'].forEach(function(t){ PAGES.forEach(function(p){ var r = document.getElementById(p[0]); if (r) r.addEventListener(t, arm, true); }); });
+  window.__voyageSetupDirtyReset = function(){ base = null; stamp = ''; };
+  function setupDirty(){
+    if (base == null || stamp !== identity()) { base = null; return null; }
+    var now = snap(), hit = null;
+    PAGES.forEach(function(p){ if (hit) return; for (var k in now) { if (k.indexOf(p[0] + '|') === 0 && base[k] !== now[k]) { hit = p; return; } } });
+    return hit;
+  }
+  function orbDirty(){ try { return !!(window.orbEntryNeedsGuard && window.orbEntryNeedsGuard()); } catch (e) { return false; } }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  window.addEventListener('message', function(ev){
+    var d = ev && ev.data; if (!d || typeof d !== 'object') return;
+    var reply = function(o){ try { ev.source.postMessage(Object.assign({ nonce: d.nonce || '' }, o), '*'); } catch (e) {} };
+    if (d.type === 'chengaio-dirty-query'){
+      var hit = setupDirty();
+      if (hit) return reply({ type: 'chengaio-dirty-reply', dirty: true, label: 'the ' + hit[1] + ' form', canSave: true });
+      if (orbDirty()) return reply({ type: 'chengaio-dirty-reply', dirty: true, label: 'the e-ORB entry', canSave: true });
+      return reply({ type: 'chengaio-dirty-reply', dirty: false });
+    }
+    if (d.type === 'chengaio-dirty-save'){
+      (async function(){
+        var hit = setupDirty();
+        if (hit && hit[0] === 'page-voyagesetup') { await saveVoyageDetails(); return true; }
+        if (hit) { await saveFuelTypeManagement(); await saveSetupFromForm({ silent: true }); return true; }
+        if (orbDirty()) {
+          var weekly = document.getElementById('orbWeeklyWizard');
+          var btn = weekly && weekly.style.display !== 'none' ? document.getElementById('btnOrbSaveWeekly') : document.getElementById('btnOrbSaveEntry');
+          if (!btn) return false;
+          btn.click();
+          for (var i = 0; i < 40; i++) { await wait(100); if (!orbDirty()) return true; }
+          return !orbDirty();
+        }
+        return true;
+      })().then(function(ok){ reply({ type: 'chengaio-dirty-saved', ok: ok !== false }); }).catch(function(){ reply({ type: 'chengaio-dirty-saved', ok: false }); });
+    }
+  });
+})();
+</script>
 </body>
 </html>

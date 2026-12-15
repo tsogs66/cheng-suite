@@ -403,6 +403,20 @@
   }
 
   let settledPage = '';
+  /* The page being left may hold typing that would be lost. Ask before a person-driven move to another program or page.
+     (Moves the program makes itself, and the same page again, never ask.) */
+  function liveEmbedFrame() {
+    return document.querySelector('.aio-embed-wrap:not(.aio-background-save) iframe.aio-embed-frame');
+  }
+  async function leaveOk(nextModule, nextPage) {
+    if (!window.ChengDirty) return true;
+    const moving = nextModule !== current || (nextPage && nextPage !== currentPage);
+    if (!moving) return true;
+    try {
+      return await ChengDirty.confirmLeave({ module: current, frame: isSoftEmbedModule(current) ? liveEmbedFrame() : null });
+    } catch (e) { return true; }
+  }
+
   async function navigate(module, opts) {
     stepFrame = null;
     /* A vessel load owns the page until its records are open. */
@@ -873,20 +887,26 @@
         return;
       }
       const page = el.dataset.page || '';
-      navigate(el.dataset.module, {
-        force: !!page,
-        page: page,
-        touch: el.dataset.touch || undefined,
+      leaveOk(el.dataset.module, page).then((ok) => {
+        if (!ok) return;
+        navigate(el.dataset.module, {
+          force: !!page,
+          page: page,
+          touch: el.dataset.touch || undefined,
+        });
       });
     });
   });
   document.querySelectorAll('#bnMoreSheet .bn-more-item').forEach((el) => {
     el.addEventListener('click', () => {
       const page = el.dataset.page || '';
-      navigate(el.dataset.module, {
-        force: !!page,
-        page: page,
-        touch: el.dataset.touch || 'more',
+      leaveOk(el.dataset.module, page).then((ok) => {
+        if (!ok) return;
+        navigate(el.dataset.module, {
+          force: !!page,
+          page: page,
+          touch: el.dataset.touch || 'more',
+        });
       });
     });
   });
@@ -913,14 +933,14 @@
   navFab?.addEventListener('click', toggleNavMenu);
   backdrop.addEventListener('click', closeSidebar);
 
-  document.getElementById('brandHome')?.addEventListener('click', () => navigate('home'));
+  document.getElementById('brandHome')?.addEventListener('click', () => leaveOk('home').then((ok) => { if (ok) navigate('home'); }));
   document.getElementById('brandHome')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      navigate('home');
+      leaveOk('home').then((ok) => { if (ok) navigate('home'); });
     }
   });
-  document.getElementById('aioHomeFab')?.addEventListener('click', () => navigate('home'));
+  document.getElementById('aioHomeFab')?.addEventListener('click', () => leaveOk('home').then((ok) => { if (ok) navigate('home'); }));
 
   function conditionWord(cond) {
     return String(cond || '').toUpperCase() === 'L' ? 'laden' : 'ballast';
@@ -1192,11 +1212,17 @@
 
   window.addEventListener('chengpro:navigate', (e) => {
     const d = e && e.detail;
-    if (d && typeof d === 'object' && d.module) {
-      navigate(String(d.module), { force: !!d.force });
-    } else {
-      navigate(d);
-    }
+    const target = d && typeof d === 'object' && d.module ? String(d.module) : d;
+    /* A module's own "go to" links are person-driven; a forced refresh of the same page is not. */
+    const guard = d && typeof d === 'object' && d.force && String(d.module) === current ? Promise.resolve(true) : leaveOk(target);
+    guard.then((ok) => {
+      if (!ok) return;
+      if (d && typeof d === 'object' && d.module) {
+        navigate(String(d.module), { force: !!d.force });
+      } else {
+        navigate(d);
+      }
+    });
   });
   /* Tank / Voyage embeds postMessage when MAIN MENU (etc.) needs the AIO shell. */
   window.addEventListener('message', (e) => {
