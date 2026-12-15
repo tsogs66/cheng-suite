@@ -4224,10 +4224,10 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         <div class="hint">Max Digits sets each meter's rollover point (rollover = 10^digits) — used for rollover-safe consumption calc if a flowmeter counter resets. Setup Type is the same Flowmeter Arrangement used on the Log Entry form. Changing meters on a saved log entry and saving again recalculates that watch and every later watch.</div>
         <div class="btn-row" style="margin-top:10px;">
           <button type="button" class="primary small" id="btnLoadMetersFromLastEntry">Use last log entry as next-report reference</button>
-          <button type="button" class="ghost small" id="btnRecalcFromOpeningMeters" title="Rebuild every log entry from Vessel Data opening flowmeters and Opening ROB">Recalculate from opening meters &amp; ROB</button>
+          <button type="button" class="ghost small" id="btnRecalcFromOpeningMeters" title="Rebuild every log entry from Fuel & Machinery Setup opening flowmeters and Opening ROB">Recalculate from opening meters &amp; ROB</button>
         </div>
         <div class="hint">Copies the latest log entry’s flowmeters, rev counter, and ROB into these Setup fields and the carryover reference used for the next watch — without clearing the voyage log. Use this after restoring data or when the opening meters no longer match what is on the counters.</div>
-        <div class="hint"><strong>Recalculate from opening meters &amp; ROB</strong> re-derives consumption for every watch from the Vessel Data opening flowmeters / counters and Opening ROB (same baseline the voyage started from). Manual consumption overrides are cleared. Sync is not started — use Sync Now if you want to upload afterward.</div>
+        <div class="hint"><strong>Recalculate from opening meters &amp; ROB</strong> re-derives consumption for every watch from the Fuel & Machinery Setup opening flowmeters / counters and Opening ROB (same baseline the voyage started from). Manual consumption overrides are cleared. Sync is not started — use Sync Now if you want to upload afterward.</div>
       </div>
 
       <div class="grid" data-fm="fuel">
@@ -5416,8 +5416,8 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         <button class="ghost small" type="button" id="btnExportWeeklyAbstract">Export Weekly Abstract (CSV)</button>
       </div>
       <div class="table-scroll" id="depArrRobTable"></div>
-      <div class="hint">Opening = Vessel Data Opening ROB. Received = bunkers once (hand Receipts preferred; else Summary Received stamp / rob-survey mirror — never both). Consumed = voyage log consumption including unit/grade overrides, shared by Opening+Received stock (same as R.O.B. tab). Present = latest log saved ROB when available (survey measured / FW ROB), otherwise Opening + Received − Consumed.</div>
-      <div class="hint"><strong>Recalculate Dep / Arr ROB</strong> after you change Vessel Data Opening ROB, bunkering / receipts, or log consumption. It saves the current Opening ROB, rebuilds the voyage ROB chain from that baseline, and refreshes this table. Use Undo Recalculate if that was a mistake.</div>
+      <div class="hint">Opening = Fuel & Machinery Setup Opening ROB. Received = bunkers once (hand Receipts preferred; else Summary Received stamp / rob-survey mirror — never both). Consumed = voyage log consumption including unit/grade overrides, shared by Opening+Received stock (same as R.O.B. tab). Present = latest log saved ROB when available (survey measured / FW ROB), otherwise Opening + Received − Consumed.</div>
+      <div class="hint"><strong>Recalculate Dep / Arr ROB</strong> after you change Fuel & Machinery Setup Opening ROB, bunkering / receipts, or log consumption. It saves the current Opening ROB, rebuilds the voyage ROB chain from that baseline, and refreshes this table. Use Undo Recalculate if that was a mistake.</div>
       <div class="hint" id="depArrRobRecalcStatus" role="status" aria-live="polite"></div>
     </div>
     <div class="panel" data-eng="1" data-hv="engine">
@@ -5470,7 +5470,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <h3 class="sub">Fresh Water</h3>
       <div class="gauge-grid cols4" id="fwDualGauges"></div>
       <div class="stat-strip cols3" id="fwTotalSummaryStrip" style="margin-top:14px;"></div>
-      <div class="hint">Opening tick = Vessel Data Opening ROB. Present needle and “used” follow the Dep / Arr book: saved log ROB when available (survey measured / FW ROB), otherwise Opening + Received − Consumed from the voyage log (unit/grade overrides included — not a raw flowmeter re-sum alone).</div>
+      <div class="hint">Opening tick = Fuel & Machinery Setup Opening ROB. Present needle and “used” follow the Dep / Arr book: saved log ROB when available (survey measured / FW ROB), otherwise Opening + Received − Consumed from the voyage log (unit/grade overrides included — not a raw flowmeter re-sum alone).</div>
       <div class="hint">Fresh water is in m³. When more than one tank is fitted, the total is the sum of those tanks.</div>
     </div>
   </div>
@@ -24080,14 +24080,14 @@ function setDepArrRobRecalcStatus(msg){
 
 /**
  * Re-check Dep / Arr ROB after Opening ROB, bunkering, or consumption changes:
- * commit Vessel Data Opening ROB, rebuild the active-leg ROB/consumption chain,
+ * commit Fuel & Machinery Setup Opening ROB, rebuild the active-leg ROB/consumption chain,
  * then refresh Opening / Received / Consumed / Present.
  */
 async function recalculateDepArrRobComparison(){
   if (!await askConfirm(
     'RECALCULATE DEP / ARR ROB — WARNING\n\n' +
     'This will:\n' +
-    '• Save Vessel Data Opening ROB (and any open Ship Details edits)\n' +
+    '• Save Fuel & Machinery Setup Opening ROB (and any open machinery edits)\n' +
     '• Rebuild the active voyage ROB / consumption chain from that Opening baseline\n' +
     '• Refresh Opening, Received (bunkers/receipts), Consumed, and Present\n\n' +
     'Use this after changing starting ROB, bunkering, or consumption figures.\n' +
@@ -24388,7 +24388,7 @@ async function createNewVoyageLeg(opts = {}){
     `(and synced folder data/<vessel>/${slugVoyageNo(oldVoyageNo)}/${normalizeCondition(oldCondition)}.json).\n\n` +
     `Next active leg: ${newVoyageNo} / ${newCondition}.${destLine}\n\n` +
     'A backup JSON + Voyage Abstract CSV will download.\n' +
-    'Last log ROB becomes Vessel Data Opening ROB for the new leg; meter carryover is taken from the last entry.\n\nContinue?'
+    'Last log ROB becomes Fuel & Machinery Setup Opening ROB for the new leg; meter carryover is taken from the last entry.\n\nContinue?'
   );
   if (!ok) return false;
 
@@ -37385,7 +37385,7 @@ async function undoVoyageRecalculate(){
 }
 
 /**
- * Rebuild every watch from Vessel Data opening flowmeters / counters and Opening ROB.
+ * Rebuild every watch from Fuel & Machinery Setup opening flowmeters / counters and Opening ROB.
  * Clears manual consumption overrides so meter deltas drive cons again.
  */
 async function recalculateFromOpeningMetersAndRob(){
@@ -37394,7 +37394,7 @@ async function recalculateFromOpeningMetersAndRob(){
     return;
   }
   if (!await askConfirm(
-    'Recalculate ALL log entries from Vessel Data opening flowmeters and Opening ROB?\n\n' +
+    'Recalculate ALL log entries from Fuel & Machinery Setup opening flowmeters and Opening ROB?\n\n' +
     'Consumption is re-derived from meter deltas against the voyage-start baseline.\n' +
     'Manual consumption overrides will be cleared.\n\n' +
     'An Undo Recalculate button will appear if this was a mistake.\n' +
