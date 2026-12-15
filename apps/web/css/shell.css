@@ -2519,6 +2519,18 @@ html.phone-panes .main {
   height: calc(var(--app-h, 100dvh) - var(--chrome-h, var(--topbar-h)) - var(--bottom-h));
   padding-bottom: 8px;
 }
+/* The Home swipe panes need a fixed-height, clipped pane (each pane scrolls by itself). Every other page that the shell
+   draws itself (Fleet Register, About, Backup & Sync, Notes, License, Converter, Performance...) is an ordinary long page: the
+   pane must scroll, and its cards must not be squeezed to fit (a flex item shrinks by default, and a card that clips its own
+   overflow then hides the rest of the page). Frames (Voyage, Tanks, e-ORB, ...) keep the clipped pane: they scroll inside. */
+html.phone-panes .main:not(:has(#homePanes)):not(:has(.aio-embed-wrap)):not(:has(.eorb-embed-wrap)) {
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: 24px;
+}
+html.phone-panes .main:not(:has(#homePanes)):not(:has(.aio-embed-wrap)):not(:has(.eorb-embed-wrap)) > * { flex-shrink: 0; }
 html.phone-panes .home-pane-nav {
   display: flex;
   gap: 4px;

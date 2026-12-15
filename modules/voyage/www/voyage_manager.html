@@ -3870,6 +3870,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
 
   <!-- VOYAGE SETUP -->
   <div class="page" id="page-voyagesetup">
+    <div class="panel pg-card">
     <div class="pg-tabs" role="tablist" aria-label="Voyage Setup" data-pg-tabs="voyagesetup">
       <button type="button" class="pg-tab" role="tab" data-pg-tab="voyage">Voyage</button>
       <button type="button" class="pg-tab" role="tab" data-pg-tab="legs">Legs</button>
@@ -3923,10 +3924,12 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <div class="hint" style="margin-top:12px; text-align:center;">Create New Voyage clears the voyage log and receipts to start fresh, but keeps everything continuous: your last entry's meter readings carry over as the opening reference for the next entry, current ROB becomes the new opening ROB, and Departure Port is set to this voyage's Arrival Port. Before it runs, Voyage No., Ships Condition, Date &amp; Time, and Time zone above must be updated to reflect the new voyage.</div>
       <div class="hint" style="margin-top:8px; text-align:center;"><strong>Use current meters as next-report reference</strong> keeps the voyage log intact and sets the last entry’s counters + present ROB as the baseline for the succeeding report (same idea as carryover, without starting a new voyage).</div>
     </div>
+    </div>
   </div>
 
   <!-- VESSEL DATA (internal page id: setup) -->
   <div class="page" id="page-setup">
+    <div class="panel pg-card">
     <div class="pg-tabs" role="tablist" aria-label="Fuel and machinery setup" data-pg-tabs="setup">
       <button type="button" class="pg-tab pg-tab-vessel" role="tab" data-pg-tab="vessel">Vessel</button>
       <button type="button" class="pg-tab" role="tab" data-pg-tab="fuel">Fuel, lube &amp; water</button>
@@ -4256,6 +4259,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
           <button class="primary" id="btnSaveSetup">Update Ship Details</button>
         </div>
       </div>
+    </div>
     </div>
   </div>
 
@@ -5898,6 +5902,9 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
 .pg-tab:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 [data-vs][hidden],[data-fm][hidden]{display:none !important}
 .pg-sec{padding:4px 0 14px;margin-bottom:14px;border-bottom:1px solid var(--line,rgba(128,144,168,.28))}
+.pg-card .panel{background:none;border:0;box-shadow:none;border-radius:0;padding:0 0 8px;margin-bottom:12px}
+.pg-card .panel::before,.pg-card .panel::after{display:none}
+.pg-card>.pg-tabs:first-child,.pg-card>h1:first-child{margin-top:0}
 .pg-sec h2{margin:0 0 8px;font-size:1.1rem}
 .pg-actions{padding:10px 0 4px;position:sticky;bottom:0;background:var(--bg,var(--panel,#0f1722));z-index:2}
 #page-setup .pg-gone{display:none !important}
@@ -5964,6 +5971,7 @@ html:not(.chengaio-embed) #page-data .vt-lead,html:not(.chengaio-embed) #page-da
 })();
 </script>
   <div class="page" id="page-data">
+    <div class="panel pg-card">
     <h1 class="vt-title">Voyage data tools</h1>
     <p class="hint vt-lead">The server address and the whole-database backups are in <strong>Backup &amp; Sync</strong>. This page keeps what only the voyage log needs.</p>
     <div class="vt-tabs" role="tablist" aria-label="Voyage data tools">
@@ -6153,6 +6161,7 @@ html:not(.chengaio-embed) #page-data .vt-lead,html:not(.chengaio-embed) #page-da
       <div class="hint">"Recalculate All Data" re-derives M/E average RPM from rev-counter deltas (so engine distance &amp; slip % match Pitch × Δrevs ÷ 1852), rebuilds performance tables, and refreshes every saved voyage leg. Manual consumption overrides are kept. For the open report only, Voyage Summary also has <strong>Recalculate Averages</strong> (can clear frozen unit overrides).</div>
       <div class="hint" id="entryCount"></div>
       <div class="hint" id="localVesselBackupStatus" role="status" aria-live="polite">No vessel backup action yet this session.</div>
+    </div>
     </div>
   </div>
 
