@@ -3864,13 +3864,17 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <span class="tab-group-label">Ship</span>
       <div class="tab" data-page="data">Voyage data tools</div>
       <div class="tab" data-page="voyagesetup">Voyage Setup</div>
-      <div class="tab" data-page="setup">Vessel &amp; Engine Data</div>
+      <div class="tab" data-page="setup">Fuel &amp; Machinery</div>
     </div>
   </div>
 
   <!-- VOYAGE SETUP -->
   <div class="page" id="page-voyagesetup">
-    <div class="panel">
+    <div class="pg-tabs" role="tablist" aria-label="Voyage Setup" data-pg-tabs="voyagesetup">
+      <button type="button" class="pg-tab" role="tab" data-pg-tab="voyage">Voyage</button>
+      <button type="button" class="pg-tab" role="tab" data-pg-tab="legs">Legs</button>
+    </div>
+    <div class="pg-sec" data-vs="voyage">
       <h2>Voyage Specifics</h2>
       <div class="form-grid cols3">
         <div class="field"><label>Voyage No.</label><input id="s_voyageNumber"></div>
@@ -3887,18 +3891,30 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <div class="hint">Each voyage number <strong>starts as B (ballast)</strong> and <strong>ends as L (laden)</strong>. Only these two letters mark voyage condition — never any other. Legs are stored separately so the active log stays short. From Log Entry you can start the next leg with <strong>New Voyage</strong> (destination + distance).</div>
     </div>
 
-    <div class="panel">
-      <h2>Remaining Onboard</h2>
-      <div class="hint" id="voyageSetupRobHint" style="margin-bottom:8px;">Shows the current ROB of this vessel’s active report (same stock as the ROB tab). With an empty log you can edit the voyage Opening ROB baseline; with log entries the values are live current ROB.</div>
-      <h3 class="sub">Fuel (metric tons)</h3>
-      <div class="unit-group cols5" id="setupFuelRob"></div>
-      <h3 class="sub">Lube Oil (litres)</h3>
-      <div class="unit-group cols5" id="setupLubeRob"></div>
-      <h3 class="sub">Fresh Water (m³)</h3>
-      <div class="unit-group cols5" id="setupFwRob"></div>
+    <div class="pg-sec" data-vs="legs">
+      <h2>Voyage Library — B / L Legs</h2>
+      <div class="hint" style="margin-bottom:8px;">Lists voyage numbers for the <strong>selected vessel only</strong> (the active vessel). Other ships’ legs stay hidden.</div>
+      <div class="form-grid cols3">
+        <div class="field"><label>Voyage No. (library)</label><select id="s_voyageSelect"></select></div>
+        <div class="field"><label>Condition leg</label><select id="s_legCondition"><option value="B">B — Ballasted</option><option value="L">L — Laden</option></select></div>
+        <div class="field" style="display:flex; align-items:flex-end; gap:8px;">
+          <button class="primary" id="btnLoadVoyageLeg" style="width:100%;">Load Selected Leg</button>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button class="ghost small" id="btnSaveVoyageLeg">Save Current Leg to Library</button>
+        <button class="ghost small" id="btnRefreshVoyageLibrary">Refresh List</button>
+      </div>
+      <div class="table-scroll" style="margin-top:10px;">
+        <table>
+          <thead><tr><th>Voyage No.</th><th>B</th><th>L</th><th>Updated</th></tr></thead>
+          <tbody id="voyageLibraryBody"><tr class="empty-row"><td colspan="4">No archived voyage legs yet.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="hint" id="voyageLibraryHint">Active leg entries are the only ones shown in Log / Abstract / Reports. Loading another leg warns if the current one is not yet in this library, with an option to save first.</div>
     </div>
 
-    <div class="panel">
+    <div class="pg-actions">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
         <button class="primary" id="btnSaveVoyageDetails">Update Voyage Details</button>
         <button class="ghost" type="button" id="btnSnapshotMetersBaseline">Use current meters as next-report reference</button>
@@ -3911,9 +3927,15 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
 
   <!-- VESSEL DATA (internal page id: setup) -->
   <div class="page" id="page-setup">
+    <div class="pg-tabs" role="tablist" aria-label="Fuel and machinery setup" data-pg-tabs="setup">
+      <button type="button" class="pg-tab pg-tab-vessel" role="tab" data-pg-tab="vessel">Vessel</button>
+      <button type="button" class="pg-tab" role="tab" data-pg-tab="fuel">Fuel, lube &amp; water</button>
+      <button type="button" class="pg-tab" role="tab" data-pg-tab="machinery">Machinery</button>
+      <button type="button" class="pg-tab" role="tab" data-pg-tab="speed">Speed &amp; consumption</button>
+    </div>
     <!-- ARCHIVED (APP_FEATURES.accountLogin / vesselAssignmentUi): fleet account sign-in.
          Code + handlers remain for future use; see docs/ARCHIVED_FEATURES.md -->
-    <div class="panel" id="accountAssignmentPanel" hidden>
+    <div class="panel" id="accountAssignmentPanel" data-fm="vessel" hidden>
       <h2>Account &amp; Vessel Assignment</h2>
       <div class="login-signed" id="assignedVesselLabel">Not signed in — no vessel assigned</div>
       <div class="btn-row" style="margin-top:10px;">
@@ -3924,7 +3946,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
     </div>
 
     <!-- ARCHIVED (APP_FEATURES.fleetOffice): Fleet Office panel kept in DOM for future use -->
-    <div class="panel" id="fleetOfficePanel" hidden>
+    <div class="panel" id="fleetOfficePanel" data-fm="vessel" hidden>
       <h2>Fleet Office</h2>
       <p class="hint">One live chief engineer per ship. Create an account, then Assign on that row — do not reuse the create form. Posting someone onto an occupied ship signs the incumbent off. Generated passwords are shown once — copy them onto the handover sheet.</p>
       <div class="login-status" id="foStatus" role="status"></div>
@@ -3979,7 +4001,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       </div>
     </div>
 
-    <div class="panel" id="vesselSelectionPanel">
+    <div class="panel" id="vesselSelectionPanel" data-fm="vessel">
       <h2>Vessel Selection</h2>
       <div class="vessel-locked-note" id="vesselLockNote"></div>
       <div class="form-grid cols3">
@@ -4006,7 +4028,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <div class="hint">Test Fleet loads four scenario vessels for formula checks: <strong>M/V HARBOUR KEY</strong> (port ops), <strong>M/V ROADSTEAD</strong> (anchorage/drifting), <strong>M/V CIRCUMNAV</strong> (full voyage), <strong>M/V PACIFIC TRADER</strong> (three succeeding voyages 40/41/42). Re-running replaces only those four ships' data — your other vessels are left alone.</div>
     </div>
 
-    <div class="panel" id="vesselIdentityPanel">
+    <div class="panel" id="vesselIdentityPanel" data-fm="vessel">
       <h2>Vessel</h2>
       <div class="form-grid cols2">
         <div class="field"><label>Vessel Name</label><input id="s_vesselName"></div>
@@ -4070,32 +4092,9 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <div class="hint">Printed to the left of the Chief Engineer on every document. A photo or scan on white paper is converted to a transparent PNG and trimmed to the stamp, so it prints over the sheet instead of as a white box. Saved with this vessel, on this device only.</div>
     </div>
 
-    <div class="panel">
-      <h2>Voyage Library — B / L Legs</h2>
-      <div class="hint" style="margin-bottom:8px;">Lists voyage numbers for the <strong>selected vessel only</strong> (Fleet selector above). Other ships’ legs stay hidden.</div>
-      <div class="form-grid cols3">
-        <div class="field"><label>Voyage No. (library)</label><select id="s_voyageSelect"></select></div>
-        <div class="field"><label>Condition leg</label><select id="s_legCondition"><option value="B">B — Ballasted</option><option value="L">L — Laden</option></select></div>
-        <div class="field" style="display:flex; align-items:flex-end; gap:8px;">
-          <button class="primary" id="btnLoadVoyageLeg" style="width:100%;">Load Selected Leg</button>
-        </div>
-      </div>
-      <div class="btn-row" style="margin-top:8px;">
-        <button class="ghost small" id="btnSaveVoyageLeg">Save Current Leg to Library</button>
-        <button class="ghost small" id="btnRefreshVoyageLibrary">Refresh List</button>
-      </div>
-      <div class="table-scroll" style="margin-top:10px;">
-        <table>
-          <thead><tr><th>Voyage No.</th><th>B</th><th>L</th><th>Updated</th></tr></thead>
-          <tbody id="voyageLibraryBody"><tr class="empty-row"><td colspan="4">No archived voyage legs yet.</td></tr></tbody>
-        </table>
-      </div>
-      <div class="hint" id="voyageLibraryHint">Active leg entries are the only ones shown in Log / Abstract / Reports. Loading another leg warns if the current one is not yet in this library, with an option to save first.</div>
-    </div>
-
-    <div class="panel">
+    <div class="pg-sec" data-fm="fuel">
       <h2>Fuel, Lube Oil &amp; Fresh Water — Types &amp; Opening ROB</h2>
-      <div class="hint" style="margin-bottom:10px;">Add or edit types for this vessel. <strong>ISO 8217</strong> is the marine fuel classification (e.g. RMG 380, DMA). <strong>Density @ 15°C</strong> (kg/m³) is used as Spec. Gravity on the Log Entry when that fuel type is selected (SG = density ÷ 1000). Opening ROB here is the voyage baseline used for ROB calculations. Capacities (gauge scale) remain under Ship Details.</div>
+      <div class="hint" style="margin-bottom:10px;">Add or edit types for this vessel. <strong>ISO 8217</strong> is the marine fuel classification (e.g. RMG 380, DMA). <strong>Density @ 15°C</strong> (kg/m³) is used as Spec. Gravity on the Log Entry when that fuel type is selected (SG = density ÷ 1000). Opening ROB here is the voyage baseline used for ROB calculations. Capacities (gauge scale) remain on the Machinery tab.</div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
         <h3 class="sub" style="margin:0;">Fuel</h3>
@@ -4139,22 +4138,22 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <input type="hidden" id="s_fwTankCount">
     </div>
 
-    <div class="panel">
+    <div class="panel pg-gone">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
         <button class="ghost" id="btnToggleShipDetails">Ship Details ▾</button>
       </div>
     </div>
 
-    <div class="panel" id="perfProfilePanel">
+    <div class="pg-sec" id="perfProfilePanel" data-fm="speed">
       <h2>Speed &amp; Consumption Profile</h2>
       <div id="perfProfileMount"></div>
     </div>
 
     <div id="shipDetailsSection" style="display:none;">
-      <div class="panel">
+      <div class="panel" data-fm="machinery">
         <h2>Engine Data</h2>
         <div class="form-grid cols3">
-          <p class="hint" id="aioEngineManagedNote" hidden>Managed in Vessel Setup</p>
+          <p class="hint" id="aioEngineManagedNote" hidden>Managed in Fleet Register</p>
           <div class="field"><label>M/E RPM (100% Load)</label><input type="number" step="0.1" id="s_mcrRpm" value="91"></div>
           <div class="field"><label>M/E KW (100% Load)</label><input type="number" step="1" id="s_mcrKw" value="18630"></div>
           <div class="field"><label>M/E RPM (85% Load)</label><input type="number" step="0.1" id="s_csrRpm"></div>
@@ -4190,13 +4189,13 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         <div class="hint">Engine speed (kn) = RPM × Pitch(m) × 60 ÷ 1852. Engine distance (nm) = Pitch × Δrevs ÷ 1852 when the rev counter is available (including Δrevs = 0). RPM × pitch × 60 ÷ 1852 × hours is used only if Δrevs is unknown. Slip % = (Engine Dist − Ship Dist) ÷ Engine Dist × 100. %MCR / kW use the propeller law (RPM ÷ MCR RPM)³.</div>
       </div>
 
-      <div class="panel">
+      <div class="panel" data-fm="machinery">
         <h2>Tank Capacities (gauge scale only)</h2>
-        <div class="hint" style="margin-bottom:8px;">Tank / type names and Opening ROB are managed above on Setup → Fuel, Lube Oil &amp; Fresh Water.</div>
+        <div class="hint" style="margin-bottom:8px;">Tank / type names and Opening ROB are managed on the Fuel, lube &amp; water tab.</div>
         <div class="unit-group cols5" id="capacitySettings"></div>
       </div>
 
-      <div class="panel">
+      <div class="panel" data-fm="machinery">
         <h2>Flowmeters &amp; Counters</h2>
         <div class="form-grid cols3">
           <div class="field">
@@ -4225,14 +4224,14 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         <div class="hint">Max Digits sets each meter's rollover point (rollover = 10^digits) — used for rollover-safe consumption calc if a flowmeter counter resets. Setup Type is the same Flowmeter Arrangement used on the Log Entry form. Changing meters on a saved log entry and saving again recalculates that watch and every later watch.</div>
         <div class="btn-row" style="margin-top:10px;">
           <button type="button" class="primary small" id="btnLoadMetersFromLastEntry">Use last log entry as next-report reference</button>
-          <button type="button" class="ghost small" id="btnRecalcFromOpeningMeters" title="Rebuild every log entry from Vessel Data opening flowmeters and Opening ROB">Recalculate from opening meters &amp; ROB</button>
+          <button type="button" class="ghost small" id="btnRecalcFromOpeningMeters" title="Rebuild every log entry from Fuel & Machinery Setup opening flowmeters and Opening ROB">Recalculate from opening meters &amp; ROB</button>
         </div>
         <div class="hint">Copies the latest log entry’s flowmeters, rev counter, and ROB into these Setup fields and the carryover reference used for the next watch — without clearing the voyage log. Use this after restoring data or when the opening meters no longer match what is on the counters.</div>
-        <div class="hint"><strong>Recalculate from opening meters &amp; ROB</strong> re-derives consumption for every watch from the Vessel Data opening flowmeters / counters and Opening ROB (same baseline the voyage started from). Manual consumption overrides are cleared. Sync is not started — use Sync Now if you want to upload afterward.</div>
+        <div class="hint"><strong>Recalculate from opening meters &amp; ROB</strong> re-derives consumption for every watch from the Fuel & Machinery Setup opening flowmeters / counters and Opening ROB (same baseline the voyage started from). Manual consumption overrides are cleared. Sync is not started — use Sync Now if you want to upload afterward.</div>
       </div>
 
-      <div class="grid">
-        <div class="panel">
+      <div class="grid" data-fm="fuel">
+        <div class="pg-sec">
           <h2>Oil &amp; Fuel Type (defaults)</h2>
           <div class="form-grid cols2">
             <div class="field"><label>M/E Cyl. Oil (default TBN)</label><select id="s_def_cylTbn"><option>HIGH</option><option>LOW</option></select></div>
@@ -4241,7 +4240,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
             <div class="field"><label>Boiler Fuel</label><select id="s_def_blrType"><option>HFO</option><option>LSFO</option><option selected>MDO/MGO</option><option>LSMGO</option></select></div>
           </div>
         </div>
-        <div class="panel">
+        <div class="pg-sec">
           <h2>Fuel Specific Gravity (defaults)</h2>
           <div class="form-grid cols3">
             <div class="field"><label>M/E Fuel</label><input type="number" step="0.001" id="s_def_meSg" value="0.980"></div>
@@ -4252,7 +4251,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         </div>
       </div>
 
-      <div class="panel">
+      <div class="pg-actions" data-fm="fuel machinery">
         <div class="btn-row">
           <button class="primary" id="btnSaveSetup">Update Ship Details</button>
         </div>
@@ -5417,8 +5416,8 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         <button class="ghost small" type="button" id="btnExportWeeklyAbstract">Export Weekly Abstract (CSV)</button>
       </div>
       <div class="table-scroll" id="depArrRobTable"></div>
-      <div class="hint">Opening = Vessel Data Opening ROB. Received = bunkers once (hand Receipts preferred; else Summary Received stamp / rob-survey mirror — never both). Consumed = voyage log consumption including unit/grade overrides, shared by Opening+Received stock (same as R.O.B. tab). Present = latest log saved ROB when available (survey measured / FW ROB), otherwise Opening + Received − Consumed.</div>
-      <div class="hint"><strong>Recalculate Dep / Arr ROB</strong> after you change Vessel Data Opening ROB, bunkering / receipts, or log consumption. It saves the current Opening ROB, rebuilds the voyage ROB chain from that baseline, and refreshes this table. Use Undo Recalculate if that was a mistake.</div>
+      <div class="hint">Opening = Fuel & Machinery Setup Opening ROB. Received = bunkers once (hand Receipts preferred; else Summary Received stamp / rob-survey mirror — never both). Consumed = voyage log consumption including unit/grade overrides, shared by Opening+Received stock (same as R.O.B. tab). Present = latest log saved ROB when available (survey measured / FW ROB), otherwise Opening + Received − Consumed.</div>
+      <div class="hint"><strong>Recalculate Dep / Arr ROB</strong> after you change Fuel & Machinery Setup Opening ROB, bunkering / receipts, or log consumption. It saves the current Opening ROB, rebuilds the voyage ROB chain from that baseline, and refreshes this table. Use Undo Recalculate if that was a mistake.</div>
       <div class="hint" id="depArrRobRecalcStatus" role="status" aria-live="polite"></div>
     </div>
     <div class="panel" data-eng="1" data-hv="engine">
@@ -5471,7 +5470,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <h3 class="sub">Fresh Water</h3>
       <div class="gauge-grid cols4" id="fwDualGauges"></div>
       <div class="stat-strip cols3" id="fwTotalSummaryStrip" style="margin-top:14px;"></div>
-      <div class="hint">Opening tick = Vessel Data Opening ROB. Present needle and “used” follow the Dep / Arr book: saved log ROB when available (survey measured / FW ROB), otherwise Opening + Received − Consumed from the voyage log (unit/grade overrides included — not a raw flowmeter re-sum alone).</div>
+      <div class="hint">Opening tick = Fuel & Machinery Setup Opening ROB. Present needle and “used” follow the Dep / Arr book: saved log ROB when available (survey measured / FW ROB), otherwise Opening + Received − Consumed from the voyage log (unit/grade overrides included — not a raw flowmeter re-sum alone).</div>
       <div class="hint">Fresh water is in m³. When more than one tank is fitted, the total is the sum of those tanks.</div>
     </div>
   </div>
@@ -5893,6 +5892,47 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
 
   <!-- SETUP / SYNC (internal page id: data) -->
   <style>
+.pg-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.pg-tab{flex:1 1 auto;min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid var(--line,rgba(128,144,168,.5));background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.pg-tab.active{background:var(--accent,#2a6fb0);color:#fff;border-color:transparent}
+.pg-tab:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+[data-vs][hidden],[data-fm][hidden]{display:none !important}
+.pg-sec{padding:4px 0 14px;margin-bottom:14px;border-bottom:1px solid var(--line,rgba(128,144,168,.28))}
+.pg-sec h2{margin:0 0 8px;font-size:1.1rem}
+.pg-actions{padding:10px 0 4px;position:sticky;bottom:0;background:var(--bg,var(--panel,#0f1722));z-index:2}
+#page-setup .pg-gone{display:none !important}
+#page-setup #shipDetailsSection{display:block !important}
+html.chengaio-embed #page-setup .pg-tab-vessel{display:none}
+#page-setup .pg-actions .btn-row .primary,#page-voyagesetup .pg-actions button{min-height:44px}
+</style>
+<script>
+(function(){
+  function wire(page,attr,store,first){
+    var bar=page&&page.querySelector('[data-pg-tabs]'); if(!bar||bar.dataset.ready) return; bar.dataset.ready='1';
+    var tabs=[].slice.call(bar.querySelectorAll('.pg-tab'));
+    function show(n){
+      if(!tabs.some(function(t){return t.dataset.pgTab===n&&getComputedStyle(t).display!=='none';})) n=first;
+      tabs.forEach(function(t){var on=t.dataset.pgTab===n;t.classList.toggle('active',on);t.setAttribute('aria-selected',on?'true':'false');});
+      [].forEach.call(page.querySelectorAll('['+attr+']'),function(el){el.hidden=(' '+el.getAttribute(attr)+' ').indexOf(' '+n+' ')<0;});
+      try{localStorage.setItem(store,n);}catch(e){}
+    }
+    tabs.forEach(function(t,i){
+      t.addEventListener('click',function(){show(t.dataset.pgTab);});
+      t.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;var vis=tabs.filter(function(x){return getComputedStyle(x).display!=='none';});var k=vis.indexOf(t);var nx=vis[(k+d+vis.length)%vis.length];nx.focus();show(nx.dataset.pgTab);e.preventDefault();});
+    });
+    var st=first; try{st=localStorage.getItem(store)||first;}catch(e){}
+    show(st);
+    page.__pgShow=show;
+  }
+  function init(){
+    wire(document.getElementById('page-voyagesetup'),'data-vs','chengVoyageSetupTab','voyage');
+    wire(document.getElementById('page-setup'),'data-fm','chengFuelMachTab','fuel');
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  window.addEventListener('load',init);
+})();
+</script>
+<style>
 html.chengaio-embed #page-data .vt-gone{display:none !important}
 html.chengaio-embed #page-data .vt-shared{display:none !important}
 html:not(.chengaio-embed) #page-data .vt-lead,html:not(.chengaio-embed) #page-data .vt-server-line{display:none}
@@ -6838,7 +6878,7 @@ html:not(.chengaio-embed) #page-data .vt-lead,html:not(.chengaio-embed) #page-da
       </button>
       <button type="button" class="bn-more-item" data-page="setup">
         <span class="bn-ic" aria-hidden="true"><img class="illu" alt="" src="/icons/emoji/cabinet.svg"></span>
-        <span>Vessel &amp; Engine Data</span>
+        <span>Fuel &amp; Machinery</span>
       </button>
     </div>
     <button type="button" class="theme-toggle bn-more-theme" data-theme-toggle title="Colour theme">Bright</button>
@@ -24111,14 +24151,14 @@ function setDepArrRobRecalcStatus(msg){
 
 /**
  * Re-check Dep / Arr ROB after Opening ROB, bunkering, or consumption changes:
- * commit Vessel Data Opening ROB, rebuild the active-leg ROB/consumption chain,
+ * commit Fuel & Machinery Setup Opening ROB, rebuild the active-leg ROB/consumption chain,
  * then refresh Opening / Received / Consumed / Present.
  */
 async function recalculateDepArrRobComparison(){
   if (!await askConfirm(
     'RECALCULATE DEP / ARR ROB — WARNING\n\n' +
     'This will:\n' +
-    '• Save Vessel Data Opening ROB (and any open Ship Details edits)\n' +
+    '• Save Fuel & Machinery Setup Opening ROB (and any open machinery edits)\n' +
     '• Rebuild the active voyage ROB / consumption chain from that Opening baseline\n' +
     '• Refresh Opening, Received (bunkers/receipts), Consumed, and Present\n\n' +
     'Use this after changing starting ROB, bunkering, or consumption figures.\n' +
@@ -37465,7 +37505,7 @@ async function undoVoyageRecalculate(){
 }
 
 /**
- * Rebuild every watch from Vessel Data opening flowmeters / counters and Opening ROB.
+ * Rebuild every watch from Fuel & Machinery Setup opening flowmeters / counters and Opening ROB.
  * Clears manual consumption overrides so meter deltas drive cons again.
  */
 async function recalculateFromOpeningMetersAndRob(){
@@ -37474,7 +37514,7 @@ async function recalculateFromOpeningMetersAndRob(){
     return;
   }
   if (!await askConfirm(
-    'Recalculate ALL log entries from Vessel Data opening flowmeters and Opening ROB?\n\n' +
+    'Recalculate ALL log entries from Fuel & Machinery Setup opening flowmeters and Opening ROB?\n\n' +
     'Consumption is re-derived from meter deltas against the voyage-start baseline.\n' +
     'Manual consumption overrides will be cleared.\n\n' +
     'An Undo Recalculate button will appear if this was a mistake.\n' +
@@ -40488,7 +40528,7 @@ function isChengAioEmbedded(){
 }
 
 /**
- * Live Chief Engineer + signature from ChEng AIO Vessel Setup.
+ * Live Chief Engineer + signature from ChEng AIO Fleet Register.
  * Standalone Voyage Chief keeps reading its own Vessel Data page.
  */
 function aioPrintIdentity(){
@@ -40959,22 +40999,22 @@ function applyChengAioVesselHubLock(alreadyLocked){
   const chEngVoy = document.getElementById('s_chEngVoyage');
   if (chEngVoy) {
     chEngVoy.readOnly = !!hub;
-    chEngVoy.placeholder = hub ? 'From ChEng AIO Vessel Setup' : 'Update at crew change';
-    chEngVoy.title = hub ? 'Change this on the ChEng AIO Vessel Setup page.' : '';
+    chEngVoy.placeholder = hub ? 'From ChEng AIO Fleet Register' : 'Update at crew change';
+    chEngVoy.title = hub ? 'Change this on the ChEng AIO Fleet Register page.' : '';
   }
   const engineIds = ['s_mcrRpm', 's_mcrKw', 's_csrRpm', 's_csrKw', 's_sfoc100', 's_sfoc85', 's_lcvRef', 's_lcvActual', 's_pitch'];
   engineIds.forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
     el.readOnly = !!hub;
-    el.title = hub ? 'Managed in Vessel Setup' : '';
+    el.title = hub ? 'Managed in Fleet Register' : '';
   });
   const engineNote = document.getElementById('aioEngineManagedNote');
   if (engineNote) engineNote.hidden = !hub;
   const chEngVoyNote = document.getElementById('chEngVoyageNote');
   if (chEngVoyNote) {
     chEngVoyNote.textContent = hub
-      ? 'Chief Engineer and signature come from the ChEng AIO Vessel Setup page — change them there at a '
+      ? 'Chief Engineer and signature come from the ChEng AIO Fleet Register page — change them there at a '
         + 'crew change and every printout, report and e-ORB signature line in the suite follows. Entries '
         + 'already saved keep the officer who was aboard when they were made.'
       : 'Chief Engineer is the same record as on Vessel Data — update it here at a crew change and it '

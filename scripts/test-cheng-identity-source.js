@@ -95,7 +95,7 @@ const lock = extract('applyChengAioVesselHubLock');
 check('the voyage-tab Chief Engineer box is locked when embedded',
   /chEngVoy\.readOnly = !!hub;/.test(lock), true);
 check('and tells the engineer where the record lives',
-  /From ChEng AIO Vessel Setup/.test(lock), true);
+  /From ChEng AIO Fleet Register/.test(lock), true);
 check('the note under it changes with the mode',
   /chEngVoyageNote/.test(lock) && /id="chEngVoyageNote"/.test(HTML), true);
 check('standalone keeps it editable',

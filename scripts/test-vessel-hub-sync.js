@@ -142,7 +142,7 @@ async function loadBridge(rows) {
   vm.runInContext(extract('printDocHeader'), headerSb);
   const header = headerSb.printDocHeader({ title: 'Noon Report' });
   assert.ok(header.includes('pr-doc-header') && header.includes('M/V HARBOUR KEY') && header.includes('Voyage No.') && header.includes('42'));
-  assert.ok(!header.includes('Managed in Vessel Setup'), 'print header text is unchanged');
+  assert.ok(!header.includes('Managed in Fleet Register'), 'print header text is unchanged');
 
   const blank = await loadBridge(existing);
   const gaps = await blank.bridge.identityGapsFromVoyage({ name: 'M/V HARBOUR KEY', imo: '1234567', voyageRegistryId: 'v-harbour' });
@@ -155,7 +155,7 @@ async function loadBridge(rows) {
 
   assert.ok(html.includes("setup.gt = state.setup.grossTonnage != null && state.setup.grossTonnage !== '' ? state.setup.grossTonnage : setup.gt"));
   assert.ok(html.includes('setup.callSign = state.setup.callSign || setup.callSign'));
-  assert.ok(html.includes('Managed in Vessel Setup'));
+  assert.ok(html.includes('Managed in Fleet Register'));
   assert.ok(html.includes("id=\"s_mcrRpm\"") && html.includes('el.readOnly = !!hub;'));
   assert.ok(fs.readFileSync(path.join(root, 'apps/web/js/modules/vessel.js'), 'utf8').includes('name="grossTonnage"'));
   assert.strictEqual(

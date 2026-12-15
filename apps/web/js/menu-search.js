@@ -23,7 +23,7 @@
     'voyage:reference': 'ports distance port list wpi reference',
     'voyage:guide': 'guide help how to',
     'voyage:voyagesetup': 'setup voyage specifics opening rob',
-    'voyage:setup': 'vessel data setup engine generators cylinders turbochargers flowmeter',
+    'voyage:setup': 'fuel machinery setup vessel data engine generators cylinders turbochargers flowmeter',
     'tanks:dashboard': 'tank summary overview',
     'tanks:fuel-report': 'soundings sounding innage ullage dip daily tank report fuel report',
     'tanks:fuel': 'fuel oil hfo tanks',
