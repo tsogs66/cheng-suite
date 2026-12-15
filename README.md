@@ -47,8 +47,10 @@ Electron loads the unified gateway locally on sticky loopback ports so license a
 ## Proxmox / Debian LXC
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/tsogs66/Cheng-Pro/main/deploy/proxmox-install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/tsogs66/cheng-suite/main/deploy/proxmox-install.sh | bash
 ```
+
+The same command updates an existing server: it pulls the latest `main`, keeps `data/` (vessels, accounts, licenses) and `/root/cheng-pro.env`, and restarts the services. A server first installed from the old `Cheng-Pro` repo is switched to this repo automatically. Back up `/opt/cheng-pro/data` first if you want a copy.
 
 Installs Node + Python3, nginx :8080 → gateway, writes `/root/cheng-pro.env` with admin password and API token once.
 
