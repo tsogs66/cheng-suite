@@ -598,7 +598,7 @@ const FuelReport = (() => {
         fuels[key] = (fuels[key] == null ? 0 : fuels[key]) + v;
       }
 
-      const lubes = { cylHigh: null, cylLow: null, meSystem: null, dgSystem: null };
+      const lubes = { meSystem: null, dgSystem: null, cylHigh: null, cylLow: null };
       const robLube = snap.robLubeCurrent || {};
       const lubeTanks = Array.isArray(snap.lubeTanks) ? snap.lubeTanks : [];
       for (const t of lubeTanks) {

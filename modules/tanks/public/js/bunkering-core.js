@@ -1606,7 +1606,7 @@ function emptySummary(bundle) {
     letterOfProtest: false,
     samplesGiven: false,
     remarks: '',
-    lubes: { cylHigh: '', cylLow: '', meSystem: '', dgSystem: '' },
+    lubes: { meSystem: '', dgSystem: '', cylHigh: '', cylLow: '' },
     bdn: { fuelType: 'lsfo', quantityMT: '', sulphurPercent: '', density15: '', lcv: '', viscosity: '' },
     autoReceipts: false,
     receiptsSentAt: null,
