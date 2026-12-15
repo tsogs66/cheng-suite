@@ -4279,7 +4279,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
     <div id="nvLegOverlay" class="nv-leg-overlay" role="dialog" aria-modal="true" aria-labelledby="nvLegTitle" hidden>
       <div class="nv-leg-dialog">
         <h3 id="nvLegTitle">New Voyage Leg</h3>
-        <p class="hint">Enter destination port and distance to travel. Previous voyage will automatically be saved and new voyage leg will be created carrying current ROB and other details as starting value.</p>
+        <p class="hint">Available after a departure entry (from port, or from anchor for a ship-to-ship operation). Enter the destination port and the distance to travel. The current leg is saved to the Voyage Library first, then the new leg starts with the last log entry’s ROB and meter readings. You will be asked to confirm before anything changes.</p>
         <div class="form-grid">
           <div class="field field-dest">
             <label for="nvLegDestination">Destination (arrival)</label>
@@ -19993,6 +19993,31 @@ function canonicalOperation(op){
   return LEGACY_OPERATION_ALIASES[key] || (op || '');
 }
 
+/** True for the five DEPARTURE - ... operations (and their older names). "ECA - DEPARTURE" is an ECA mark, not a departure. */
+function isDepartureOperationName(op){
+  const g = OPERATION_GROUPS.find(x => x.label === 'Departure');
+  return !!g && g.ops.includes(canonicalOperation(op));
+}
+
+/**
+ * New Voyage Leg starts from the last log entry's ROB and meter readings, so that entry has to be the moment the ship
+ * leaves: a departure from port, or from the anchorage for a ship-to-ship operation. Returns the explanation to show the
+ * user when it is not, or '' when the leg may be created.
+ */
+function newVoyageDepartureBlock(){
+  const list = sortedEntries();
+  const last = list[list.length - 1];
+  if (!last) return '';
+  if (isDepartureOperationName(last.operation)) return '';
+  const op = canonicalOperation(last.operation) || '(no operation)';
+  const when = (last.datetime || '').replace('T', ' ');
+  return 'A new voyage leg cannot be created yet.\n\n' +
+    `The last log entry is “${op}”${when ? ' (' + when + ')' : ''}.\n\n` +
+    'A new voyage leg can only be created after the ship has departed: from port, or from the anchorage in the case of a ship-to-ship operation.\n\n' +
+    'What to do: record a departure in Log Entry (DEPARTURE - LAST LINE, PORT, ANCHORAGE, STANDBY or PILOT ONBOARD), then press New Voyage Leg again.\n\n' +
+    'Why: the new leg starts from the ROB and meter readings of the last log entry, so that entry must be the moment the ship leaves.';
+}
+
 /** Fill the Log Entry operation select from the list above. */
 function buildOperationSelect(){
   const sel = document.getElementById('in_operation');
@@ -24293,6 +24318,11 @@ async function createNewVoyageLeg(opts = {}){
     alert('There are no log entries yet for this voyage.');
     return false;
   }
+  const notDeparted = newVoyageDepartureBlock();
+  if (notDeparted){
+    alert(notDeparted);
+    return false;
+  }
 
   const newVoyageNo = (opts.voyageNumber != null
     ? String(opts.voyageNumber)
@@ -24342,13 +24372,19 @@ async function createNewVoyageLeg(opts = {}){
     ? `\nNext route: ${(state.setup.arrivePort || '—')} → ${newArrivePort}`
       + (newDistance != null && isFinite(newDistance) ? ` · ${newDistance} nm` : '')
     : '';
+  const lastEntry = sortedEntries()[sortedEntries().length - 1];
+  const lastWhen = (lastEntry && lastEntry.datetime ? lastEntry.datetime : '').replace('T', ' ');
   const ok = await askConfirm(
-    'Create New Voyage leg?\n\n' +
-    `Current leg ${oldVoyageNo || '—'} / ${oldCondition} will be kept in the Voyage Library ` +
-    `(and synced folder data/<vessel>/${slugVoyageNo(oldVoyageNo)}/${normalizeCondition(oldCondition)}.json).\n\n` +
-    `Next active leg: ${newVoyageNo} / ${newCondition}.${destLine}\n\n` +
-    'A backup JSON + Voyage Abstract CSV will download.\n' +
-    'Last log ROB becomes Vessel Data Opening ROB for the new leg; meter carryover is taken from the last entry.\n\nContinue?'
+    'Create a new voyage leg?\n\n' +
+    `Ending: voyage ${oldVoyageNo || '—'} / ${oldCondition}\n` +
+    `Starting: voyage ${newVoyageNo} / ${newCondition}${destLine}\n\n` +
+    'What will happen:\n' +
+    `1. The current leg is saved to the Voyage Library (and the synced folder data/<vessel>/${slugVoyageNo(oldVoyageNo)}/${normalizeCondition(oldCondition)}.json).\n` +
+    '2. A backup file and a Voyage Abstract (CSV) download.\n' +
+    `3. The new leg starts with the ROB and meter readings of the last log entry (${canonicalOperation(lastEntry && lastEntry.operation) || 'last entry'}${lastWhen ? ', ' + lastWhen : ''}). That ROB becomes the new leg's Opening ROB.\n` +
+    '4. The log entries and receipts of the current leg are cleared from the screen. They stay in the Library and can be loaded again.\n\n' +
+    'Continue?',
+    'Create new voyage'
   );
   if (!ok) return false;
 
@@ -24451,6 +24487,8 @@ function openNewVoyageLegDialog(){
     alert('There are no log entries yet for this voyage.');
     return;
   }
+  const notDeparted = newVoyageDepartureBlock();
+  if (notDeparted){ alert(notDeparted); return; }
   const overlay = document.getElementById('nvLegOverlay');
   const dest = document.getElementById('nvLegDestination');
   const dist = document.getElementById('nvLegDistance');
@@ -24468,6 +24506,8 @@ async function acceptNewVoyageLegDialog(){
     alert('There are no log entries yet for this voyage.');
     return;
   }
+  const notDeparted = newVoyageDepartureBlock();
+  if (notDeparted){ closeNewVoyageLegDialog(); alert(notDeparted); return; }
   const destination = (document.getElementById('nvLegDestination')?.value || '').trim();
   const distanceRaw = document.getElementById('nvLegDistance')?.value;
   const distanceNm = parseFloat(distanceRaw);
