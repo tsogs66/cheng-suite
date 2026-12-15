@@ -20814,7 +20814,7 @@ function printDepArrRobSheet(){
     <div class="pr-grid"><div class="pr-span2">${table}</div></div>
     ${printSignatory()}
   </div>`;
-  printLandscapeFullPages(sheet);
+  printTwoUpPortrait(sheet);
 }
 
 /**
@@ -23133,6 +23133,78 @@ function printLandscapeFullPages(sheetHtml, copyLabels){
   return fittedHtml;
 }
 
+/* Office and Ship copy on ONE A4 portrait sheet, one above the other with a cut line between. Each copy is laid out crosswise
+   (wide and short, like the landscape sheet) and enlarged as far as the width and height of its half allow, so the sheet is used
+   edge to edge and the text is bigger than on a half-size copy. */
+function buildPrintDocumentHtmlTwoUp(bodyInner){
+  const css = printDocumentCss();
+  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Print</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+@page{ size: A4 portrait; margin: 0; }
+html, body{ margin:0 !important; padding:0 !important; background:#fff !important; width:210mm !important;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.pr-twoup-page{ display:block !important; position:relative !important; width:210mm !important; height:297mm !important; max-height:297mm !important;
+  overflow:hidden !important; box-sizing:border-box !important; page-break-after:avoid !important; break-after:avoid !important; }
+.pr-twoup-slot{ position:relative !important; box-sizing:border-box !important; width:210mm !important; height:148.5mm !important; overflow:hidden !important;
+  padding:6mm 6mm 3mm !important; }
+.pr-twoup-slot + .pr-twoup-slot{ border-top:1px dashed #8a93a1 !important; }
+.pr-twoup-inner{ transform-origin:top left; box-sizing:border-box; }
+.pr-twoup-slot .pr-table td{ white-space:nowrap !important; }
+.pr-twoup-slot .pr-copy-label{ position:absolute !important; top:1.5mm !important; right:3mm !important; font-family:'Oswald',sans-serif !important;
+  font-size:7px !important; font-weight:600 !important; letter-spacing:0.16em !important; color:#8a93a1 !important; text-transform:uppercase !important; z-index:1 !important; }
+${css}
+</style></head><body>${bodyInner}</body></html>`;
+}
+
+/** Largest zoom (up to 2.2) at which a copy still fits its half-sheet: the layout width is availW / zoom, so a bigger zoom also wraps less. */
+function fitTwoUpRoot(doc){
+  const slots = [...doc.querySelectorAll('.pr-twoup-slot')];
+  let used = 1;
+  slots.forEach(slot=>{
+    const inner = slot.querySelector('.pr-twoup-inner');
+    if (!inner) return;
+    const cs = getComputedStyle(slot);
+    const availW = Math.max(1, slot.clientWidth - (parseFloat(cs.paddingLeft)||0) - (parseFloat(cs.paddingRight)||0));
+    const availH = Math.max(1, slot.clientHeight - (parseFloat(cs.paddingTop)||0) - (parseFloat(cs.paddingBottom)||0));
+    sizePrintTables(slot);
+    const fits = (z)=>{
+      inner.style.transform = 'none';
+      inner.style.width = (availW / z) + 'px';
+      sizePrintTables(slot);
+      const tablesFit = [...inner.querySelectorAll('table')].every(t=> t.offsetWidth <= (t.parentElement ? t.parentElement.clientWidth : availW / z) + 1);
+      return tablesFit && inner.offsetHeight * z <= availH * 0.97 && inner.scrollWidth <= availW / z + 1;
+    };
+    let lo = 0.6, hi = 2.2;
+    if (fits(hi)) lo = hi;
+    else for (let i = 0; i < 14; i++){ const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+    inner.style.width = (availW / lo) + 'px';
+    inner.style.transform = `scale(${lo})`;
+    used = Math.min(used === 1 ? lo : used, lo);
+  });
+  return used;
+}
+
+function printTwoUpPortrait(sheetHtml, copyLabels){
+  const labels = (copyLabels && copyLabels.length) ? copyLabels : ['Office Copy', 'Ship Copy'];
+  const bodyInner = '<div class="pr-twoup-page">' + labels.map(label=>
+    `<div class="pr-twoup-slot"><span class="pr-copy-label">${label}</span><div class="pr-twoup-inner">${sheetHtml}</div></div>`
+  ).join('') + '</div>';
+  const iframe = document.createElement('iframe');
+  iframe.setAttribute('aria-hidden', 'true');
+  iframe.style.cssText = 'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;opacity:0;pointer-events:none;';
+  document.body.appendChild(iframe);
+  const doc = iframe.contentDocument;
+  doc.open();
+  doc.write(buildPrintDocumentHtmlTwoUp(bodyInner));
+  doc.close();
+  const win = iframe.contentWindow;
+  const cleanup = ()=>{ try{ iframe.remove(); }catch(e){} };
+  const go = ()=>{ try{ fitTwoUpRoot(doc); }catch(err){ console.warn('two-up fit', err); } runSystemPrint(win, cleanup); };
+  if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(()=> setTimeout(go, 40)).catch(()=> setTimeout(go, 120));
+  else setTimeout(go, 120);
+}
+
 function printDocHeader(opts){
   const { title, subtitle, badge, deptLine } = opts;
   const dept = (deptLine != null && deptLine !== '')
@@ -25449,8 +25521,8 @@ function printRobSnapshot(entry, dt, rowsForPrint){
     ${printSection('Stock Balance', printRobBalanceTableHtml(rowsForPrint))}
     ${printSignatory(entry)}
   </div>`;
-  /* Full A4 landscape per copy — transposed tank columns need the long edge. */
-  printLandscapeFullPages(sheetHtml);
+  /* Both copies on one A4 sheet, crosswise, each filling its half. */
+  printTwoUpPortrait(sheetHtml);
 }
 
 function vsStatHtml(label, val, unit){
