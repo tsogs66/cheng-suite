@@ -1375,6 +1375,21 @@ function render() {
   else if (page === 'notes' && window.TankNotes) TankNotes.render(main);
   else if (CATS.some((c) => c.id === page) && !STATE.route.tankId) renderCategory(main, page);
   else if (STATE.route.tankId) renderTankDetail(main, STATE.route.tankId);
+  wrapInPageCard(main, page);
+}
+
+/* Pages that are only loose lists get the same one coloured card as the other pages. */
+function wrapInPageCard(main, page) {
+  const wanted = ['dashboard', 'calibration', 'sounding-card', 'iso8217'].includes(page)
+    || (CATS.some((c) => c.id === page) && !STATE.route.tankId);
+  if (!wanted || !main || main.querySelector(':scope > .pg-card')) return;
+  const kids = Array.from(main.children).filter((n) => !n.classList.contains('offline-banner'));
+  if (kids.length === 1 && kids[0].matches('.form-panel, .panel')) return;
+  if (!kids.length) return;
+  const card = document.createElement('div');
+  card.className = 'form-panel pg-card';
+  main.insertBefore(card, kids[0]);
+  kids.forEach((k) => card.appendChild(k));
 }
 
 /* ---------- Dashboard ---------- */
