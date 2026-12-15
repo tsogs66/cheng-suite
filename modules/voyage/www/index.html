@@ -23174,10 +23174,10 @@ function printLandscapeFullPages(sheetHtml, copyLabels){
   return fittedHtml;
 }
 
-/* Office and Ship copy on ONE A4 portrait sheet, one above the other with a cut line between. Each copy is laid out crosswise
-   (wide and short, like the landscape sheet) and enlarged as far as the width and height of its half allow, so the sheet is used
-   edge to edge and the text is bigger than on a half-size copy. */
 function buildPrintDocumentHtmlTwoUp(bodyInner){
+  /* Office and Ship copy on ONE A4 portrait sheet, one above the other with a cut line between. Each copy is laid out crosswise
+     (wide and short, like the landscape sheet) and enlarged as far as the width and height of its half allow, so the sheet is used
+     edge to edge and the text is bigger than on a half-size copy. */
   const css = printDocumentCss();
   return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Print</title>
 <link href="fonts/fonts.css" rel="stylesheet">
@@ -23198,8 +23198,8 @@ ${css}
 </style></head><body>${bodyInner}</body></html>`;
 }
 
-/** Largest zoom (up to 2.2) at which a copy still fits its half-sheet: the layout width is availW / zoom, so a bigger zoom also wraps less. */
 function fitTwoUpRoot(doc){
+  /* Largest zoom (up to 2.2) at which a copy still fits its half-sheet: the layout width is availW / zoom, so a bigger zoom also wraps less. */
   const slots = [...doc.querySelectorAll('.pr-twoup-slot')];
   let used = 1;
   slots.forEach(slot=>{
