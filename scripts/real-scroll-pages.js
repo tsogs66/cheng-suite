@@ -732,10 +732,14 @@ module.exports = async function realPages({ browser, root, outDir }) {
     });
     /* The figures arrive after the pane opens; give them time instead of reading at a fixed moment. */
     let speed = '';
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 48; i++) {
       await page.waitForTimeout(250);
       speed = await page.locator('#homeEngineStats').innerText().catch(() => '');
       if (/12\.4/.test(speed)) break;
+      /* If the pane button was tapped before the Home page had wired it, tap it again every two seconds. */
+      if (i % 8 === 7) {
+        await page.evaluate(() => { const btn = document.querySelector('#homePaneNav [data-pane="engine"]'); if (btn) btn.click(); });
+      }
     }
     await page.locator('#homeEnginePanel').screenshot({ path: path.join(outDir, 'engine-800x1280.png') }).catch(() => page.screenshot({ path: path.join(outDir, 'engine-800x1280.png') }));
     const speedOk = /12\.40 kn/.test(speed) || /12\.4 kn/.test(speed);
