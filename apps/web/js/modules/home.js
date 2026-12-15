@@ -309,7 +309,8 @@ window.ChengProModules.home = {
           rearranging = !rearranging;
           paintTankOverview();
         });
-        root.querySelector('#resetHomeTankLayout')?.addEventListener('click', () => {
+        root.querySelector('#resetHomeTankLayout')?.addEventListener('click', async () => {
+          if (!await askConfirm('Reset the tank layout on Home?\n\nThe tank cards you rearranged go back to the standard order. No tank data is changed.', 'Reset layout')) return;
           if (Dash && typeof Dash.clearFuelGridLayout === 'function') {
             Dash.clearFuelGridLayout(tankVesselId);
           }

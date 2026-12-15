@@ -499,7 +499,10 @@ function buildPrintIdentityPanel({ vesselId, assets: initialAssets, getChEngName
   };
 
   panel.querySelector('#sig-remove').onclick = async () => {
-    delete assets.chEngSignatures[signatureKeyFor(getChEngName())];
+    const who = getChEngName();
+    if (!assets.chEngSignatures[signatureKeyFor(who)]) return;
+    if (!await askConfirm(`Remove the signature of ${who || 'the Chief Engineer'}?\n\nReports and printouts will show no signature until it is uploaded or drawn again. Saved entries are not changed.`, 'Remove signature')) return;
+    delete assets.chEngSignatures[signatureKeyFor(who)];
     await saveAssets();
     renderPreviews();
   };
@@ -554,6 +557,8 @@ function buildPrintIdentityPanel({ vesselId, assets: initialAssets, getChEngName
   };
 
   panel.querySelector('#logo-remove').onclick = async () => {
+    if (!assets.vesselLogo) return;
+    if (!await askConfirm('Remove the vessel logo?\n\nIt will no longer print on reports until you upload it again. Saved entries are not changed.', 'Remove logo')) return;
     assets.vesselLogo = null;
     await saveAssets();
     renderPreviews();

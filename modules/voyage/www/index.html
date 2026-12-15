@@ -13686,7 +13686,11 @@ function renderFuelTypeManagement(){
       </tr>`;
     }).join('');
     fuelBody.querySelectorAll('[data-remove-fuel]').forEach(btn=>{
-      btn.addEventListener('click', ()=> removeFuelType(btn.dataset.removeFuel));
+      btn.addEventListener('click', async ()=>{
+        const t = fuelTankList().find(x=>x.id===btn.dataset.removeFuel);
+        if (!await askConfirm(`Remove ${t ? t.name : 'this fuel type'}?\n\nIt is taken out of the setup together with its opening ROB and capacity. Existing log entries are not changed.`, 'Remove')) return;
+        removeFuelType(btn.dataset.removeFuel);
+      });
     });
     fuelBody.querySelectorAll('[data-fuel-tank-grade]').forEach(sel=>{
       sel.addEventListener('change', ()=>{
@@ -13724,7 +13728,11 @@ function renderFuelTypeManagement(){
       </tr>`;
     }).join('');
     lubeBody.querySelectorAll('[data-remove-lube]').forEach(btn=>{
-      btn.addEventListener('click', ()=> removeLubeType(btn.dataset.removeLube));
+      btn.addEventListener('click', async ()=>{
+        const t = lubeTankList().find(x=>x.id===btn.dataset.removeLube);
+        if (!await askConfirm(`Remove ${t ? t.name : 'this lube type'}?\n\nIt is taken out of the setup together with its opening ROB and capacity. Existing log entries are not changed.`, 'Remove')) return;
+        removeLubeType(btn.dataset.removeLube);
+      });
     });
   }
   if (fwBody){
@@ -13737,7 +13745,11 @@ function renderFuelTypeManagement(){
       </tr>`;
     }).join('');
     fwBody.querySelectorAll('[data-remove-fw]').forEach(btn=>{
-      btn.addEventListener('click', ()=> removeFwType(btn.dataset.removeFw));
+      btn.addEventListener('click', async ()=>{
+        const t = fwTankList().find(x=>x.id===btn.dataset.removeFw);
+        if (!await askConfirm(`Remove ${t ? t.name : 'this fresh water tank'}?\n\nIt is taken out of the setup together with its opening ROB and capacity. Existing log entries are not changed.`, 'Remove')) return;
+        removeFwType(btn.dataset.removeFw);
+      });
     });
   }
 }
@@ -42329,7 +42341,7 @@ function askText(opts){
     guarded.__orbGuard = true;
     window.switchTab = guarded;
   }
-  document.addEventListener('click', (ev) => {
+  document.addEventListener('click', async (ev) => {
     const save = ev.target.closest && ev.target.closest('[data-orb-save-setup]');
     if (save && save.id !== 'btnOrbSaveSetup'){
       ev.preventDefault();
@@ -42339,6 +42351,7 @@ function askText(opts){
     const discard = ev.target.closest && ev.target.closest('[data-orb-discard]');
     if (discard){
       ev.preventDefault();
+      if (!await askConfirm('Discard this e-ORB entry?\n\nEverything entered in the guided entry is thrown away. Nothing is added to the oil record book. Entries already saved are not changed.', 'Discard entry')) return;
       orbDiscardEntry();
       return;
     }
