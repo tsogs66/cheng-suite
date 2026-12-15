@@ -738,8 +738,8 @@ label.btn { margin: 0; }
 }
 .hint { font-size: 12px; color: var(--text-dim); margin-top: 4px; line-height: 1.5; }
 .form-row .hint { font-size: 12px; color: var(--text-faint); margin-top: 4px; }
-.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.form-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.form-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .detail-grid { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
 
@@ -1083,7 +1083,7 @@ html.bright .ref-table td.col-hl { color: #17625b; }
 /* Tablet / phone — stack dense grids before drawer so landscape tablets stay usable */
 @media (max-width: 1100px) {
   .detail-grid, .two-col, .fuel-panels { grid-template-columns: 1fr; }
-  .form-row-3 { grid-template-columns: 1fr 1fr; }
+  .form-row-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Drawer for phones + tablet portrait / narrow landscape (Tab S10 Lite class) */
@@ -1112,7 +1112,7 @@ html.bright .ref-table td.col-hl { color: #17625b; }
 }
 
 @media (max-width: 720px) {
-  .form-row-2, .form-row-3 { grid-template-columns: 1fr; }
+  .form-row-2, .form-row-3 { grid-template-columns: minmax(0, 1fr); }
   .excel-scroll { max-height: min(58vh, 58dvh); }
   table.excel-table input[type="number"] {
     width: 58px; min-width: 58px; font-size: 16px; padding: 6px 2px;
@@ -3860,3 +3860,8 @@ html.bunker-ops-embed .page-head h1{margin-bottom:0}
 /* Keyboard users: first Tab shows this and jumps past the menu. */
 .skip-link{position:fixed;left:8px;top:-60px;z-index:2147483600;padding:10px 14px;border-radius:8px;background:#fff;color:#0a1420;font:600 14px/1.2 system-ui,Segoe UI,sans-serif;text-decoration:none;border:2px solid #0a1420;transition:top .1s}
 .skip-link:focus{top:8px}
+
+/* one card around a page that is only loose lists; cards inside it stay as they are */
+.form-panel.pg-card > .form-panel { box-shadow: none; }
+.form-row, .form-row > select, .form-row > input { min-width: 0; max-width: 100%; }
+.form-panel select { text-overflow: ellipsis; }

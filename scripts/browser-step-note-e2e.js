@@ -27,7 +27,7 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
     const f = p.frames().find((x) => /voyage/i.test(x.url()) && x !== p.mainFrame());
     for (let i = 0; i < 60; i++) { if (await f.evaluate(() => typeof esUpdateStale === 'function' && !!document.getElementById('esStale'))) break; await p.waitForTimeout(500); }
     // an entry on screen with its summary open (steps 2 to 4 show the saved watch)
-    const ready = await f.evaluate(async () => {
+    const openEntry = () => f.evaluate(async () => {
       state.setup.voyageNumber = state.setup.voyageNumber || 'N1';
       const e = normalizeEntry({ id: 'qa-note-1', datetime: '2026-07-01T12:00', operation: 'NOON - AT SEA', vesselId: state.activeVesselId, me: { meter: 1000, type: 'HFO', sg: 0.98 }, ge: { meter: 500, type: 'MDO/MGO', sg: 0.87 }, blr: { meter: 200, type: 'MDO/MGO', sg: 0.87 } });
       state.entries = [e];
@@ -38,6 +38,9 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
       await new Promise((r) => setTimeout(r, 700));
       return { editing: !!editingId, open: esSummaryOpen(), step: esStep };
     });
+    // the demo vessel can finish loading in the background a moment later and redraw the page: ask again until the entry stays open
+    let ready = await openEntry();
+    for (let i = 0; i < 6 && !(ready.editing && ready.open && ready.step === 2); i++) { await p.waitForTimeout(1500); ready = await openEntry(); }
     ck('an entry is open on step 2', ready.editing && ready.open && ready.step === 2, ready);
     const shown = () => f.evaluate(() => { esUpdateStale(); const el = document.getElementById('esStale'); return !!el && !el.hidden; });
     ck('nothing changed: the note is not shown', !(await shown()));
@@ -47,8 +50,12 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
     await f.evaluate(() => { esStep = 2; esRender(); });
     ck('…and it stays away after the screen is redrawn', !(await shown()));
     // now the person edits step 1
-    await f.evaluate(() => esSetStep(1, { quiet: true })); await p.waitForTimeout(700);
-    const sel = await f.evaluate(() => { const vis = (n) => n.offsetWidth > 0 && n.offsetHeight > 0; const el = [...document.querySelectorAll('#logEntryFormPanel input[type="number"]:not([readonly]):not([disabled])')].find(vis); el.id = el.id || 'qa-edit'; return '#' + el.id; });
+    let sel = null;
+    for (let i = 0; i < 20 && !sel; i++) {
+      await f.evaluate(() => { esSetStep(1, { quiet: true }); }); await p.waitForTimeout(600);
+      sel = await f.evaluate(() => { const vis = (n) => n.offsetWidth > 0 && n.offsetHeight > 0; const el = [...document.querySelectorAll('#logEntryFormPanel input:not([type="hidden"]):not([type="checkbox"]):not([readonly]):not([disabled])')].find(vis); if (!el) return null; el.id = el.id || 'qa-edit'; return '#' + el.id; });
+    }
+    if (!sel) console.log('DEBUG step 1 has no visible field', JSON.stringify(await f.evaluate(() => ({ step: esStep, panel: !!document.getElementById('logEntryFormPanel'), inputs: document.querySelectorAll('#logEntryFormPanel input').length, vis: [...document.querySelectorAll('#logEntryFormPanel input')].filter((n) => n.offsetWidth > 0).length, hidden: (document.getElementById('logEntryFormPanel') || {}).hidden, html: (document.getElementById('logEntryFormPanel') || { innerHTML: '' }).innerHTML.slice(0, 160) }))));
     await f.click(sel); await p.keyboard.type('7');
     await f.evaluate(() => esSetStep(2, { quiet: true }));
     ck('the person changed step 1: the note appears', await shown());
