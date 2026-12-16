@@ -393,7 +393,7 @@ html, body{
   font-size:7.2pt;
 }
 .pr-tsc-method-cell{
-  text-align:center; white-space:nowrap; font-size:7pt; padding:0.3mm 0.35mm !important;
+  text-align:center; white-space:nowrap; font-size:8pt; padding:0.3mm 0.35mm !important;
   vertical-align:middle;
 }
 .pr-tsc-method-cell .pr-tsc-chk{
@@ -418,7 +418,7 @@ html, body{
 .pr-tsc-table{
   width:100%;
   border-collapse:collapse; table-layout:fixed;
-  font-size:8pt; margin:0; flex:0 0 auto;
+  font-size:9pt; margin:0; flex:0 0 auto;
 }
 .pr-tsc-table th, .pr-tsc-table td{
   border:0.5pt solid #222; padding:0.7mm 0.7mm;
@@ -431,14 +431,14 @@ html, body{
   height:auto; min-height:4mm;
 }
 /* table-layout is fixed: the widths come from the first row, so the heading cells carry them */
-.pr-tsc-table th:nth-child(1){ width:46%; }
-.pr-tsc-table th:nth-child(2){ width:32%; }
-.pr-tsc-table th:nth-child(3){ width:12%; }
-.pr-tsc-table th:nth-child(4){ width:10%; }
-.pr-tsc-tank{ text-align:left; width:46%; font-weight:500; }
-.pr-tsc-method-cell{ width:32%; }
-.pr-tsc-cm{ text-align:center; width:12%; }
-.pr-tsc-temp{ text-align:center; width:10%; }
+.pr-tsc-table th:nth-child(1){ width:50%; }
+.pr-tsc-table th:nth-child(2){ width:33%; }
+.pr-tsc-table th:nth-child(3){ width:10%; }
+.pr-tsc-table th:nth-child(4){ width:7%; }
+.pr-tsc-tank{ text-align:left; width:50%; font-weight:500; }
+.pr-tsc-method-cell{ width:33%; }
+.pr-tsc-cm{ text-align:center; width:10%; }
+.pr-tsc-temp{ text-align:center; width:7%; }
 .pr-tsc-empty{ text-align:center; color:#666; font-style:italic; }
 .pr-tsc-by{
   flex:0 0 auto; margin-top:auto; padding-top:2.2mm; width:100%;
