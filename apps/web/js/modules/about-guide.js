@@ -728,6 +728,24 @@ window.ChengProAboutGuide = (function () {
       ]
     },
     {
+      group: 'Voyage Chief',
+      q: 'How do I preview a printout and zoom in before I print?',
+      purpose: 'Every printout in the suite opens a preview of the A4 sheets first. Nothing goes to the printer until you press Print, and Close sends nothing. The text on paper is at least 8 pt in Voyage Chief and at least 7 pt in Tank Chief; the Consumption Plan prints one sheet per voyage leg instead of being shrunk onto one page.',
+      steps: [
+        'Press Print (or Print & Save) on any page. The preview opens over the page, showing the sheets at paper size and how many there are.',
+        'Zoom in: hold Ctrl and turn the mouse wheel up, or pinch out with two fingers on a touch screen. Zoom out: Ctrl and wheel down, or pinch in. The + and − buttons do the same; Fit shows the whole width of the sheet; 100% shows the real paper size. The wheel alone scrolls to the next sheet.',
+        'Press Print to send it to the printer or save as PDF. Press Close, or Esc, to leave without printing.'
+      ],
+      buttons: [
+        'Print — sends the sheets to the printer or to Save as PDF',
+        'Close (Esc) — leaves the preview, nothing is printed',
+        '− / + / Fit / 100% — zoom; Ctrl + mouse wheel and a two-finger pinch zoom as well'
+      ],
+      undo: [
+        'A wrong print is only paper. Close the preview, correct the entry, and print again.'
+      ]
+    },
+    {
       group: 'Backup and handover',
       q: 'Which backup do I use, and what does restore do compared with merge?',
       purpose: 'A backup is a file on this device or a USB stick. Restore replaces what this device has with the file. Merge keeps local records and copies in anything newer or missing. Export of one leg or one ship is smaller than the whole program.',

@@ -199,14 +199,14 @@
       purpose: 'Receipts are fuel and lube taken. ROB is what remains from the log. Abstracts and range totals print entries you already saved.',
       steps: [
         'Receipts: fill the delivery and press Log Receipt.',
-        'ROB: it follows the latest entry unless you pick another report. Print ROB Sheet prints that report. Back to latest returns to the newest entry.',
+        'ROB: it follows the latest entry unless you pick another report. Print ROB Sheet prints that report: the Office copy and the Ship copy come out together on one portrait A4 sheet, one above the other. Lube oils are always listed in the same order: ME system, GE system, Cyl high, Cyl low. Back to latest returns to the newest entry.',
         'Voyage Abstract: check the rows, Download CSV if the office wants a file.',
         'Range Totals: set the range, or press Whole voyage, then Print Totals & Averages.',
         'Reports: complete the sheet and press Save Supplementary Report.'
       ],
       buttons: [
         'Log Receipt — adds the delivery to this voyage',
-        'Print ROB Sheet — prints the ROB you are viewing',
+        'Print ROB Sheet — prints the ROB you are viewing (Office and Ship copy on one sheet)',
         'Whole voyage — the range becomes every entry on this leg',
         'Export Weekly Abstract (CSV) — a file, not a second log'
       ],
@@ -329,6 +329,24 @@
       undo: [
         'A push or pull that overwrote a good leg is undone only from a backup taken before it.',
         'Keep Data Persistent does not delete a leg that exists on only one side. A leg you untick is left as it was.'
+      ]
+    },
+    {
+      group: 'Cards',
+      q: 'How do I preview a printout and zoom in before I print?',
+      purpose: 'Every printout in the suite opens a preview of the A4 sheets first. Nothing goes to the printer until you press Print, and Close sends nothing. The text on paper is at least 8 pt in Voyage Chief and at least 7 pt in Tank Chief; the Consumption Plan prints one sheet per voyage leg instead of being shrunk onto one page.',
+      steps: [
+        'Press Print (or Print & Save) on any page. The preview opens over the page, showing the sheets at paper size and how many there are.',
+        'Zoom in: hold Ctrl and turn the mouse wheel up, or pinch out with two fingers on a touch screen. Zoom out: Ctrl and wheel down, or pinch in. The + and − buttons do the same; Fit shows the whole width of the sheet; 100% shows the real paper size. The wheel alone scrolls to the next sheet.',
+        'Press Print to send it to the printer or save as PDF. Press Close, or Esc, to leave without printing.'
+      ],
+      buttons: [
+        'Print — sends the sheets to the printer or to Save as PDF',
+        'Close (Esc) — leaves the preview, nothing is printed',
+        '− / + / Fit / 100% — zoom; Ctrl + mouse wheel and a two-finger pinch zoom as well'
+      ],
+      undo: [
+        'A wrong print is only paper. Close the preview, correct the entry, and print again.'
       ]
     },
     {

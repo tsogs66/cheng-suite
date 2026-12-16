@@ -29,5 +29,9 @@ for (const label of ['Print summary', 'Save this summary', 'Mark the queue as re
   'Print All Meters + Rev. Counter', 'Print Fuel Meters Only', 'Show Sample', 'Print Blank Form (A4 Landscape ÷2)', 'Preview Blank Form']) {
   ok('button "' + label + '" is on the Voyage Chief page', voyageHtml.includes('>' + label + '<'));
 }
+for (const [name, g] of [['Voyage guide', voyageGuide], ['Shell guide', shellGuide]]) {
+  ok(name + ' explains the print preview and its zoom', /preview of the A4 sheets/.test(g) && /Ctrl and turn the mouse wheel/.test(g) && /pinch out/.test(g) && /Esc/.test(g));
+}
+ok('Voyage guide says the ROB sheet is Office and Ship copy on one sheet and gives the lube order', /Office copy and the Ship copy come out together on one portrait A4 sheet/.test(voyageGuide) && /ME system, GE system, Cyl high, Cyl low/.test(voyageGuide));
 ok('Fill from the active vessel is on the Converter page', /Fill from the active vessel/.test(converterPage));
 console.log('guides: ' + n + ' checks passed');
