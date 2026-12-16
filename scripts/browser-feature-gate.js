@@ -266,7 +266,8 @@ function waitListen() {
       const optText = sel ? [...sel.options].map((o) => o.textContent || '').join(' ') : '';
       const rob = optText + ' ' + ((document.getElementById('page-rob') || document.body).innerText || '');
       if (typeof switchTab === 'function') switchTab('reports');
-      const reports = (document.getElementById('page-reports') || document.body).innerText || '';
+      /* the Reports page is in tabs now: read the text of every tab, not only the one on screen */
+      const reports = (document.getElementById('page-reports') || document.body).textContent || '';
       if (typeof switchTab === 'function') switchTab('entry');
       const noon = (document.getElementById('in_datetime') || {}).value || '';
       const list = (document.body.innerText || '');

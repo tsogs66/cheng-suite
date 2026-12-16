@@ -5269,11 +5269,16 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
 
   <!-- RECEIPTS -->
   <div class="page" id="page-receipts">
-    <div class="panel">
+    <div class="pg-tabs" role="tablist" aria-label="Receipts" data-pg-tabs="receipts">
+      <button type="button" class="pg-tab" role="tab" data-pg-tab="list">Receipts</button>
+      <button type="button" class="pg-tab" role="tab" data-pg-tab="log">Log a receipt</button>
+      <button type="button" class="pg-tab" role="tab" data-pg-tab="bdn">BDN documents</button>
+    </div>
+    <div class="panel" data-rc="list log">
       <h2>Bunker / Lube / Fresh Water Receipts</h2>
-      <div class="receipts-list" id="receiptsList"></div>
-      <div class="hint">The date and time a receipt is logged decide which log entry it first goes into: it joins R.O.B. with the first report at or after that time. A receipt with a date only counts from the first report of that day.</div>
-      <div class="form-grid cols3">
+      <div class="receipts-list" id="receiptsList" data-rc="list"></div>
+      <div class="hint" data-rc="list">The date and time a receipt is logged decide which log entry it first goes into: it joins R.O.B. with the first report at or after that time. A receipt with a date only counts from the first report of that day.</div>
+      <div class="form-grid cols3" data-rc="log">
         <div class="field"><label>Date</label><input type="date" id="rcpt_date"></div>
         <div class="field"><label>Time (ship's clock)</label><input type="time" id="rcpt_time"></div>
         <div class="field"><label>Category</label>
@@ -5298,10 +5303,10 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
         <div class="field"><label>LCV / net specific energy — kJ/kg or MJ/kg (test report or BDN)</label><input type="number" step="any" id="rcpt_lcv" placeholder="e.g. 40500 or 40.5"></div>
         <div class="field"><label>Viscosity (cSt)</label><input type="number" step="0.1" id="rcpt_viscosity" placeholder="e.g. 380"></div>
       </div>
-      <div class="btn-row"><button class="primary small" id="btnAddReceipt">Log Receipt</button> <button class="ghost small" id="btnCancelReceiptEdit" hidden>Cancel edit</button></div>
+      <div class="btn-row" data-rc="log"><button class="primary small" id="btnAddReceipt">Log Receipt</button> <button class="ghost small" id="btnCancelReceiptEdit" hidden>Cancel edit</button></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" data-rc="bdn">
       <h2>BDN Documents</h2>
       <div class="hint">PDF or photo of the BDN. Files are stored in this browser's local database (not on disk) so they can be viewed anytime you reopen this app in the same browser — there's no way for a web page to save files directly into a folder on your computer, so use "Download" below to save a copy wherever you like. <strong>Take Picture</strong> uses the camera on Android or a webcam on Windows.</div>
       <div class="form-grid cols3" style="margin-top:10px;">
@@ -5334,6 +5339,11 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
 
   <!-- SUMMARY -->
   <div class="page active" id="page-summary">
+    <div class="pg-tabs" role="tablist" aria-label="Voyage" data-pg-tabs="summary">
+      <button type="button" class="pg-tab" role="tab" data-pg-tab="voyage">Voyage</button>
+      <button type="button" class="pg-tab" role="tab" data-pg-tab="fuel">Fuel &amp; ROB</button>
+      <button type="button" class="pg-tab" role="tab" data-pg-tab="engine">Engine</button>
+    </div>
     <div class="panel" data-hv="voyage">
       <div class="voyage-progress-head">
         <div>
@@ -5482,6 +5492,12 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
 
   <!-- REPORTS -->
   <div class="page" id="page-reports">
+    <div class="pg-tabs" role="tablist" aria-label="Reports" data-pg-tabs="reports">
+      <button type="button" class="pg-tab" role="tab" data-pg-tab="noon">Noon to noon</button>
+      <button type="button" class="pg-tab" role="tab" data-pg-tab="supp">Supplementary reports</button>
+      <button type="button" class="pg-tab" role="tab" data-pg-tab="check">Consumption check</button>
+      <button type="button" class="pg-tab" role="tab" data-pg-tab="cards">Blank cards</button>
+    </div>
     <div class="panel" id="robSnapshotPanel" style="display:none;">
       <h2>REMAINING ONBOARD</h2>
       <div class="form-grid cols3">
@@ -5502,7 +5518,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       </div>
     </div>
 
-    <div class="panel" id="n2nPanel">
+    <div class="panel" id="n2nPanel" data-rp="noon">
       <h2>Noon to Noon Report</h2>
       <div class="hint">One noon-style sheet that adds up every report from the previous noon to the noon you pick: hours, distance, fuel by unit and grade, fresh water and R.O.B. Use it where a charter party asks for noon-to-noon figures although there were other operations in between.</div>
       <div class="field" style="margin-bottom:4px;">
@@ -5536,13 +5552,13 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       </div>
     </div>
 
-    <div class="panel">
+    <div class="panel" data-rp="supp">
       <h2>Select Report Category</h2>
       <div class="hint">Pick a category to list matching log entries — same as the report buttons in the original workbook's Voyage Report tab. Selecting an entry opens its supplementary report for additional data not captured on the main Log Entry form.</div>
       <div class="btn-row" id="reportCategoryButtons"></div>
     </div>
 
-    <div class="panel" id="reportListPanel" style="display:none;">
+    <div class="panel" id="reportListPanel" data-rp="supp" style="display:none;">
       <h2 id="reportListTitle">Matching Entries</h2>
       <div class="table-scroll">
         <table>
@@ -5552,7 +5568,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       </div>
     </div>
 
-    <div class="panel" id="reportEditorPanel" style="display:none;">
+    <div class="panel" id="reportEditorPanel" data-rp="supp" style="display:none;">
       <h2 id="reportEditorTitle">Supplementary Report</h2>
       <div class="form-grid cols3" id="reportEditorHeader"></div>
 
@@ -5627,7 +5643,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       </div>
     </div>
 
-    <div class="panel" id="consComparePanel">
+    <div class="panel" id="consComparePanel" data-rp="check">
       <h2>Flowmeter and Manual Consumption</h2>
       <p class="report-lead">Fuel and lube oil for each log entry. Flowmeter is the quantity calculated from the meter readings. Manual is the figure booked on the report: the typed override when one was entered, otherwise the same flowmeter figure. Difference is manual minus flowmeter. A plus means more was booked than the meters show. A minus means less.</p>
       <div class="table-scroll">
@@ -5638,7 +5654,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       </div>
     </div>
 
-    <div class="panel">
+    <div class="panel" data-rp="cards">
       <h2>Flowmeter Card</h2>
       <div class="hint">Blank A4 handouts for the watchkeeper — eight identical slips per page (2×4), cut on the dashed lines. Each slip has Date, Operation, and a meter table. Inlet/Outlet columns follow <strong>Vessel Data → Flowmeters &amp; Counters → Setup Type</strong> (SINGLE, DUAL ME, DUAL GE, or DUAL BOTH).</div>
       <div class="btn-row">
@@ -5649,7 +5665,7 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
       <div class="hint" id="flowmeterRecordArrHint">All meters: M/E, G/E, Boiler, Cylinder Oil, Rev. Counter, FW Generator. Fuel-only: M/E, G/E, Boiler (no cyl oil, rev counter, or FW generator).</div>
     </div>
 
-    <div class="panel">
+    <div class="panel" data-rp="cards">
       <h2>Log Entry Data Card</h2>
       <div class="hint">Blank A4 <strong>landscape</strong> form for the watchkeeper to fill by hand and hand to the Chief Engineer. Includes flowmeters + rev counter (Inlet/Outlet follow Vessel Data Setup Type), watch/operation, main engine, auxiliaries, and tank ROB — not consumption MT. <strong>Two identical copies</strong> on one page, each exactly half the sheet (148.5&nbsp;mm) — cut on the centre dashed line.</div>
       <div class="btn-row">
@@ -5901,7 +5917,8 @@ html.bright .bp-result.bp-result-neg .bp-result-value b{color:#b3261e;}
 .pg-tab{flex:1 1 auto;min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid var(--line,rgba(128,144,168,.5));background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
 .pg-tab.active{background:var(--accent,#2a6fb0);color:#fff;border-color:transparent}
 .pg-tab:focus-visible{outline:3px solid currentColor;outline-offset:2px}
-[data-vs][hidden],[data-fm][hidden]{display:none !important}
+[data-vs][hidden],[data-fm][hidden],[data-rc][hidden],[data-rp][hidden],#page-summary [data-hv][hidden]{display:none !important}
+html[class*="home-view-"] #page-summary>.pg-tabs{display:none}
 .pg-sec{padding:4px 0 14px;margin-bottom:14px;border-bottom:1px solid var(--line,rgba(128,144,168,.28))}
 .pg-card .panel{background:none;border:0;box-shadow:none;border-radius:0;padding:0 0 8px;margin-bottom:12px}
 .pg-card .panel::before,.pg-card .panel::after{display:none}
@@ -5921,7 +5938,8 @@ html.chengaio-embed #page-setup .pg-tab-vessel{display:none}
     function show(n){
       if(!tabs.some(function(t){return t.dataset.pgTab===n&&getComputedStyle(t).display!=='none';})) n=first;
       tabs.forEach(function(t){var on=t.dataset.pgTab===n;t.classList.toggle('active',on);t.setAttribute('aria-selected',on?'true':'false');});
-      [].forEach.call(page.querySelectorAll('['+attr+']'),function(el){el.hidden=(' '+el.getAttribute(attr)+' ').indexOf(' '+n+' ')<0;});
+      var homeView=/home-view-/.test(document.documentElement.className);
+      [].forEach.call(page.querySelectorAll('['+attr+']'),function(el){el.hidden=homeView?false:(' '+el.getAttribute(attr)+' ').indexOf(' '+n+' ')<0;});
       try{localStorage.setItem(store,n);}catch(e){}
     }
     tabs.forEach(function(t,i){
@@ -5935,6 +5953,12 @@ html.chengaio-embed #page-setup .pg-tab-vessel{display:none}
   function init(){
     wire(document.getElementById('page-voyagesetup'),'data-vs','chengVoyageSetupTab','voyage');
     wire(document.getElementById('page-setup'),'data-fm','chengFuelMachTab','fuel');
+    wire(document.getElementById('page-summary'),'data-hv','chengVoyageSummaryTab','voyage');
+    wire(document.getElementById('page-receipts'),'data-rc','chengReceiptsTab','list');
+    wire(document.getElementById('page-reports'),'data-rp','chengReportsTab','noon');
+    /* a supplementary report opened from anywhere (Summary, the list) brings its tab forward */
+    var rp=document.getElementById('page-reports');
+    if(rp&&rp.__pgShow){ ['reportListPanel','reportEditorPanel'].forEach(function(id){var el=document.getElementById(id); if(el&&window.MutationObserver) new MutationObserver(function(){ if(el.style.display!=='none') rp.__pgShow('supp'); }).observe(el,{attributes:true,attributeFilter:['style']}); }); }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
   window.addEventListener('load',init);
