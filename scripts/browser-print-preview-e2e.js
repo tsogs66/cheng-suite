@@ -85,7 +85,13 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
       ck('Close removes the preview', (await st()) === null);
       ck('Close prints nothing', (await p.evaluate(() => document.querySelectorAll('iframe[aria-hidden="true"]').length)) === 0);
       // Again, and Print
-      await f.evaluate(() => printVoyageSummary('pv-1')); await p.waitForSelector('#chengPrintPreview', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(800);
+      /* the page holds its Print button until the shell says the last job is done: wait for that, and ask again if the first ask was swallowed */
+      await f.waitForFunction(() => typeof printHoldActive !== 'function' || !printHoldActive(), null, { timeout: 20000 }).catch(() => {});
+      for (let a = 0; a < 3; a++) {
+        await f.evaluate(() => printVoyageSummary('pv-1'));
+        if (await p.waitForSelector('#chengPrintPreview', { timeout: 8000 }).then(() => true).catch(() => false)) break;
+      }
+      await p.waitForTimeout(800);
       ck('a second printout opens the preview again', (await st()) !== null);
       await p.click('#chengPrintPreview [data-pp="print"]'); await p.waitForTimeout(800);
       ck('Print closes the preview', (await st()) === null);
