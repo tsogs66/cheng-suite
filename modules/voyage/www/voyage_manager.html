@@ -21425,7 +21425,7 @@ function logEntryCardLayoutDocument(){
 }
 
 function buildLogEntryDataPrintDocument(pageHtml){
-  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Log Entry Data Card</title>
+  return printReadableDoc(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Log Entry Data Card</title>
 <style>
 @page{ size: A4 landscape; margin: 0; }
 html, body{
@@ -21620,7 +21620,7 @@ html, body{
 ${fitLogEntryDataRoot.toString()}
 try{ fitLogEntryDataRoot(document); }catch(_e){}
 <\/script>
-</body></html>`;
+</body></html>`, 7);
 }
 
 /** Fit both equal halves onto one A4 landscape page without clipping.
@@ -22739,6 +22739,24 @@ function printReadableCss(css){
   });
 }
 
+/* The same reading-size rule for a finished print document (px and pt sizes inside its style tags): body text at least bodyPt, labels one point less. */
+function printReadableDoc(html, bodyPt){
+  const body = bodyPt || 7;
+  const smallKind = /lbl|label|foot|unit|note|credit|byline|stamp|badge|subtitle|legal|dept|hint|copy|small|caption|sign-role|sign-name/i;
+  return String(html).replace(/<style([^>]*)>([\s\S]*?)<\/style>/gi, (all, attrs, css)=>{
+    const out = css.replace(/([^{}]+)\{([^{}]*)\}/g, (m, sel, decl)=>{
+      const floorPt = smallKind.test(sel) ? body - 1 : body;
+      const d = decl.replace(/font-size:\s*([\d.]+)(px|pt)/g, (mm, v, unit)=>{
+        const pt = unit === 'pt' ? parseFloat(v) : parseFloat(v) * 0.75;
+        if (pt >= body + 0.2) return mm;
+        return 'font-size:' + (Math.round(Math.max(pt, floorPt) * 100) / 100) + 'pt';
+      });
+      return sel + '{' + d + '}';
+    });
+    return '<style' + attrs + '>' + out + '</style>';
+  });
+}
+
 function sizePrintTables(root){
   root.querySelectorAll('table.pr-table').forEach(table=>{
     /* Bunker plan leg tables keep a fixed Calibri 11px entry size */
@@ -22913,8 +22931,10 @@ html, body{
   width:210mm !important; height:297mm !important; max-height:297mm !important;
   overflow:hidden !important; box-sizing:border-box !important;
   padding:7mm 8mm !important; background:#fff !important;
+  position:relative !important;
   ${pageBreak}
 }
+.pr-pageno{ position:absolute !important; right:8mm !important; bottom:2.5mm !important; font-size:7pt !important; letter-spacing:.04em !important; color:#667085 !important; }
 ${lastPage}
 .pr-page-portrait:has(.pr-sheet-noon),
 .pr-page-portrait:has(.pr-sheet-report){
@@ -23060,8 +23080,8 @@ function printPortraitPages(sheetHtmlList){
   const sheets = (Array.isArray(sheetHtmlList) ? sheetHtmlList : [sheetHtmlList]).filter(s => s != null);
   const pages = sheets.length ? sheets : [''];
   if (pages.length === 1) return printPortraitSinglePage(pages[0]);
-  const bodyInner = pages.map(html =>
-    `<div class="pr-page-portrait"><div class="pr-page-portrait-inner">${html}</div></div>`).join('');
+  const bodyInner = pages.map((html, i) =>
+    `<div class="pr-page-portrait"><div class="pr-page-portrait-inner">${html}</div><div class="pr-pageno">Page ${i + 1} of ${pages.length}</div></div>`).join('');
   const iframe = document.createElement('iframe');
   iframe.setAttribute('aria-hidden', 'true');
   /* A normal A4-sized box that is barely visible: a very tall or fully hidden frame can print nothing, and a long voyage makes dozens of pages. */

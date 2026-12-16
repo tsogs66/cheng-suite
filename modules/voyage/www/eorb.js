@@ -4537,6 +4537,13 @@
       '<th>Record of operations / signature of officer in charge</th></tr></thead><tbody>' + body + '</tbody></table></div>';
   }
 
+  /* Reading size on paper: nothing in the printed book is smaller than 7 pt (9.4 px); larger sizes stay. */
+  function readableOrbCss(css) {
+    return String(css).replace(/font-size:\s*([\d.]+)(px|pt)/g, (m, v, unit) => {
+      const pt = unit === 'pt' ? parseFloat(v) : parseFloat(v) * 0.75;
+      return pt >= 7 ? m : 'font-size:7pt';
+    });
+  }
   function buildPrintHtml(setup, entries, rangeLabel, opts) {
     /* The printed sheet is the on-screen book on a page: same builder, same stylesheet,
        plus the Master's signature block and the flag note a signed record carries. */
@@ -4546,7 +4553,7 @@
       stampDataUrl: opts && opts.stampDataUrl,
       emptyText: 'No entries in selected period.'
     });
-    return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Oil Record Book</title>' +
+    return ('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Oil Record Book</title>' +
       '<style>' +
       '@page{size:A4 portrait;margin:14mm 12mm 16mm;}' +
       'body{margin:0; background:#fff; font-family:Arial,Helvetica,sans-serif;}' +
@@ -4556,7 +4563,7 @@
       '.orb-book thead th, .orb-book tbody tr:nth-child(even){-webkit-print-color-adjust:exact; print-color-adjust:exact;}' +
       '.orb-book tbody tr:hover{background:transparent;}' +
       '.orb-page-num::after{content:counter(page) " of " counter(pages);}' +
-      '</style></head><body>' + inner + '</body></html>';
+      '</style></head><body>' + inner + '</body></html>').replace(/<style>([\s\S]*?)<\/style>/, (all, css) => '<style>' + readableOrbCss(css) + '</style>');
   }
 
   global.EORB = {

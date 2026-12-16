@@ -88,7 +88,14 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
       /* the page holds its Print button until the shell says the last job is done: wait for that, and ask again if the first ask was swallowed */
       await f.waitForFunction(() => typeof printHoldActive !== 'function' || !printHoldActive(), null, { timeout: 20000 }).catch(() => {});
       for (let a = 0; a < 3; a++) {
-        await f.evaluate(() => printVoyageSummary('pv-1'));
+        /* the demo vessel can finish loading in the background and replace the log: put the entry back before asking */
+        await f.evaluate(() => {
+          if (!state.entries.some((e) => e.id === 'pv-1')) {
+            state.setup.voyageNumber = 'P1';
+            state.entries = [normalizeEntry({ id: 'pv-1', datetime: '2026-07-01T12:00', operation: 'NOON - AT SEA', vesselId: state.activeVesselId, me: { meter: 1000, type: 'HFO', sg: 0.98 }, ge: { meter: 500, type: 'MDO/MGO', sg: 0.87 }, blr: { meter: 100, type: 'HFO', sg: 0.98 } })];
+          }
+          printVoyageSummary('pv-1');
+        });
         if (await p.waitForSelector('#chengPrintPreview', { timeout: 8000 }).then(() => true).catch(() => false)) break;
       }
       await p.waitForTimeout(800);
