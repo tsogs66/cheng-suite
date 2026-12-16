@@ -139,6 +139,12 @@ const INTENDED = [
    "  if (confirm((savedMessage || 'Entry saved.') + '\\n\\nPrint this saved entry now?')) {\n    printOrbEntries(rows, rangeLabel);\n  }\n"],
   ["  const pos = entry && entry.ecaPosition ? entry.ecaPosition : null;\n", ''],
   [" || (ecaPosText(pos) !== '\\u2014')", ''],
+  /* the Log Entry Data Card keeps to the reading size (nothing under 7 pt) */
+  ['  return printReadableDoc(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Log Entry Data Card</title>', '  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Log Entry Data Card</title>'],
+  ['</body></html>`, 7);\n', '</body></html>`;\n'],
+  /* long printouts carry "Page x of y" in the corner of every sheet */
+  ["  position:relative !important;\n  ${pageBreak}\n}\n.pr-pageno{ position:absolute !important; right:8mm !important; bottom:2.5mm !important; font-size:7pt !important; letter-spacing:.04em !important; color:#667085 !important; }\n${lastPage}", "  ${pageBreak}\n}\n${lastPage}"],
+  ["pages.map((html, i) =>\n    `<div class=\"pr-page-portrait\"><div class=\"pr-page-portrait-inner\">${html}</div><div class=\"pr-pageno\">Page ${i + 1} of ${pages.length}</div></div>`)", "pages.map(html =>\n    `<div class=\"pr-page-portrait\"><div class=\"pr-page-portrait-inner\">${html}</div></div>`)"],
   /* ROB sheets: Office and Ship copy on one portrait sheet (was one landscape sheet per copy) */
   ['  /* Both copies on one A4 sheet, crosswise, each filling its half. */\n  printTwoUpPortrait(sheetHtml);', '  /* Full A4 landscape per copy — transposed tank columns need the long edge. */\n  printLandscapeFullPages(sheetHtml);'],
   ['  printTwoUpPortrait(sheet);\n}', '  printLandscapeFullPages(sheet);\n}'],
@@ -155,7 +161,7 @@ const REDESIGNED = new Set(['buildFlowmeterRecordPrintDocument', 'buildFlowmeter
   /* ROB and Dep/Arr ROB: Office and Ship copy on one portrait sheet; sheet text raised to the reading size */
   'printRobSnapshot', 'printDepArrRobSheet', 'printDocumentCss']);
 /* print code added on purpose since v1 (print preview aside): the two-copies-on-one-sheet layout and the reading-size rule */
-const NEW_ON_PURPOSE = new Set(['buildPrintDocumentHtmlTwoUp', 'fitTwoUpRoot', 'printTwoUpPortrait', 'printReadableCss']);
+const NEW_ON_PURPOSE = new Set(['buildPrintDocumentHtmlTwoUp', 'fitTwoUpRoot', 'printTwoUpPortrait', 'printReadableCss', 'printReadableDoc']);
 /* the one change that is meant to show on both sides the same way: the page's own confirmation dialog */
 function INTENDED_BOTH(text) { return text.split('await askConfirm(').join('confirm('); }
 function intended(text) { return tempWords(INTENDED.reduce((t, [now, v1]) => t.split(now).join(v1), text)); }

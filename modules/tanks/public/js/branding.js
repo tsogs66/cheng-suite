@@ -305,7 +305,15 @@ ${landscape ? '' : 'body:not(.printing-calib) .calib-print-page, body:not(.print
   position: relative !important; top: -5.9mm !important;
   -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
 }
-</style></head><body class="${bodyClass || ''}">${bodyHtml || ''}</body></html>`;
+/* A printout of several sheets (bunker summary, capacity book) numbers them: Page x of y at the foot of every sheet.
+   One-sheet printouts keep their full height, so the numbering is switched on by the script below only when there is more than one sheet. */
+@page numbered-portrait { size: A4 portrait; margin: 0 0 7mm 0;
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'Inter', sans-serif; font-size: 7pt; color: #667085; padding-right: 8mm; } }
+@page numbered-landscape { size: A4 landscape; margin: 0 0 7mm 0;
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'Inter', sans-serif; font-size: 7pt; color: #667085; padding-right: 8mm; } }
+body.pr-multisheet .calib-print-page { page: numbered-portrait !important; }
+body.pr-multisheet.printing-calib .calib-print-page { page: numbered-landscape !important; }
+</style></head><body class="${bodyClass || ''}">${bodyHtml || ''}<script>(function(){try{if(document.querySelectorAll('.calib-print-page').length>1)document.body.classList.add('pr-multisheet');}catch(e){}})();<\/script></body></html>`;
   }
 
   function printViaHiddenIframe(html, title, finish) {
