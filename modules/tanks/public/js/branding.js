@@ -191,9 +191,26 @@ const Branding = (() => {
     return String(css || '').replace(/@page\s+landscape-sheet\s*\{[^}]*\}/gi, '');
   }
 
+  /**
+   * Reading size on paper for the Tank Chief printouts: body text at least 7 pt, small labels (units, notes, footers) at least 6 pt.
+   * Sizes in the rules below those are raised, larger ones stay. (The reports stay on one sheet; 7 pt is the floor that keeps them there.)
+   */
+  function readablePrintCss(css) {
+    const smallKind = /lbl|label|foot|unit|note|credit|byline|stamp|badge|subtitle|legal|dept|hint|copy|small|caption|sign-role|sign-name/i;
+    return String(css || '').replace(/([^{}]+)\{([^{}]*)\}/g, (all, sel, body) => {
+      const floorPt = smallKind.test(sel) ? 6 : 7;
+      const out = body.replace(/font-size:\s*([\d.]+)(px|pt)/g, (m, v, unit) => {
+        const pt = unit === 'pt' ? parseFloat(v) : parseFloat(v) * 0.75;
+        if (pt >= 7.2) return m;
+        return 'font-size:' + (Math.round(Math.max(pt, floorPt) * 100) / 100) + 'pt';
+      });
+      return sel + '{' + out + '}';
+    });
+  }
+
   function buildPrintableHtml(bodyHtml, bodyClass, title) {
     const landscape = printJobIsLandscape(bodyClass);
-    let css = collectStylesCss();
+    let css = readablePrintCss(collectStylesCss());
     if (!landscape) css = stripNamedLandscapePage(css);
     const fontsHref = fontStylesheetHref();
     return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title || APP_NAME}</title>

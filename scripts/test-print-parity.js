@@ -139,6 +139,9 @@ const INTENDED = [
    "  if (confirm((savedMessage || 'Entry saved.') + '\\n\\nPrint this saved entry now?')) {\n    printOrbEntries(rows, rangeLabel);\n  }\n"],
   ["  const pos = entry && entry.ecaPosition ? entry.ecaPosition : null;\n", ''],
   [" || (ecaPosText(pos) !== '\\u2014')", ''],
+  /* ROB sheets: Office and Ship copy on one portrait sheet (was one landscape sheet per copy) */
+  ['  /* Both copies on one A4 sheet, crosswise, each filling its half. */\n  printTwoUpPortrait(sheetHtml);', '  /* Full A4 landscape per copy — transposed tank columns need the long edge. */\n  printLandscapeFullPages(sheetHtml);'],
+  ['  printTwoUpPortrait(sheet);\n}', '  printLandscapeFullPages(sheet);\n}'],
 ];
 /* Temperature in a title is written (°C) now (Temp, Temp °C, TEMP<br>°C, Temperature ...): both sides are put in that one form, so the
    wording change passes and anything else that drifts still fails. */
@@ -148,7 +151,11 @@ function tempWords(text) {
     .replace(/\b(?:temp|temperature)\b\.?/gi, '(°C)')
     .replace(/\(°C\)\s*\(°C\)/g, '(°C)');
 }
-const REDESIGNED = new Set(['buildFlowmeterRecordPrintDocument', 'buildFlowmeterRecordSlipHtml', 'buildFlowmeterRecordPageHtml']);
+const REDESIGNED = new Set(['buildFlowmeterRecordPrintDocument', 'buildFlowmeterRecordSlipHtml', 'buildFlowmeterRecordPageHtml',
+  /* ROB and Dep/Arr ROB: Office and Ship copy on one portrait sheet; sheet text raised to the reading size */
+  'printRobSnapshot', 'printDepArrRobSheet', 'printDocumentCss']);
+/* print code added on purpose since v1 (print preview aside): the two-copies-on-one-sheet layout and the reading-size rule */
+const NEW_ON_PURPOSE = new Set(['buildPrintDocumentHtmlTwoUp', 'fitTwoUpRoot', 'printTwoUpPortrait', 'printReadableCss']);
 /* the one change that is meant to show on both sides the same way: the page's own confirmation dialog */
 function INTENDED_BOTH(text) { return text.split('await askConfirm(').join('confirm('); }
 function intended(text) { return tempWords(INTENDED.reduce((t, [now, v1]) => t.split(now).join(v1), text)); }
@@ -157,6 +164,7 @@ for (const [label, rel] of PAIRS) {
   const { now, old } = pair(rel);
   const names = [...new Set([...now.keys(), ...old.keys()])].sort();
   for (const name of names) {
+    if (NEW_ON_PURPOSE.has(name)) continue;
     assert.ok(old.has(name), label + ' ' + name + ' is new and has no v1 print');
     assert.ok(now.has(name), label + ' ' + name + ' is missing from v2');
     if (REDESIGNED.has(name)) continue;
@@ -172,7 +180,7 @@ for (const [label, rel] of PAIRS) {
 for (const [label, rel, name] of SHEETS) {
   const { now, old } = pair(rel);
   assert.ok(now.has(name) && old.has(name), label + ' (' + name + ') is not in both trees');
-  assert.strictEqual(norm(intended(sparesSame(name, now.get(name)))), norm(INTENDED_BOTH(tempWords(old.get(name)))), label + ' does not match v1');
+  assert.strictEqual(norm(intended(sparesSame(name, now.get(name)))), norm(INTENDED_BOTH(tempWords(old.get(name)))), label + ' ' + name + ' does not match v1');
   console.log('printout ' + label + ': match');
 }
 

@@ -1148,7 +1148,7 @@
       <div class="pr-remarks"><div class="pr-remarks-body">${secs.map((x, i) => `${multi ? esc(secTitle(x.sec, i)) + ': ' : 'Route: '}${route(x.sec)}`).join('<br>')}${warn.length ? '<br><strong>' + warn.join('<br>') + '</strong>' : ''}${plan.remarks ? '<br>' + esc(plan.remarks) : ''}</div></div>
     </div></section>`;
   }
-  function printBody(plan, fuels, adapter) {
+  function printBodyParts(plan, fuels, adapter) {
     const cm = combined(plan);
     const secs = cm.chain.sections;
     const multi = secs.length > 1;
@@ -1196,15 +1196,17 @@
           { label: 'Stem still needed', value: mt(s.stem) },
         ], 4)}
         <div class="pr-remarks"><div class="pr-remarks-body">${esc(stemText(g, s))}</div></div></div></section>`;
-    let body = '';
+    const legParts = [];
     secs.forEach((x, i) => {
-      body += routeBlock(x.sec, x.route, multi ? `${secTitle(x.sec, i)} — route and fuels` : 'Route and fuels');
+      let part = routeBlock(x.sec, x.route, multi ? `${secTitle(x.sec, i)} — route and fuels` : 'Route and fuels');
       cm.grades.forEach((g) => {
         const s = x.sums[normGrade(g.grade)];
         if (multi && !s.totalCons && !s.required && s.rob == null && !s.receive) return;
-        body += gradeBlock(g.grade, s, multi ? `${g.grade} — ${secTitle(x.sec, i)}` : g.grade);
+        part += gradeBlock(g.grade, s, multi ? `${g.grade} — ${secTitle(x.sec, i)}` : g.grade);
       });
+      legParts.push(part);
     });
+    let body = '';
     if (multi) {
       body += `<section class="pr-section"><h3 class="pr-section-title">All voyage legs combined</h3><div class="pr-section-body">${metaGrid([
         { label: 'Days Port', value: fmtN(cm.route.daysPort, 2) },
@@ -1224,7 +1226,7 @@
         ], 4)}</div></section>`;
       });
     }
-    return body
+    const tail = body
       + (adapter && adapter.mapHtml ? adapter.mapHtml : '')
       + `<div class="pr-remarks"><div class="pr-remarks-title">Remarks</div><div class="pr-remarks-body">${esc(plan.remarks || '—')}</div></div>`
       + `<div class="pr-remarks"><div class="pr-remarks-title">Calculation basis</div><div class="pr-remarks-body">`
@@ -1234,7 +1236,9 @@
       + (sectionList(plan).some((x) => x.legs.some((l) => l.distAuto)) ? ' * Distance calculated offline from a sea-lane network (planning estimate, not for navigation).' : '')
       + (multi ? ' Voyage legs are consecutive: the Current ROB of a leg is the Next Departure ROB of the leg before it.' : '')
       + '</div></div>';
+    return { legParts, tail };
   }
+  function printBody(plan, fuels, adapter) { const p = printBodyParts(plan, fuels, adapter); return p.legParts.join('') + p.tail; }
 
 
   /* ------------------------------------------------------------------ the profile editor ---- */
@@ -2379,10 +2383,32 @@
         .concat((A.printExtraMeta && A.printExtraMeta()) || []);
       return { vessel, voyageNo, html: `${A.printHeader ? A.printHeader({ vessel, voyageNo }) : ''}${meta(metaItems, 4)}${(opts && opts.summary ? summaryBody : printBody)(plan, ctx.fuels, mapHtml && !A.printMapSeparate ? Object.assign({}, A, { mapHtml }) : A)}${A.printSignature ? A.printSignature() : ''}` };
     }
+    /** One sheet per voyage leg (readable size, never squeezed onto one page), the combined totals, remarks and calculation basis on a last sheet. A plan with one voyage leg stays one sheet. */
+    function sheetPages(plan, mapHtml) {
+      const vessel = (A.vesselName && A.vesselName()) || '';
+      const voyageNo = plan.voyageNo || '—';
+      const meta = (A.printMetaGrid || ((items) => items.map((i) => `${esc(i.label)}: ${i.value}`).join(' · ')));
+      const metaItems = [{ label: 'Voyage No.', value: esc(voyageNo) }, { label: 'Date', value: esc(plan.date || '—') }, { label: 'Vessel', value: esc(vessel) }]
+        .concat((A.printExtraMeta && A.printExtraMeta()) || []);
+      const head = `${A.printHeader ? A.printHeader({ vessel, voyageNo }) : ''}${meta(metaItems, 4)}`;
+      const parts = printBodyParts(plan, ctx.fuels, mapHtml && !A.printMapSeparate ? Object.assign({}, A, { mapHtml }) : A);
+      const foot = A.printSignature ? A.printSignature() : '';
+      if (parts.legParts.length < 2) return [head + parts.legParts.join('') + parts.tail + foot];
+      const tag = (i) => `<div class="cp-pg-tag">Voyage leg ${i + 1} of ${parts.legParts.length}</div>`;
+      return parts.legParts.map((lp, i) => head + tag(i) + lp).concat([head + '<div class="cp-pg-tag">All voyage legs</div>' + parts.tail + foot]);
+    }
     async function doPrint(plan, opts) {
       const mapHtml = opts && opts.summary ? '' : await printMapHtml(plan);
+      if (opts && opts.summary || !A.printSheet) {
+        const s = sheetHtml(plan, mapHtml, opts);
+        if (A.printSheet) A.printSheet(s.html, plan, { mapHtml: A.printMapSeparate ? mapHtml : '' });
+        return;
+      }
+      const pages = sheetPages(plan, mapHtml);
+      if (pages.length > 1 && A.printPages) { A.printPages(pages, plan, { mapHtml: A.printMapSeparate ? mapHtml : '' }); return; }
+      if (pages.length > 1) { A.printSheet(pages.join('<div class="cp-pagebreak" style="break-after:page;page-break-after:always;height:0"></div>'), plan, { mapHtml: A.printMapSeparate ? mapHtml : '' }); return; }
       const s = sheetHtml(plan, mapHtml, opts);
-      if (A.printSheet) A.printSheet(s.html, plan, { mapHtml: A.printMapSeparate ? mapHtml : '' });
+      A.printSheet(s.html, plan, { mapHtml: A.printMapSeparate ? mapHtml : '' });
     }
     /** A text file through the host's way of saving (app bridge, save dialog), else a download. */
     async function saveTextFile(name, text, mime) {
