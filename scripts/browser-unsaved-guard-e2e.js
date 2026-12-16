@@ -59,13 +59,19 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
     console.log('== Voyage Setup (inside Voyage Chief)');
     await go('voyage:voyagesetup'); await p.waitForTimeout(4500);
     let f = frame(/voyage/i);
-    await f.waitForSelector('#s_voyageNumber', { state: 'visible', timeout: 30000 }).catch(() => {});
+    /* the page can finish loading after the first click and start on its first page: ask for Voyage Setup again until it shows */
+    for (let i = 0; i < 4; i++) {
+      const vis0 = await f.waitForSelector('#s_voyageNumber', { state: 'visible', timeout: 8000 }).then(() => true).catch(() => false);
+      if (vis0) break;
+      await go('voyage:voyagesetup'); await p.waitForTimeout(2500); f = frame(/voyage/i);
+    }
     await f.focus('#s_voyageNumber'); await f.fill('#s_voyageNumber', 'GUARD-1'); await p.waitForTimeout(200);
     await go('voyage:entry'); await p.waitForTimeout(900);
     dlg = await dialog(); ck('an edited Voyage Setup form asks first', !!dlg && /unsaved changes in the Voyage Setup form/.test(dlg.text), dlg);
     await pick('stay');
     ck('Stay keeps the page and the typing', (await active()) === 'voyage:voyagesetup' && (await f.inputValue('#s_voyageNumber')) === 'GUARD-1');
-    await go('voyage:entry'); await p.waitForTimeout(900); await pick('save'); await p.waitForTimeout(1200);
+    await go('voyage:entry'); await p.waitForTimeout(900); await pick('save');
+    for (let i = 0; i < 20 && (await active()) !== 'voyage:entry'; i++) await p.waitForTimeout(400);
     ck('Save and leave moves on', (await active()) === 'voyage:entry', await active());
     f = frame(/voyage/i);
     ck('…and the voyage number was saved', await f.evaluate(() => state.setup.voyageNumber === 'GUARD-1'));
@@ -77,6 +83,11 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
     console.log('== Add Tank (inside Tank Chief)');
     await go('tanks:add-tank'); await p.waitForTimeout(4500);
     f = frame(/tanks\/.*page=add-tank/i) || frame(/tanks/i);
+    for (let i = 0; i < 3; i++) {
+      const ok = await f.waitForSelector('#t-name', { state: 'visible', timeout: 12000 }).then(() => true).catch(() => false);
+      if (ok) break;
+      await go('tanks:add-tank'); await p.waitForTimeout(3000); f = frame(/tanks\/.*page=add-tank/i) || frame(/tanks/i);
+    }
     await f.waitForSelector('#t-name', { timeout: 20000 });
     const nameSel = '#t-name';
     await f.focus(nameSel); await f.fill(nameSel, 'Test tank X'); await p.waitForTimeout(200);
