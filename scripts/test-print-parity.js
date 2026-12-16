@@ -142,6 +142,13 @@ const INTENDED = [
   /* the Log Entry Data Card keeps to the reading size (nothing under 7 pt) */
   ['  return printReadableDoc(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Log Entry Data Card</title>', '  return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Log Entry Data Card</title>'],
   ['</body></html>`, 7);\n', '</body></html>`;\n'],
+  /* Sounding Card: Innage instead of Depth, larger text (tank names 8 pt), narrower Sounding and Temp columns */
+  ['data-card-label="Innage" data-card-group="${tname}"></span> Innage</label>', 'data-card-label="Depth" data-card-group="${tname}"></span> Depth</label>'],
+  ["  text-align:center; white-space:nowrap; font-size:8pt; padding:0.3mm 0.35mm !important;", "  text-align:center; white-space:nowrap; font-size:5.5pt; padding:0.3mm 0.35mm !important;"],
+  ["  border-collapse:collapse; table-layout:fixed;\n  font-size:9pt; margin:0; flex:0 0 auto;", "  border-collapse:collapse; table-layout:fixed;\n  font-size:7pt; margin:0; flex:0 0 auto;"],
+  ["  background:#efefef; font-weight:600; font-size:7pt; text-align:center;", "  background:#efefef; font-weight:600; font-size:6.4pt; text-align:center;"],
+  ["/* table-layout is fixed: the widths come from the first row, so the heading cells carry them */\n.pr-tsc-table th:nth-child(1){ width:37%; }\n.pr-tsc-table th:nth-child(2){ width:30%; }\n.pr-tsc-table th:nth-child(3){ width:18%; }\n.pr-tsc-table th:nth-child(4){ width:15%; }\n.pr-tsc-tank{ text-align:left; width:37%; font-weight:500; }\n.pr-tsc-method-cell{ width:30%; }\n.pr-tsc-cm{ text-align:center; width:18%; }\n.pr-tsc-temp{ text-align:center; width:15%; }", ".pr-tsc-tank{ text-align:left; width:42%; font-weight:500; }\n.pr-tsc-method-cell{ width:28%; }\n.pr-tsc-cm{ text-align:center; width:16%; }\n.pr-tsc-temp{ text-align:center; width:14%; }"],
+  ["  text-align:center; font-size:7pt; color:#555; letter-spacing:0.02em;", "  text-align:center; font-size:6.2pt; color:#555; letter-spacing:0.02em;"],
   /* long printouts carry "Page x of y" in the corner of every sheet */
   ["  position:relative !important;\n  ${pageBreak}\n}\n.pr-pageno{ position:absolute !important; right:8mm !important; bottom:2.5mm !important; font-size:7pt !important; letter-spacing:.04em !important; color:#667085 !important; }\n${lastPage}", "  ${pageBreak}\n}\n${lastPage}"],
   ["pages.map((html, i) =>\n    `<div class=\"pr-page-portrait\"><div class=\"pr-page-portrait-inner\">${html}</div><div class=\"pr-pageno\">Page ${i + 1} of ${pages.length}</div></div>`)", "pages.map(html =>\n    `<div class=\"pr-page-portrait\"><div class=\"pr-page-portrait-inner\">${html}</div></div>`)"],

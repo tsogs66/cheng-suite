@@ -47,7 +47,7 @@ const TankSoundingCard = (() => {
         const val = sample ? String(120 + i * 17) : '';
         const temp = sample ? String(38 + (i % 5)) : '';
         /* Neither box is ever pre-marked, on the blank or on the sample: the method used for each
-           actual reading (ullage or depth) is the user's to tick on the paper. */
+           actual reading (ullage or innage) is the user's to tick on the paper. */
         const ullageChk = '';
         const depthChk = '';
         /* data-card-* tell the photo reader (js/card-reader.js) where each write-in field and tick box is. */
@@ -56,7 +56,7 @@ const TankSoundingCard = (() => {
         return `<tr><td class="pr-tsc-tank">${tname}</td>`
           + `<td class="pr-tsc-method-cell">`
           + `<label class="pr-tsc-chk${ullageChk}"><span class="pr-tsc-box" data-card-box="ullage:${tid}" data-card-label="Ullage" data-card-group="${tname}"></span> Ullage</label>`
-          + `<label class="pr-tsc-chk${depthChk}"><span class="pr-tsc-box" data-card-box="depth:${tid}" data-card-label="Depth" data-card-group="${tname}"></span> Depth</label>`
+          + `<label class="pr-tsc-chk${depthChk}"><span class="pr-tsc-box" data-card-box="depth:${tid}" data-card-label="Innage" data-card-group="${tname}"></span> Innage</label>`
           + `</td>`
           + `<td class="pr-tsc-cm" data-card-field="cm:${tid}" data-card-type="number" data-card-label="Sounding (cm)" data-card-group="${tname}">${esc(val)}</td>`
           + `<td class="pr-tsc-temp" data-card-field="temp:${tid}" data-card-type="number" data-card-label="(°C)" data-card-group="${tname}">${esc(temp)}</td></tr>`;
@@ -67,7 +67,6 @@ const TankSoundingCard = (() => {
     const timeVal = sample ? esc(opts.sampleTime || '') : '';
     const fwdVal = sample ? esc(opts.sampleFwd || '') : '';
     const aftVal = sample ? esc(opts.sampleAft || '') : '';
-    const trimVal = sample ? esc(opts.sampleTrim || '') : '';
     const seaVal = sample ? esc(opts.sampleSea || '') : '';
     const erVal = sample ? esc(opts.sampleEr || '') : '';
     const byVal = sample ? esc(opts.sampleBy || '') : '';
@@ -84,10 +83,9 @@ const TankSoundingCard = (() => {
             <div class="pr-tsc-field"><span class="pr-tsc-lbl">Date</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="date" data-card-type="date" data-card-label="Date">${dateVal}</span></div>
             <div class="pr-tsc-field"><span class="pr-tsc-lbl">Time</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="time" data-card-type="time" data-card-label="Time">${timeVal}</span></div>
           </div>
-          <div class="pr-tsc-grid3">
+          <div class="pr-tsc-grid2">
             <div class="pr-tsc-field"><span class="pr-tsc-lbl">Forward Draft</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="fwd" data-card-type="number" data-card-label="Forward draft">${fwdVal}</span></div>
             <div class="pr-tsc-field"><span class="pr-tsc-lbl">Aft Draft</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="aft" data-card-type="number" data-card-label="Aft draft">${aftVal}</span></div>
-            <div class="pr-tsc-field"><span class="pr-tsc-lbl">Trim</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="trim" data-card-type="number" data-card-label="Trim">${trimVal}</span></div>
           </div>
           <div class="pr-tsc-grid2">
             <div class="pr-tsc-field"><span class="pr-tsc-lbl">Sea (°C)</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="sea" data-card-type="number" data-card-label="Sea (°C)">${seaVal}</span></div>
@@ -393,7 +391,7 @@ html, body{
   font-size:7.2pt;
 }
 .pr-tsc-method-cell{
-  text-align:center; white-space:nowrap; font-size:5.5pt; padding:0.3mm 0.35mm !important;
+  text-align:center; white-space:nowrap; font-size:8pt; padding:0.3mm 0.35mm !important;
   vertical-align:middle;
 }
 .pr-tsc-method-cell .pr-tsc-chk{
@@ -418,7 +416,7 @@ html, body{
 .pr-tsc-table{
   width:100%;
   border-collapse:collapse; table-layout:fixed;
-  font-size:7pt; margin:0; flex:0 0 auto;
+  font-size:9pt; margin:0; flex:0 0 auto;
 }
 .pr-tsc-table th, .pr-tsc-table td{
   border:0.5pt solid #222; padding:0.7mm 0.7mm;
@@ -427,13 +425,18 @@ html, body{
   vertical-align:middle;
 }
 .pr-tsc-table th{
-  background:#efefef; font-weight:600; font-size:6.4pt; text-align:center;
+  background:#efefef; font-weight:600; font-size:7pt; text-align:center;
   height:auto; min-height:4mm;
 }
-.pr-tsc-tank{ text-align:left; width:42%; font-weight:500; }
-.pr-tsc-method-cell{ width:28%; }
-.pr-tsc-cm{ text-align:center; width:16%; }
-.pr-tsc-temp{ text-align:center; width:14%; }
+/* table-layout is fixed: the widths come from the first row, so the heading cells carry them */
+.pr-tsc-table th:nth-child(1){ width:37%; }
+.pr-tsc-table th:nth-child(2){ width:30%; }
+.pr-tsc-table th:nth-child(3){ width:18%; }
+.pr-tsc-table th:nth-child(4){ width:15%; }
+.pr-tsc-tank{ text-align:left; width:37%; font-weight:500; }
+.pr-tsc-method-cell{ width:30%; }
+.pr-tsc-cm{ text-align:center; width:18%; }
+.pr-tsc-temp{ text-align:center; width:15%; }
 .pr-tsc-empty{ text-align:center; color:#666; font-style:italic; }
 .pr-tsc-by{
   flex:0 0 auto; margin-top:auto; padding-top:2.2mm; width:100%;
@@ -442,7 +445,7 @@ html, body{
 }
 .pr-tsc-foot{
   flex:0 0 auto; margin-top:1.4mm;
-  text-align:center; font-size:6.2pt; color:#555; letter-spacing:0.02em;
+  text-align:center; font-size:7pt; color:#555; letter-spacing:0.02em;
 }
 .pr-tsc-dense .pr-tsc-title{ font-size:9.5pt; }
 .pr-tsc-dense .pr-tsc-sub{ font-size:6.4pt; margin-bottom:0.8mm; }
@@ -626,7 +629,6 @@ html, body{
       sampleTime: '10:30',
       sampleFwd: '8.45',
       sampleAft: '9.10',
-      sampleTrim: '0.65 A',
       sampleSea: '28.5',
       sampleEr: '36.0',
       sampleBy: 'C/E',
@@ -654,7 +656,7 @@ html, body{
     </div></div>
     <div class="form-panel">
       <div class="section-title" style="margin-top:0">Fuel oil tanks (${tanks.length})</div>
-      <p class="hint" style="margin-top:0">Rows follow the vessel fuel tanks database. Each half includes Date, Time, Forward / Aft Draft, Trim, Sea Temp, E/R Temp, and per tank: Ullage / Depth method checkboxes, blank sounding (cm), and Temp (°C), plus Sounded by. Subtitle and footer match the Voyage Log Entry Data Card style.</p>
+      <p class="hint" style="margin-top:0">Rows follow the vessel fuel tanks database. Each half includes Date, Time, Forward / Aft Draft, Sea Temp, E/R Temp, and per tank: Ullage / Innage method checkboxes, blank sounding (cm), and Temp (°C), plus Sounded by. Subtitle and footer match the Voyage Log Entry Data Card style.</p>
       <p class="hint" id="tsc-tank-list"><strong>Tanks:</strong> ${names}</p>
     </div>`;
     const printBtn = document.getElementById('btn-tsc-print');
