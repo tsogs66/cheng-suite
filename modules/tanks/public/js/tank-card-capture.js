@@ -121,7 +121,7 @@ const TankCardCapture = (() => {
   async function open(kind, bundle) {
     if (!available()) return null;
     const doc = TankSoundingCard.layoutDocument(bundle);
-    const ranges = { fwd: [0, 25], aft: [0, 25], trim: [-10, 10], sea: [-2, 40], er: [5, 70] };
+    const ranges = { fwd: [0, 25], aft: [0, 25], sea: [-2, 40], er: [5, 70] };
     TankSoundingCard.fuelTanks(bundle).forEach((t) => { ranges['cm:' + t.id] = [0, 3000]; ranges['temp:' + t.id] = [0, 95]; });
     return ChengCardReader.capture({
       ranges,

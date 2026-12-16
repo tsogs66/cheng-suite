@@ -67,7 +67,6 @@ const TankSoundingCard = (() => {
     const timeVal = sample ? esc(opts.sampleTime || '') : '';
     const fwdVal = sample ? esc(opts.sampleFwd || '') : '';
     const aftVal = sample ? esc(opts.sampleAft || '') : '';
-    const trimVal = sample ? esc(opts.sampleTrim || '') : '';
     const seaVal = sample ? esc(opts.sampleSea || '') : '';
     const erVal = sample ? esc(opts.sampleEr || '') : '';
     const byVal = sample ? esc(opts.sampleBy || '') : '';
@@ -84,10 +83,9 @@ const TankSoundingCard = (() => {
             <div class="pr-tsc-field"><span class="pr-tsc-lbl">Date</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="date" data-card-type="date" data-card-label="Date">${dateVal}</span></div>
             <div class="pr-tsc-field"><span class="pr-tsc-lbl">Time</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="time" data-card-type="time" data-card-label="Time">${timeVal}</span></div>
           </div>
-          <div class="pr-tsc-grid3">
+          <div class="pr-tsc-grid2">
             <div class="pr-tsc-field"><span class="pr-tsc-lbl">Forward Draft</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="fwd" data-card-type="number" data-card-label="Forward draft">${fwdVal}</span></div>
             <div class="pr-tsc-field"><span class="pr-tsc-lbl">Aft Draft</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="aft" data-card-type="number" data-card-label="Aft draft">${aftVal}</span></div>
-            <div class="pr-tsc-field"><span class="pr-tsc-lbl">Trim</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="trim" data-card-type="number" data-card-label="Trim">${trimVal}</span></div>
           </div>
           <div class="pr-tsc-grid2">
             <div class="pr-tsc-field"><span class="pr-tsc-lbl">Sea (°C)</span><span class="pr-tsc-line" data-card-grow="up" data-card-field="sea" data-card-type="number" data-card-label="Sea (°C)">${seaVal}</span></div>
@@ -631,7 +629,6 @@ html, body{
       sampleTime: '10:30',
       sampleFwd: '8.45',
       sampleAft: '9.10',
-      sampleTrim: '0.65 A',
       sampleSea: '28.5',
       sampleEr: '36.0',
       sampleBy: 'C/E',
@@ -659,7 +656,7 @@ html, body{
     </div></div>
     <div class="form-panel">
       <div class="section-title" style="margin-top:0">Fuel oil tanks (${tanks.length})</div>
-      <p class="hint" style="margin-top:0">Rows follow the vessel fuel tanks database. Each half includes Date, Time, Forward / Aft Draft, Trim, Sea Temp, E/R Temp, and per tank: Ullage / Innage method checkboxes, blank sounding (cm), and Temp (°C), plus Sounded by. Subtitle and footer match the Voyage Log Entry Data Card style.</p>
+      <p class="hint" style="margin-top:0">Rows follow the vessel fuel tanks database. Each half includes Date, Time, Forward / Aft Draft, Sea Temp, E/R Temp, and per tank: Ullage / Innage method checkboxes, blank sounding (cm), and Temp (°C), plus Sounded by. Subtitle and footer match the Voyage Log Entry Data Card style.</p>
       <p class="hint" id="tsc-tank-list"><strong>Tanks:</strong> ${names}</p>
     </div>`;
     const printBtn = document.getElementById('btn-tsc-print');
