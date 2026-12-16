@@ -47,7 +47,7 @@ const TankSoundingCard = (() => {
         const val = sample ? String(120 + i * 17) : '';
         const temp = sample ? String(38 + (i % 5)) : '';
         /* Neither box is ever pre-marked, on the blank or on the sample: the method used for each
-           actual reading (ullage or depth) is the user's to tick on the paper. */
+           actual reading (ullage or innage) is the user's to tick on the paper. */
         const ullageChk = '';
         const depthChk = '';
         /* data-card-* tell the photo reader (js/card-reader.js) where each write-in field and tick box is. */
@@ -56,7 +56,7 @@ const TankSoundingCard = (() => {
         return `<tr><td class="pr-tsc-tank">${tname}</td>`
           + `<td class="pr-tsc-method-cell">`
           + `<label class="pr-tsc-chk${ullageChk}"><span class="pr-tsc-box" data-card-box="ullage:${tid}" data-card-label="Ullage" data-card-group="${tname}"></span> Ullage</label>`
-          + `<label class="pr-tsc-chk${depthChk}"><span class="pr-tsc-box" data-card-box="depth:${tid}" data-card-label="Depth" data-card-group="${tname}"></span> Depth</label>`
+          + `<label class="pr-tsc-chk${depthChk}"><span class="pr-tsc-box" data-card-box="depth:${tid}" data-card-label="Innage" data-card-group="${tname}"></span> Innage</label>`
           + `</td>`
           + `<td class="pr-tsc-cm" data-card-field="cm:${tid}" data-card-type="number" data-card-label="Sounding (cm)" data-card-group="${tname}">${esc(val)}</td>`
           + `<td class="pr-tsc-temp" data-card-field="temp:${tid}" data-card-type="number" data-card-label="(°C)" data-card-group="${tname}">${esc(temp)}</td></tr>`;
@@ -393,7 +393,7 @@ html, body{
   font-size:7.2pt;
 }
 .pr-tsc-method-cell{
-  text-align:center; white-space:nowrap; font-size:5.5pt; padding:0.3mm 0.35mm !important;
+  text-align:center; white-space:nowrap; font-size:7pt; padding:0.3mm 0.35mm !important;
   vertical-align:middle;
 }
 .pr-tsc-method-cell .pr-tsc-chk{
@@ -418,7 +418,7 @@ html, body{
 .pr-tsc-table{
   width:100%;
   border-collapse:collapse; table-layout:fixed;
-  font-size:7pt; margin:0; flex:0 0 auto;
+  font-size:8pt; margin:0; flex:0 0 auto;
 }
 .pr-tsc-table th, .pr-tsc-table td{
   border:0.5pt solid #222; padding:0.7mm 0.7mm;
@@ -427,13 +427,18 @@ html, body{
   vertical-align:middle;
 }
 .pr-tsc-table th{
-  background:#efefef; font-weight:600; font-size:6.4pt; text-align:center;
+  background:#efefef; font-weight:600; font-size:7pt; text-align:center;
   height:auto; min-height:4mm;
 }
-.pr-tsc-tank{ text-align:left; width:42%; font-weight:500; }
-.pr-tsc-method-cell{ width:28%; }
-.pr-tsc-cm{ text-align:center; width:16%; }
-.pr-tsc-temp{ text-align:center; width:14%; }
+/* table-layout is fixed: the widths come from the first row, so the heading cells carry them */
+.pr-tsc-table th:nth-child(1){ width:46%; }
+.pr-tsc-table th:nth-child(2){ width:32%; }
+.pr-tsc-table th:nth-child(3){ width:12%; }
+.pr-tsc-table th:nth-child(4){ width:10%; }
+.pr-tsc-tank{ text-align:left; width:46%; font-weight:500; }
+.pr-tsc-method-cell{ width:32%; }
+.pr-tsc-cm{ text-align:center; width:12%; }
+.pr-tsc-temp{ text-align:center; width:10%; }
 .pr-tsc-empty{ text-align:center; color:#666; font-style:italic; }
 .pr-tsc-by{
   flex:0 0 auto; margin-top:auto; padding-top:2.2mm; width:100%;
@@ -442,7 +447,7 @@ html, body{
 }
 .pr-tsc-foot{
   flex:0 0 auto; margin-top:1.4mm;
-  text-align:center; font-size:6.2pt; color:#555; letter-spacing:0.02em;
+  text-align:center; font-size:7pt; color:#555; letter-spacing:0.02em;
 }
 .pr-tsc-dense .pr-tsc-title{ font-size:9.5pt; }
 .pr-tsc-dense .pr-tsc-sub{ font-size:6.4pt; margin-bottom:0.8mm; }
@@ -654,7 +659,7 @@ html, body{
     </div></div>
     <div class="form-panel">
       <div class="section-title" style="margin-top:0">Fuel oil tanks (${tanks.length})</div>
-      <p class="hint" style="margin-top:0">Rows follow the vessel fuel tanks database. Each half includes Date, Time, Forward / Aft Draft, Trim, Sea Temp, E/R Temp, and per tank: Ullage / Depth method checkboxes, blank sounding (cm), and Temp (°C), plus Sounded by. Subtitle and footer match the Voyage Log Entry Data Card style.</p>
+      <p class="hint" style="margin-top:0">Rows follow the vessel fuel tanks database. Each half includes Date, Time, Forward / Aft Draft, Trim, Sea Temp, E/R Temp, and per tank: Ullage / Innage method checkboxes, blank sounding (cm), and Temp (°C), plus Sounded by. Subtitle and footer match the Voyage Log Entry Data Card style.</p>
       <p class="hint" id="tsc-tank-list"><strong>Tanks:</strong> ${names}</p>
     </div>`;
     const printBtn = document.getElementById('btn-tsc-print');
