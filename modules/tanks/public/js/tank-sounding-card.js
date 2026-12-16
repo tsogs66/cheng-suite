@@ -431,14 +431,14 @@ html, body{
   height:auto; min-height:4mm;
 }
 /* table-layout is fixed: the widths come from the first row, so the heading cells carry them */
-.pr-tsc-table th:nth-child(1){ width:40%; }
+.pr-tsc-table th:nth-child(1){ width:37%; }
 .pr-tsc-table th:nth-child(2){ width:30%; }
-.pr-tsc-table th:nth-child(3){ width:17%; }
-.pr-tsc-table th:nth-child(4){ width:13%; }
-.pr-tsc-tank{ text-align:left; width:40%; font-weight:500; }
+.pr-tsc-table th:nth-child(3){ width:18%; }
+.pr-tsc-table th:nth-child(4){ width:15%; }
+.pr-tsc-tank{ text-align:left; width:37%; font-weight:500; }
 .pr-tsc-method-cell{ width:30%; }
-.pr-tsc-cm{ text-align:center; width:17%; }
-.pr-tsc-temp{ text-align:center; width:13%; }
+.pr-tsc-cm{ text-align:center; width:18%; }
+.pr-tsc-temp{ text-align:center; width:15%; }
 .pr-tsc-empty{ text-align:center; color:#666; font-style:italic; }
 .pr-tsc-by{
   flex:0 0 auto; margin-top:auto; padding-top:2.2mm; width:100%;
