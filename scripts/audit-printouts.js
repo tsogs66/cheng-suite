@@ -72,7 +72,13 @@ function measureDoc() {
         printNoonToNoonBatch: () => printNoonToNoonBatch(first.id, last.id),
         printRobPageSheet: () => printRobPageSheet(),
         printRangeTotalsSheet: () => printRangeTotalsSheet(),
-        printRequisitionSummary: () => printRequisitionSummary(),
+        printRequisitionSummary: () => {
+          const rows = ensureRequisitions();
+          if (!rows.length) {
+            ['Mooring rope 48 mm x 220 m', 'Welding rods E7018, 5 kg', 'Fuel injector, M/E no. 3', 'Gasket set, purifier', 'Cylinder liner O-rings', 'Paint, anti-corrosive 20 L', 'Safety boots, size 43', 'Hydraulic hose 3/4 in'].forEach((d, i) => rows.push({ id: 'rq_a' + i, kind: i % 3 === 2 ? 'store' : 'spare', description: d, status: ['sent', 'sent', 'received', 'sent'][i % 4], sentDate: '2026-07-0' + (1 + i % 5), receiveDate: i % 4 === 2 ? '2026-07-09' : '', receivePort: i % 4 === 2 ? 'Singapore' : '', files: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }));
+          }
+          return printRequisitionSummary();
+        },
         printDepArrRobSheet: () => printDepArrRobSheet(),
         printFlowmeterRecord: () => printFlowmeterRecord('all'),
         printLogEntryDataRecord: () => printLogEntryDataRecord(),
@@ -113,7 +119,7 @@ function measureDoc() {
     const tankTargets = [
       { name: 'tankSummary', page: 'dashboard', btn: '#btn-tank-summary-print' },
       { name: 'fuelReport', page: 'fuel-report', btn: '#fr-print-only' },
-      { name: 'bunkerPlan', page: 'bunker-plan', btn: '#bp-print-only' },
+      { name: 'bunkerPlan', mod: 'bunkeringplan', page: 'bunker-plan', btn: '#bp-print-only' },
       { name: 'bunkerAfter', page: 'bunker-after', btn: '#ba-print-only' },
       { name: 'bunkerSummary', page: 'bunker-summary', btn: '#bs-print-only' },
       { name: 'calibrationBook', page: 'calibration', btn: '#btn-print-fuel-book' },
@@ -122,15 +128,17 @@ function measureDoc() {
     ];
     for (const tt of tankTargets) {
       if (ONLY.length && !ONLY.includes(tt.name)) continue;
-      await p.evaluate(() => document.querySelector('#sidebar [data-module="tanks"]').click()); await p.waitForTimeout(2500);
-      const tf = p.frames().find((x) => x !== p.mainFrame() && /tanks/i.test(x.url()));
+      await p.evaluate((m) => document.querySelector('#sidebar [data-module="' + m + '"]').click(), tt.mod || 'tanks'); await p.waitForTimeout(tt.mod ? 5000 : 2500);
+      const tf = p.frames().find((x) => x !== p.mainFrame() && /tanks/i.test(x.url()) && (!tt.mod || /bunker-plan/i.test(x.url()))) || p.frames().find((x) => x !== p.mainFrame() && /tanks/i.test(x.url()));
       if (!tf) { rows.push({ name: tt.name, error: 'Tank Chief frame not found' }); continue; }
       const r = await tf.evaluate(async ({ tt }) => {
         window.__prints = []; window.ChengAioPrint = { printHtmlDocument(html, title) { window.__prints.push({ name: tt.name, title, html }); } };
         const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         try { navigate(tt.page); } catch (e) { return { error: 'navigate failed' }; }
         await sleep(2500);
-        const b = document.querySelector(tt.btn); if (!b) return { error: 'no ' + tt.btn + ' on the page' };
+        let b = document.querySelector(tt.btn);
+        for (let i = 0; i < 20 && !b; i++) { await sleep(500); b = document.querySelector(tt.btn); }
+        if (!b) return { error: 'no ' + tt.btn + ' on the page' };
         b.click(); await sleep(3500); return { n: window.__prints.length, prints: window.__prints };
       }, { tt }).catch((e) => ({ error: String(e.message).slice(0, 100) }));
       if (r.error || !r.n) rows.push({ name: tt.name, error: r.error || 'nothing was sent to print' }); else caught.prints.push(...r.prints);
