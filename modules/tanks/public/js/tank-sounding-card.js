@@ -450,9 +450,11 @@ html, body{
 .pr-tsc-dense .pr-tsc-title{ font-size:9.5pt; }
 .pr-tsc-dense .pr-tsc-sub{ font-size:6.4pt; margin-bottom:0.8mm; }
 .pr-tsc-dense .pr-tsc-meta{ margin-bottom:2.2mm; padding-bottom:1mm; }
-.pr-tsc-dense .pr-tsc-table{ font-size:6.2pt; }
-.pr-tsc-dense .pr-tsc-table th{ font-size:5.8pt; padding:0.35mm 0.6mm; }
+.pr-tsc-dense .pr-tsc-table{ font-size:7pt; }
+.pr-tsc-dense .pr-tsc-table th{ font-size:6.4pt; padding:0.35mm 0.6mm; }
 .pr-tsc-dense .pr-tsc-table td{ padding:0.35mm 0.6mm; }
+.pr-tsc-dense .pr-tsc-method-cell{ font-size:7pt; padding:0.2mm 0.3mm !important; }
+.pr-tsc-dense .pr-tsc-box{ width:2.4mm; height:2.4mm; }
 @media print{
   html, body, .pr-tsc-page{
     width:297mm !important; height:210mm !important;
