@@ -823,6 +823,13 @@ module.exports = async function realPages({ browser, root, outDir }) {
             await page.waitForTimeout(200);
             const one = await shotEdges(page, outDir, 'real-' + name + '-' + vp.tag, zoom, prefer, { mustOverflow: true, reachEnd: true });
             if (name === 'cons-plan' && vp.tag === '800x1280' && zoom === 1) {
+              /* the overview is drawn from the demo vessel's plan, which can still be filling in a moment after the page opens:
+                 measure once its table is wider than the box (or after eight seconds, and then the check says so) */
+              for (let i = 0; i < 32; i++) {
+                const wide = await page.evaluate(() => [...document.querySelectorAll('iframe')].some((f) => { try { const el = f.contentDocument.querySelector('.cp-overview'); return !!el && el.scrollWidth > el.clientWidth + 2; } catch (e) { return false; } }));
+                if (wide) break;
+                await page.waitForTimeout(250);
+              }
               const side = await shotEdges(page, outDir, 'real-cons-overview-800x1280', zoom, '.cp-overview', { mustOverflow: true, reachEnd: true });
               results.push({ page: 'cons-overview-800x1280', zoom, pass: side.pass, notes: side.notes });
               process.stdout.write((side.pass ? 'PASS ' : 'FAIL ') + 'real cons overview ' + side.notes + '\n');

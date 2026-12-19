@@ -351,6 +351,23 @@
     },
     {
       group: 'Cards',
+      q: 'Why does a page with steps open on step 1 after I printed or saved?',
+      purpose: 'Log Entry, ECA, e-ORB, the Consumption Plan, Daily Soundings, Bunkering and Spares work in steps or tabs. When the work is finished, that is a sheet was printed or the record was saved, the page starts again at the first step the next time you open it, so the next job does not begin on the last step of the last one.',
+      steps: [
+        'Do the job through its steps and print or save at the end.',
+        'Leave the page and open it again later: it is on step 1.',
+        'If you print and then go back through the steps to change something, the page is not treated as finished and stays where you leave it.'
+      ],
+      buttons: [
+        'Step buttons and Back / Next — move through the steps; using them after a print means the job is still going',
+        'Close on the print preview — nothing was printed, so the page keeps its step'
+      ],
+      undo: [
+        'Open the step you want from the step bar; nothing is lost by starting at step 1.'
+      ]
+    },
+    {
+      group: 'Cards',
       q: 'What do the printed Flowmeter Card and Log Entry Data Card look like?',
       purpose: 'The cards are blank forms for the watchkeeper. The Flowmeter Card is printed four to an A4 (two by two): cut on the dashed lines and all four pieces are the same size. It has the flowmeters, a line of E/R, S/W, S/T and Fuel in (°C), and a line of Bilge ROB, Sludge ROB and FW ROB. The FW ROB line has one box for each fresh-water tank, marked with the tank letter from Vessel Data (P: S: for port and starboard). The Log Entry Data Card is A4 landscape with two copies: E/R, S/W, S/T and Fuel in one row, the scavenge, M/E LO and air cooler readings in two columns, and the same FW ROB line.',
       steps: [

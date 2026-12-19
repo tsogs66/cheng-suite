@@ -2530,10 +2530,13 @@
       if (next) next.hidden = cpsStep >= 4;
       if (hint) hint.textContent = CPS_STEPS[cpsStep - 1].hint;
     }
-    function cpsSet(n) {
+    function cpsSet(n, opts) {
       cpsStep = Math.max(1, Math.min(4, Number(n) || 1));
       try { localStorage.setItem(CPS_KEY, String(cpsStep)); } catch (_) { /* storage blocked */ }
       cpsRender();
+      if (opts && opts.quiet) return;
+      /* going through the steps again: the last job is not finished after all */
+      if (window.ChengStepFlow) window.ChengStepFlow.resume('consplan');
       if (window.chengGoTop) window.chengGoTop(); else { const bar = host.querySelector('.cps-bar'); if (bar && bar.scrollIntoView) bar.scrollIntoView({ block: 'start' }); }
     }
     function cpsInit() {
@@ -2551,6 +2554,11 @@
       nav.querySelector('.cps-back').onclick = () => cpsSet(cpsStep - 1);
       nav.querySelector('.cps-next').onclick = () => cpsSet(cpsStep + 1);
       cpsRender();
+      /* a saved or printed plan: the next visit starts at step 1 again */
+      if (window.ChengStepFlow) {
+        window.ChengStepFlow.register('consplan', { active: () => host.isConnected && host.offsetParent !== null, first: () => cpsSet(1, { quiet: true }), storageKey: CPS_KEY });
+        window.ChengStepFlow.init('consplan');
+      }
     }
 
     host.innerHTML = pageHtml();
@@ -2718,7 +2726,7 @@
       const btn = t.dataset.btn;
       if (btn === 'undo') { if (!doUndo()) toast('Nothing to undo'); return; }
       if (btn === 'redo') { if (!doRedo()) toast('Nothing to redo'); return; }
-      if (btn === 'csv') { await exportCsv(); return; }
+      if (btn === 'csv') { await exportCsv(); if (window.ChengStepFlow) window.ChengStepFlow.done('consplan'); return; }
       if (btn === 'copy') { await copyReport(); return; }
       if (btn === 'summary') { await doPrint(ctx.plan, { summary: true }); return; }
       if (act === 'mv') { const sec = secAt(secIndexOf(t)); const from = Number(t.dataset.row); const to = from + Number(t.dataset.dir); if (moveLeg(sec, from, to)) { renderGrid(); scheduleSave(); const el = host.querySelector(`[data-sec="${secIndexOf(t)}"] tr[data-row="${to}"] [data-act="mv"][data-dir="${t.dataset.dir}"]`); if (el && el.focus) el.focus(); } return; }
@@ -2736,6 +2744,7 @@
         if (name === null) return;
         await saveToHistory(name);
         toast('Bunker plan saved');
+        if (window.ChengStepFlow) window.ChengStepFlow.done('consplan');
         if (btn === 'save-print') doPrint(ctx.plan);
       } else {
         const b = (A.buttons || []).find((x) => x.id === btn);

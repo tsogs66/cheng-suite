@@ -6922,6 +6922,7 @@ html:not(.chengaio-embed) #page-data .vt-lead,html:not(.chengaio-embed) #page-da
 <div id="printArea"></div>
 
 <script src="stem-advice.js"></script>
+<script src="step-flow.js"></script>
 <script src="consumption-plan.js"></script>
 <script src="eorb.js"></script>
 <script src="fuel-changeover-log.js"></script>
@@ -17616,7 +17617,7 @@ function ecaSetStep(n, opts){
     if (!_changeoverLogUi && typeof renderChangeoverLog === 'function') renderChangeoverLog();
     if (_changeoverLogUi) _changeoverLogUi.setView(n === 4 ? 'reports' : 'record');
   }
-  if (!(opts && opts.quiet)){ window.chengGoTop && window.chengGoTop(); }
+  if (!(opts && opts.quiet)){ window.ChengStepFlow && window.ChengStepFlow.resume('eca'); window.chengGoTop && window.chengGoTop(); }
 }
 document.getElementById('btnCoCalc')?.addEventListener('click', () => { if (_lastChangeover) ecaSetStep(2); });
 document.getElementById('btnCoEu')?.addEventListener('click', () => { if (_lastCoEu) ecaSetStep(2); });
@@ -19163,6 +19164,7 @@ async function saveRequisitionFromForm(){
   clearReqForm();
   renderRequisitions();
   showToast('Requisition saved');
+  if (window.ChengStepFlow) window.ChengStepFlow.done('spares');
 }
 /* ---------- Spares page in four tabs: data, status, receiving queue, print and saved ---------- */
 var spTab = '1';
@@ -19180,7 +19182,7 @@ function spSetTab(n, opts){
     const on = b.dataset.sptab === n; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   if (n === '4') renderReqOutTab();
-  if (!(opts && opts.quiet)){ window.chengGoTop && window.chengGoTop(); }
+  if (!(opts && opts.quiet)){ window.ChengStepFlow && window.ChengStepFlow.resume('spares'); window.chengGoTop && window.chengGoTop(); }
 }
 /* One search and one sort for the lists of tabs 2 and 3 (what is typed in one shows in the other). */
 function reqViewState(){
@@ -19902,6 +19904,8 @@ function switchTab(pageName){
   document.querySelectorAll('#tabs .tab').forEach(t=>t.classList.toggle('active', t.dataset.page===pageName));
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.id==='page-'+pageName));
   _activeTab = pageName;
+  /* a page whose work was finished (printed, saved) starts at its first step again */
+  if (prev !== pageName && window.ChengStepFlow) window.ChengStepFlow.land(pageName === 'bunkerplan' ? 'consplan' : pageName);
   syncBottomNav(pageName);
   closeMoreSheet();
   if (pageName === 'rob' && prev !== 'rob'){
@@ -26780,6 +26784,7 @@ async function saveOpenVoyageSummary({ close = true } = {}){
 
 document.getElementById('btnSaveVoyageSummary').addEventListener('click', async ()=>{
   const saved = await saveOpenVoyageSummary({ close: true });
+  if (saved && window.ChengStepFlow) window.ChengStepFlow.finish('entry');
   if (saved) alert('Report saved — distance, RPM, consumption, freshwater, misc., and machinery data updated. Later entries recalculated. This voyage leg is in the library, so a server update includes it.');
 });
 /* ---------------- print history (Log Entry) ---------------- */
@@ -30700,6 +30705,7 @@ function esSetStep(n, opts){
   try { localStorage.setItem(esStepKey(), String(n)); } catch (_) { /* storage blocked */ }
   esRender();
   if (!(opts && opts.quiet)){
+    window.ChengStepFlow && window.ChengStepFlow.resume('entry');
     window.chengGoTop && window.chengGoTop();
     esScheduleAutosave();
   }
@@ -34603,6 +34609,7 @@ let androidInstallAssets = [
   './eorb.js',
   './stem-advice.js',
   './consumption-plan.js',
+  './step-flow.js',
   './ship_time.js',
   './theme.js',
   './license-config.js',
@@ -39432,6 +39439,7 @@ document.getElementById('btnOrbSaveSetup')?.addEventListener('click', async ()=>
   readOrbSetupFromForm();
   await saveSetup();
   markPendingSync();
+  if (window.ChengStepFlow) window.ChengStepFlow.finish('orb');
   try { renderOrbOpGrid(); } catch (_) { /* the part list follows the ship type */ }
   alert('ORB vessel setup saved for ' + (orbSetup().shipName || 'this vessel') + '.\nFlag: ' + EORB.getFlag(orbSetup().flag).name);
 });
@@ -39683,6 +39691,7 @@ document.getElementById('btnOrbSaveWeekly')?.addEventListener('click', async ()=
   const weeklyMsg = 'Weekly inventory saved: ' + saved + ' ORB line(s).\n\n• Code C — sludge tanks (IOPP 3.1)\n' +
     (includeBilge && entriesToSave.some(e => e.code === 'I') ? '• Code I — oily bilge / bilge tanks\n' : '');
   window.orbEntryCommitted = true;
+  if (window.ChengStepFlow) window.ChengStepFlow.finish('orb');
   window._orbLastSavedPrint = { rows: weeklySavedRecords, label: 'Weekly inventory (saved entry)' };
   offerPrintOrbEntriesAfterSave(weeklySavedRecords,
     EORB.formatOrbDate(date) + ' — weekly inventory (saved)',
@@ -39818,6 +39827,7 @@ document.getElementById('btnOrbSaveEntry')?.addEventListener('click', async ()=>
     ' item line(s) in the book (signature row after each code+item set).' +
     (robNotes.length ? ('\n\nTank ROB updated:\n• ' + robNotes.join('\n• ')) : '');
   window.orbEntryCommitted = true;
+  if (window.ChengStepFlow) window.ChengStepFlow.finish('orb');
   window._orbLastSavedPrint = { rows: records, label: EORB.formatOrbDate(date) + ' — Code ' + code + ' (saved entry)' };
   offerPrintOrbEntriesAfterSave(records,
     EORB.formatOrbDate(date) + ' — Code ' + code + ' (saved entry)',
@@ -42572,6 +42582,7 @@ function askText(opts){
       n = Math.max(1, Math.min(3, Number(n) || 1));
       panel.dataset.nstep = String(n);
       paintOrbBar(bar, n, labels);
+      if (!(opts && opts.quiet) && window.ChengStepFlow) window.ChengStepFlow.resume('orb');
       if (!(opts && opts.quiet) && window.chengGoTop) window.chengGoTop();
     };
     window.setOrbNewStep(1, { quiet: true });
@@ -42602,6 +42613,7 @@ function askText(opts){
       n = Math.max(1, Math.min(3, Number(n) || 1));
       panel.dataset.sstep = String(n);
       paintOrbBar(bar, n, labels);
+      if (!(opts && opts.quiet) && window.ChengStepFlow) window.ChengStepFlow.resume('orb');
       if (!(opts && opts.quiet) && window.chengGoTop) window.chengGoTop();
     };
     window.setOrbSetupStep(1, { quiet: true });
@@ -42864,6 +42876,21 @@ window.chengGoTop = function(){
 <link rel="stylesheet" href="/css/station-pages.css">
 <script src="noon-steps.js"></script>
 <script src="step-back.js"></script>
+<script>
+/* Pages of steps start again at step 1 once their work is done (printed or saved): see step-flow.js. */
+(function(){
+  const F = window.ChengStepFlow; if (!F) return;
+  const pageOn = (id) => () => { const p = document.getElementById(id); return !!(p && p.classList.contains('active')); };
+  F.register('entry', { active: pageOn('page-entry'), first: () => esSetStep(1, { quiet: true }), storageKey: 'chengLogEntryStep' });
+  F.register('eca', { active: pageOn('page-eca'), first: () => ecaSetStep(1, { quiet: true }), storageKey: 'chengEcaStep' });
+  F.register('spares', { active: pageOn('page-spares'), first: () => spSetTab('1', { quiet: true }), storageKey: SP_TAB_KEY });
+  F.register('orb', { active: pageOn('page-orb'), first: () => {
+    if (window.setOrbNewStep) window.setOrbNewStep(1, { quiet: true });
+    if (window.setOrbSetupStep) window.setOrbSetupStep(1, { quiet: true });
+  } });
+  ['entry', 'eca', 'spares', 'orb'].forEach((n) => F.init(n));
+})();
+</script>
 <script>
 /* Unsaved edits (js/dirty-guard.js in the suite shell asks before the page is left). This page answers the shell's question.
    Voyage Setup and the Vessel Data forms are only kept when Update / Save is pressed, so typing there is lost on leaving;

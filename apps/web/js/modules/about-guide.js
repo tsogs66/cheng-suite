@@ -746,6 +746,23 @@ window.ChengProAboutGuide = (function () {
       ]
     },
     {
+      group: 'Voyage Chief',
+      q: 'Why does a page with steps open on step 1 after I printed or saved?',
+      purpose: 'Log Entry, ECA, e-ORB, the Consumption Plan, Daily Soundings, Bunkering and Spares work in steps or tabs. When the work is finished, that is a sheet was printed or the record was saved, the page starts again at the first step the next time you open it, so the next job does not begin on the last step of the last one.',
+      steps: [
+        'Do the job through its steps and print or save at the end.',
+        'Leave the page and open it again later: it is on step 1.',
+        'If you print and then go back through the steps to change something, the page is not treated as finished and stays where you leave it.'
+      ],
+      buttons: [
+        'Step buttons and Back / Next — move through the steps; using them after a print means the job is still going',
+        'Close on the print preview — nothing was printed, so the page keeps its step'
+      ],
+      undo: [
+        'Open the step you want from the step bar; nothing is lost by starting at step 1.'
+      ]
+    },
+    {
       group: 'Backup and handover',
       q: 'Which backup do I use, and what does restore do compared with merge?',
       purpose: 'A backup is a file on this device or a USB stick. Restore replaces what this device has with the file. Merge keeps local records and copies in anything newer or missing. Export of one leg or one ship is smaller than the whole program.',
