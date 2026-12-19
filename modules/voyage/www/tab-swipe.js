@@ -4,6 +4,8 @@
    ECA, e-ORB, Consumption Plan, Daily Soundings and Bunkering, Spares, Trends) by pressing the same button a tap would.
    It stays out of the way of everything that already moves sideways: tables and lists that scroll, the route map, the
    Home screens, text fields, the print preview and dialogs, and of the edge of the screen (the system Back gesture).
+   The page also turns, with no swipe, whenever the tab or step changes (a tap on a tab or step, Back and Next, or the page moving on
+   by itself after Calculate or Save): the new page swings in from the side it belongs to, like the next page of a book.
    The same file sits in the suite shell, Voyage Chief and Tank Chief. */
 (function () {
   'use strict';
@@ -165,11 +167,65 @@
     hintTimer = setTimeout(function () { try { localStorage.setItem(HINT_KEY, '1'); } catch (e) { /* ignore */ } if (h.parentNode) h.remove(); }, 4200);
   }
 
+  /* ---- the page turns whenever the tab or step changes, whoever changed it ---- */
+  var lastIdx = {};          // row key -> the index that was current last time
+  var rowSeenAt = performance.now ? performance.now() : 0;
+  function rowKey(g, n) { return (g.id || g.getAttribute('data-pg-tabs') || g.className) + ':' + n; }
+  function rowState(g) {
+    var btns = [].slice.call(g.querySelectorAll(BUTTONS)).filter(function (b) { return !b.disabled; });
+    if (btns.length < 2) return null;
+    var i = -1;
+    for (var k = 0; k < btns.length; k++) if (isCurrent(btns[k])) { i = k; break; }
+    return { key: rowKey(g, btns.length), idx: i, shownNow: shown(g) };
+  }
+  /* an automated browser keeps its screens still (measurements are taken right after a click): ChengFlipTest turns the turn back on */
+  function flipAllowed() {
+    if (reduced()) return false;
+    try { if (navigator.webdriver && !window.__chengFlipTest) return false; } catch (e) { /* ignore */ }
+    return true;
+  }
+  function flipIn(el, dir) {
+    if (!el || !el.animate || busy || !flipAllowed()) return;
+    busy = true;
+    var P = 'perspective(1100px) rotateY(';
+    el.style.willChange = 'transform, opacity';
+    el.style.transformOrigin = dir > 0 ? 'right center' : 'left center';
+    var a = el.animate([{ transform: P + (dir > 0 ? 62 : -62) + 'deg)', opacity: 0.15 }, { transform: P + '0deg)', opacity: 1 }], { duration: 230, easing: 'ease-out' });
+    var done = function () { el.style.transform = ''; el.style.transformOrigin = ''; el.style.willChange = ''; busy = false; hintDone(); };
+    a.onfinish = a.oncancel = done;
+    setTimeout(function () { if (busy) done(); }, 600);
+  }
+  var scanQueued = false;
+  function scanRows() {
+    scanQueued = false;
+    var rows = document.querySelectorAll(GROUPS);
+    var young = (performance.now ? performance.now() : 0) - rowSeenAt < 4000;     // the page is still starting: only learn where each row is
+    for (var i = 0; i < rows.length; i++) {
+      var g = rows[i], st = rowState(g);
+      if (!st || st.idx < 0) continue;
+      var before = lastIdx[st.key];
+      lastIdx[st.key] = st.idx;
+      if (before === undefined || before === st.idx || !st.shownNow || young) continue;
+      flipIn(pageOf(g), st.idx > before ? 1 : -1);
+    }
+  }
+  function queueScan() { if (scanQueued) return; scanQueued = true; (window.requestAnimationFrame || setTimeout)(scanRows); }
+  try {
+    new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var t = list[i].target;
+        if (t && t.nodeType === 1 && ((t.closest && t.closest(GROUPS)) || (list[i].addedNodes && list[i].addedNodes.length))) { queueScan(); return; }
+      }
+    }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-current', 'aria-selected'], childList: true });
+  } catch (e) { /* no observer: the swipe still turns the page */ }
+  document.addEventListener('DOMContentLoaded', queueScan);
+  window.addEventListener('load', function () { queueScan(); setTimeout(queueScan, 1500); });
+
   document.addEventListener('touchstart', onStart, { passive: true });
   document.addEventListener('touchmove', onMove, { passive: true });
   document.addEventListener('touchend', onEnd, { passive: true });
   document.addEventListener('touchcancel', function () { if (st) reset(st.el); st = null; }, { passive: true });
   if (touchScreen()) setTimeout(maybeHint, 3500);
 
-  window.ChengTabSwipe = { swipe: swipe, groupAt: groupAt, touchScreen: touchScreen };
+  window.ChengTabSwipe = { swipe: swipe, groupAt: groupAt, touchScreen: touchScreen, flipIn: flipIn };
 })();

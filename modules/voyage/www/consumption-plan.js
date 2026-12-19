@@ -875,6 +875,12 @@
     .cp-acc-t { font-weight: 700; } .cp-acc-s { font-size: .85em; opacity: .7; }
     .cp-accbody { padding: 12px 14px 14px; }
     .cp-card { border: 1px solid var(--cp-line); border-radius: 10px; padding: 12px 14px; margin: 14px 0; background: rgba(128,128,128,.05); }
+    /* the same sight glass as the panels of the other pages */
+    .cp-card, .cp-optcard { position: relative; padding-left: 26px; }
+    .cp-acc { position: relative; padding-left: 11px; }
+    .cp-card::before, .cp-optcard::before, .cp-acc::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 11px; pointer-events: none; border-radius: 9px 0 0 9px;
+      background: linear-gradient(90deg, rgba(255,255,255,.5), rgba(255,255,255,0) 42%, rgba(0,0,0,.22)),     repeating-linear-gradient(180deg, rgba(255,255,255,.8) 0 1px, transparent 1px 8px) 0 0 / 100% 30% no-repeat,     linear-gradient(180deg, rgba(233,228,214,.16) 0 30%, #f0c14a 30% 33%, #c8960a 33% 55%, #6b3a1f 55% 100%); }
+    html.bright .cp-card::before, html.bright .cp-optcard::before, html.bright .cp-acc::before { background: linear-gradient(90deg, rgba(255,255,255,.9), rgba(255,255,255,0) 46%, rgba(18,34,56,.14)),     repeating-linear-gradient(180deg, rgba(18,34,56,.45) 0 1px, transparent 1px 8px) 0 0 / 100% 30% no-repeat,     linear-gradient(180deg, #efe6d6 0 30%, #f0c14a 30% 33%, #c8960a 33% 55%, #6b3a1f 55% 100%); }
     .cp-card-h { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 4px; }
     .cp-card-h h3 { margin: 0; font-size: 1.05em; } .cp-card-h .cp-cond { margin: 0; }
     .cp-card-sub { font-size: .85em; opacity: .75; margin: 0 0 10px; }

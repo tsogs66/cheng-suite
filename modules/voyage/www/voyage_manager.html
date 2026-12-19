@@ -548,6 +548,23 @@
   .panel{background:linear-gradient(180deg, var(--panel), var(--panel2)); border:1px solid var(--line); border-radius:6px; padding:20px 22px; margin-bottom:20px; position:relative;}
   .panel::before{content:''; position:absolute; top:0; left:0; right:0; height:3px; pointer-events:none; background:repeating-linear-gradient(90deg, var(--brass) 0 14px, transparent 14px 20px);}
   .panel::after{content:''; position:absolute; top:7px; left:14px; right:14px; height:8px; pointer-events:none; background:radial-gradient(circle at 4px 4px, var(--brass) 2.4px, transparent 3.1px), radial-gradient(circle at calc(100% - 4px) 4px, var(--brass) 2.4px, transparent 3.1px);}
+  /* The sight glass down the left of every panel, the same plate as Tank Chief's panels (the ticks of a gauge, then the fuel
+     colours). It sits in a border of its own, so the padding of the panel is not touched; the rivets move onto the top rail
+     so that ::after is free for the glass. Panels inside a page card (.pg-card) are plain and keep none. */
+  .panel{border-left-width:11px !important; border-left-color:transparent !important;}
+  .pg-card .panel{border-left-width:0 !important;}
+  .panel::before{height:15px; background:
+    radial-gradient(circle at 18px 11px, var(--brass) 2.4px, transparent 3.1px) 0 0 / 100% 15px no-repeat,
+    radial-gradient(circle at calc(100% - 18px) 11px, var(--brass) 2.4px, transparent 3.1px) 0 0 / 100% 15px no-repeat,
+    repeating-linear-gradient(90deg, var(--brass) 0 14px, transparent 14px 20px) 0 0 / 100% 3px no-repeat;}
+  .panel::after{top:-1px; bottom:-1px; left:-11px; right:auto; width:11px; height:auto; border-radius:6px 0 0 6px; background:
+    linear-gradient(90deg, rgba(255,255,255,.5), rgba(255,255,255,0) 42%, rgba(0,0,0,.22)),
+    repeating-linear-gradient(180deg, rgba(255,255,255,.8) 0 1px, transparent 1px 8px) 0 0 / 100% 30% no-repeat,
+    linear-gradient(180deg, rgba(233,228,214,.16) 0 30%, #f0c14a 30% 33%, #c8960a 33% 55%, #6b3a1f 55% 100%);}
+  html.bright .panel::after{background:
+    linear-gradient(90deg, rgba(255,255,255,.9), rgba(255,255,255,0) 46%, rgba(18,34,56,.14)),
+    repeating-linear-gradient(180deg, rgba(18,34,56,.45) 0 1px, transparent 1px 8px) 0 0 / 100% 30% no-repeat,
+    linear-gradient(180deg, #efe6d6 0 30%, #f0c14a 30% 33%, #c8960a 33% 55%, #6b3a1f 55% 100%);}
   .panel h2{font-family:'Oswald',sans-serif; font-size:14px; letter-spacing:0.1em; text-transform:uppercase; color:var(--brass); margin:0 0 16px; display:flex; align-items:center; gap:8px;}
   .panel h2::after{content:''; flex:1; height:1px; background:var(--line);}
   .panel h3.sub{font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:var(--teal); margin:18px 0 10px;}

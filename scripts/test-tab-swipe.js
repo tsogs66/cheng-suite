@@ -17,5 +17,8 @@ ck('it keeps out of text fields, tables that scroll sideways, the map, the print
 ck('it does not take a mostly vertical swipe', /1\.6 \* Math\.abs\(dy\)/.test(A));
 ck('it turns the page with a 3D rotation and respects reduced motion', /rotateY/.test(A) && /prefers-reduced-motion/.test(A));
 ck('listeners are passive, so scrolling is never held back', (A.match(/passive: true/g) || []).length >= 4);
+ck('the page also turns when the tab or step changes by itself (an observer on the rows of tabs and steps)', /function flipIn\(/.test(A) && /new MutationObserver\(function \(list\)/.test(A) && /ChengFlipTest|__chengFlipTest/.test(A));
+ck('the swipe and the turn do not both run (busy)', /if \(!el \|\| !el\.animate \|\| busy \|\| !flipAllowed\(\)\) return;/.test(A));
+ck('the page still starting is not turned', /< 4000/.test(A));
 console.log(fails ? 'tab swipe: ' + fails + ' FAILED' : 'tab swipe ok');
 process.exit(fails ? 1 : 0);
