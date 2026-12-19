@@ -16,7 +16,9 @@ const env = Object.assign({}, process.env, { PORT: String(PORT), CHENG_PRO_DATA_
 let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL ') + l + (ok || d === undefined ? '' : ' ' + JSON.stringify(d))); if (!ok) fails++; };
 /* one finger from (x0,y0) to (x1,y1) in a few moves, inside the frame's own document */
 const SWIPE = (a) => {
-  const { x0, y0, x1, y1, target } = a;
+  let { x0, y0, x1, y1, target } = a;
+  /* just under a row of tabs or steps: empty page, not a field */
+  if (a.below) { const g = document.querySelector(a.below); const r = g.getBoundingClientRect(); y0 = Math.round(r.bottom + 10); y1 = y0 + (a.dy || 4); }
   const el = target ? document.querySelector(target) : document.elementFromPoint(x0, y0);
   const mk = (type, x, y) => {
     const t = new Touch({ identifier: 7, target: el, clientX: x, clientY: y });
@@ -53,11 +55,11 @@ const SWIPE = (a) => {
     if (f) {
       const cur = () => f.evaluate(() => spTab);
       const before = await cur();
-      await swipe(f, { x0: 330, y0: 520, x1: 120, y1: 530 });
+      await swipe(f, { x0: 330, x1: 120, below: '#spTabs' });
       ck('a swipe to the left goes to the next tab', Number(await cur()) === Number(before) + 1, [before, await cur()]);
-      await swipe(f, { x0: 120, y0: 520, x1: 330, y1: 525 });
+      await swipe(f, { x0: 120, x1: 330, below: '#spTabs' });
       ck('a swipe to the right goes back', await cur() === before, await cur());
-      await swipe(f, { x0: 120, y0: 520, x1: 330, y1: 525 });
+      await swipe(f, { x0: 120, x1: 330, below: '#spTabs' });
       ck('on the first tab a swipe to the right stays', await cur() === before);
       await swipe(f, { x0: 330, y0: 400, x1: 300, y1: 700 });
       ck('a swipe that is mostly vertical changes nothing', await cur() === before);
@@ -80,7 +82,7 @@ const SWIPE = (a) => {
         Element.prototype.animate = function () { seen.animated = true; return orig.apply(this, arguments); };
         window.__swipeSeen = seen; return true;
       });
-      await swipe(f, { x0: 330, y0: 330, x1: 120, y1: 335 });
+      await swipe(f, { x0: 330, x1: 120, below: '#spTabs' });
       ck('the page turns (animated) when it changes tab', await f.evaluate(() => window.__swipeSeen.animated === true) && Number(await cur()) === Number(before) + 1);
     }
 
@@ -89,11 +91,11 @@ const SWIPE = (a) => {
     ck('ECA opened', !!f);
     if (f) {
       const step = () => f.evaluate(() => ecaStep);
-      await swipe(f, { x0: 330, y0: 520, x1: 110, y1: 525 });
+      await swipe(f, { x0: 330, x1: 110, below: '#ecaSteps' });
       ck('ECA: a swipe to the left goes to step 2', await step() === 2, await step());
-      await swipe(f, { x0: 330, y0: 520, x1: 110, y1: 525 });
+      await swipe(f, { x0: 330, x1: 110, below: '#ecaSteps' });
       ck('ECA: and again to step 3', await step() === 3, await step());
-      await swipe(f, { x0: 110, y0: 520, x1: 330, y1: 525 });
+      await swipe(f, { x0: 110, x1: 330, below: '#ecaSteps' });
       ck('ECA: a swipe to the right goes back to step 2', await step() === 2, await step());
     }
 
@@ -103,10 +105,10 @@ const SWIPE = (a) => {
     if (f) {
       const tabNow = () => f.evaluate(() => (document.querySelector('#page-receipts .pg-tab.active') || {}).dataset.pgTab);
       const t0 = await tabNow();
-      await swipe(f, { x0: 330, y0: 560, x1: 110, y1: 565 });
+      await swipe(f, { x0: 330, x1: 110, below: '#page-receipts [data-pg-tabs]' });
       const t1 = await tabNow();
       ck('Receipts: a swipe to the left goes to the next tab', t1 && t1 !== t0, [t0, t1]);
-      await swipe(f, { x0: 110, y0: 560, x1: 330, y1: 565 });
+      await swipe(f, { x0: 110, x1: 330, below: '#page-receipts [data-pg-tabs]' });
       ck('Receipts: a swipe to the right goes back', await tabNow() === t0);
     }
 
@@ -116,9 +118,9 @@ const SWIPE = (a) => {
     if (f) {
       const stepNow = () => f.evaluate(() => { const b = document.querySelector('[data-fr-step][aria-current="step"]'); return b ? Number(b.dataset.frStep) : 0; });
       const s0 = await stepNow();
-      await swipe(f, { x0: 330, y0: 600, x1: 110, y1: 604 });
+      await swipe(f, { x0: 330, x1: 110, below: '.fr-steps' });
       ck('Daily Soundings: a swipe to the left goes to the next step', await stepNow() === s0 + 1, [s0, await stepNow()]);
-      await swipe(f, { x0: 110, y0: 600, x1: 330, y1: 604 });
+      await swipe(f, { x0: 110, x1: 330, below: '.fr-steps' });
       ck('Daily Soundings: a swipe to the right goes back', await stepNow() === s0);
     }
     ck('no page errors', errs.length === 0, errs.slice(0, 3));
