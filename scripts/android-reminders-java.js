@@ -847,6 +847,12 @@ public class BunkerAlarmReceiver extends BroadcastReceiver {
     Intent open = new Intent(app, MainActivity.class);
     open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
     PendingIntent tap = PendingIntent.getActivity(app, key.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT | immutable);
+    /* Only this launch (the full-screen one, from the alarm itself) may show the app over the lock screen. Tapping the
+       notification on a locked tablet still asks for the unlock first. */
+    Intent over = new Intent(app, MainActivity.class);
+    over.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    over.putExtra("bunkerAlarm", true);
+    PendingIntent overPi = PendingIntent.getActivity(app, key.hashCode() + 2, over, PendingIntent.FLAG_UPDATE_CURRENT | immutable);
 
     Intent silence = new Intent(app, BunkerAlarmReceiver.class);
     silence.setAction(BunkerAlarmScheduler.ACTION_SILENCE);
@@ -860,7 +866,7 @@ public class BunkerAlarmReceiver extends BroadcastReceiver {
         .setCategory(Notification.CATEGORY_ALARM)
         .setVisibility(Notification.VISIBILITY_PUBLIC)
         .setContentIntent(tap)
-        .setFullScreenIntent(tap, true)
+        .setFullScreenIntent(overPi, true)
         .setAutoCancel(true)
         .addAction(android.R.drawable.ic_lock_silent_mode, "Silence 3 min", silencePi)
         .setWhen(System.currentTimeMillis());

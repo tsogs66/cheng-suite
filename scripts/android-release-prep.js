@@ -112,11 +112,12 @@ if (fs.existsSync(manifestPath)) {
       + '        <intent>\n            <action android:name="android.intent.action.TTS_SERVICE" />\n        </intent>\n    </queries>\n</manifest>'
     );
   }
-  /* A bunkering warning that fires with the tablet locked has to be shown over the
-     lock screen and wake the display, or it rings for a room that cannot see it. */
-  if (!/android:showWhenLocked/.test(manifest)) {
-    manifest = manifest.replace(/(<activity\b[^>]*?android:name="[^"]*MainActivity")/, '$1\n            android:showWhenLocked="true"\n            android:turnScreenOn="true"');
-  }
+  /* The main screen must NOT be declared showWhenLocked / turnScreenOn: that left the whole program on the lock screen,
+     visible and touchable, every time the tablet was locked with it open (pressed by accident in a pocket or bag). A
+     bunkering warning is shown over the lock screen by MainActivity itself, only for the alarm's own launch, and only
+     until the person unlocks or the screen goes off. An earlier build wrote the two attributes: take them out again. */
+  manifest = manifest.replace(/(<activity\b[^>]*?android:name="[^"]*MainActivity"[^>]*?)\s+android:showWhenLocked="[^"]*"/g, '$1')
+    .replace(/(<activity\b[^>]*?android:name="[^"]*MainActivity"[^>]*?)\s+android:turnScreenOn="[^"]*"/g, '$1');
   /* Android restarts the whole app (the WebView reloads: "Loading vessels…", back on the dashboard) when a
      configuration change reaches an activity that does not declare it. Capacitor's template declares most, but not
      navigation, touchscreen, density, font scale, layout direction or colour mode. A Galaxy tablet with a keyboard
