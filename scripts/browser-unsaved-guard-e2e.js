@@ -23,7 +23,16 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
     await ctx.addInitScript(([raw]) => { try { localStorage.setItem('chengAioLicenseEntitlement', raw); localStorage.setItem('chengAioLicenseEntitlementFb', raw); } catch (e) { /* no storage */ } window.print = () => {}; }, [ENT]);
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.accept());
     await p.goto('http://127.0.0.1:' + PORT + '/'); await p.waitForSelector('#menuSearch', { state: 'attached' }); await p.waitForTimeout(2500);
-    const go = (key) => p.evaluate((k) => { const [m, pg] = k.split(':'); const a = [...document.querySelectorAll('#sidebar .nav-item')].find((x) => x.dataset.module === m && (x.dataset.page || '') === (pg || '')); a.click(); }, key);
+    /* the demo vessel loads in the background and redraws the forms: wait until that is over before touching a page */
+    const quiet = async () => {
+      for (let i = 0; i < 40; i++) {
+        const busy = () => p.evaluate(() => document.documentElement.classList.contains('loading-splash-open') || document.documentElement.classList.contains('aio-vessel-load-locked'));
+        if (!(await busy())) { await p.waitForTimeout(700); if (!(await busy())) return; }
+        await p.waitForTimeout(500);
+      }
+    };
+    await quiet();
+    const go = async (key) => { await quiet(); return p.evaluate((k) => { const [m, pg] = k.split(':'); const a = [...document.querySelectorAll('#sidebar .nav-item')].find((x) => x.dataset.module === m && (x.dataset.page || '') === (pg || '')); a.click(); }, key); };
     const active = () => p.evaluate(() => { const a = document.querySelector('#sidebar .nav-item.active'); return a ? a.dataset.module + (a.dataset.page ? ':' + a.dataset.page : '') : null; });
     const dialog = () => p.evaluate(() => { const d = document.querySelector('[data-dirty-dialog]'); return d ? { text: d.querySelector('p').textContent, buttons: [...d.querySelectorAll('button')].map((x) => x.textContent) } : null; });
     const pick = async (a) => { await p.evaluate((x) => document.querySelector('[data-dirty-dialog] [data-a="' + x + '"]').click(), a); await p.waitForTimeout(900); };
