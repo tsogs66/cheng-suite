@@ -68,8 +68,17 @@ check('the device stays awake long enough to say it', /PARTIAL_WAKE_LOCK/.test(b
 check('and the screen is kept on while fuel is going aboard', /FLAG_KEEP_SCREEN_ON/.test(bbridge));
 check('the alarm receiver is registered, and private', /<receiver android:name="\.BunkerAlarmReceiver" android:exported="false"/.test(manifest1));
 check('it may use a full-screen notification and hold a wake lock', /USE_FULL_SCREEN_INTENT/.test(manifest1) && /android\.permission\.WAKE_LOCK/.test(manifest1));
-check('the activity shows over the lock screen and turns the display on', /showWhenLocked="true"/.test(manifest1) && /turnScreenOn="true"/.test(manifest1));
-check('running the prep twice does not repeat the attributes', (manifest2.match(/showWhenLocked/g) || []).length === 1);
+check('the main screen is NOT declared over the lock screen (it stayed touchable on a locked tablet)', !/showWhenLocked/.test(manifest1) && !/turnScreenOn/.test(manifest1));
+check('an older manifest that carries the two attributes loses them', (() => {
+  fs.writeFileSync(path.join(main, 'AndroidManifest.xml'), manifest1.replace('android:name=".MainActivity"', 'android:name=".MainActivity" android:showWhenLocked="true" android:turnScreenOn="true"'));
+  run();
+  const m = fs.readFileSync(path.join(main, 'AndroidManifest.xml'), 'utf8');
+  return !/showWhenLocked|turnScreenOn/.test(m) && /android:name="\.MainActivity"/.test(m);
+})());
+check('only the alarm\'s full-screen launch carries bunkerAlarm; tapping the notification does not', /over\.putExtra\("bunkerAlarm", true\)/.test(brecv) && /setFullScreenIntent\(overPi, true\)/.test(brecv) && /setContentIntent\(tap\)/.test(brecv));
+check('MainActivity shows over the lock screen only for that launch', /getBooleanExtra\("bunkerAlarm", false\)/.test(activity) && /setShowWhenLocked\(on\)/.test(activity) && /setTurnScreenOn\(on\)/.test(activity));
+check('and takes it away when the person unlocks, the screen goes off, or the screen is left', /ACTION_USER_PRESENT/.test(activity) && /ACTION_SCREEN_OFF/.test(activity) && /public void onStop\(\) \{\s*[^}]*showOverLockScreen\(false\)/.test(activity));
+check('an older Android gets the same through the window flags, cleared the same way', /FLAG_SHOW_WHEN_LOCKED/.test(activity) && /clearFlags\(f\)/.test(activity));
 console.log('');
 const sched = fs.readFileSync(path.join(pkgDir, 'ReminderScheduler.java'), 'utf8');
 check('alarms go to the system clock (rings in Doze, needs no exact-alarm permission)', /setAlarmClock/.test(sched));
