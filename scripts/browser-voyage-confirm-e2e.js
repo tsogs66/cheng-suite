@@ -24,7 +24,7 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.accept());
     await p.goto('http://127.0.0.1:' + PORT + '/'); await p.waitForSelector('#menuSearch', { state: 'attached' }); await p.waitForTimeout(1500);
     await p.evaluate(() => document.querySelector('#sidebar [data-module="voyage"][data-page="summary"]').click()); await p.waitForTimeout(3500);
-    const f = p.frames().find((x) => /voyage/i.test(x.url()) && x !== p.mainFrame());
+    const f = p.frames().find((x) => /voyage/i.test(x.url()) && x !== p.mainFrame() && !/homeview=|robOnly|aioLoadLatest/.test(x.url()));
     ck('Voyage page open', !!f);
     // The demo ship arrives in the background a few seconds after start; let it land before building on top of it.
     for (let i = 0; i < 80; i++) { if (await f.evaluate(() => state.entries.length > 0)) break; await p.waitForTimeout(500); }

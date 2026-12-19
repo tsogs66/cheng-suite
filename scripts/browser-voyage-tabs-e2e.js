@@ -34,7 +34,7 @@ const IDS = ['receiptsList', 'rcpt_date', 'rcpt_qty', 'rcpt_bdn', 'btnAddReceipt
           if (touch) { await p.evaluate(() => { const m = document.querySelector('#bnMore, .bn-more, [data-module="more"]'); if (m) m.click(); }); await p.waitForTimeout(300); }
           await p.evaluate((pg) => { const sel = (t) => (t ? '#bnMoreSheet ' : '#sidebar ') + '[data-module="voyage"][data-page="' + pg + '"]'; const x = document.querySelector(sel(false)) || document.querySelector(sel(true)); if (x) x.click(); }, page);
           await p.waitForTimeout(2200);
-          f = p.frames().find((x) => /voyage/i.test(x.url()) && x !== p.mainFrame());
+          f = p.frames().find((x) => /voyage/i.test(x.url()) && x !== p.mainFrame() && !/homeview=|robOnly|aioLoadLatest/.test(x.url()));
           if (f && await f.waitForSelector('#page-' + page + '.active [data-pg-tabs] .pg-tab', { state: 'visible', timeout: 9000 }).then(() => true).catch(() => false)) return f;
         }
         return f;

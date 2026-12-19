@@ -29,7 +29,7 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
       const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => d.accept());
       await p.goto('http://127.0.0.1:' + PORT + '/'); await p.waitForSelector('#menuSearch', { state: 'attached' }); await p.waitForTimeout(2000);
       await p.evaluate(() => document.querySelector('#sidebar [data-module="voyage"][data-page="entry"]').click()); await p.waitForTimeout(4500);
-      const f = p.frames().find((x) => /voyage/i.test(x.url()) && x !== p.mainFrame());
+      const f = p.frames().find((x) => /voyage/i.test(x.url()) && x !== p.mainFrame() && !/homeview=|robOnly|aioLoadLatest/.test(x.url()));
       for (let i = 0; i < 60; i++) { if (await f.evaluate(() => typeof printRobPageSheet === 'function' && typeof state !== 'undefined' && !!state.activeVesselId)) break; await p.waitForTimeout(500); }
       await f.evaluate(async () => {
         state.setup.voyageNumber = 'P1';

@@ -50,7 +50,7 @@ function measureDoc() {
     const p = await ctx.newPage(); p.on('dialog', (d) => d.accept());
     await p.goto('http://127.0.0.1:' + PORT + '/'); await p.waitForSelector('#menuSearch', { state: 'attached' }); await p.waitForTimeout(2000);
     await p.evaluate(() => document.querySelector('#sidebar [data-module="voyage"][data-page="entry"]').click()); await p.waitForTimeout(4500);
-    const f = p.frames().find((x) => /voyage/i.test(x.url()) && x !== p.mainFrame());
+    const f = p.frames().find((x) => /voyage/i.test(x.url()) && x !== p.mainFrame() && !/homeview=|robOnly|aioLoadLatest/.test(x.url()));
     for (let i = 0; i < 60; i++) { if (await f.evaluate(() => typeof printVoyageSummary === 'function' && typeof state !== 'undefined')) break; await p.waitForTimeout(500); }
     const n = COUNTS[SIZE] || 6;
     const caught = await f.evaluate(async ({ n, only }) => {
