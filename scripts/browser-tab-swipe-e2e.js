@@ -99,6 +99,30 @@ const SWIPE = (a) => {
       ck('ECA: a swipe to the right goes back to step 2', await step() === 2, await step());
     }
 
+    /* the page also turns when the step changes by a tap or Back / Next (not only by a swipe) */
+    f = await open('eca', '', '#ecaSteps .es-btn');
+    if (f) {
+      await f.evaluate(() => { window.__chengFlipTest = true; window.__turns = []; const o = Element.prototype.animate; Element.prototype.animate = function (kf) { window.__turns.push(String(kf && kf[0] && kf[0].transform)); return o.apply(this, arguments); }; });
+      await p.waitForTimeout(4500);
+      await f.click('#ecaNext'); await p.waitForTimeout(900);
+      let turns = await f.evaluate(() => window.__turns.slice());
+      ck('ECA: Next turns the page, the new page swinging in from the right', turns.length >= 1 && /62deg/.test(turns[0]), turns);
+      await f.evaluate(() => { window.__turns = []; });
+      await f.click('#ecaBack'); await p.waitForTimeout(900);
+      turns = await f.evaluate(() => window.__turns.slice());
+      ck('ECA: Back turns it the other way', turns.length >= 1 && /-62deg/.test(turns[0]), turns);
+      await f.evaluate(() => { window.__turns = []; });
+      await f.click('#ecaSteps .es-btn[data-eca="3"]'); await p.waitForTimeout(900);
+      turns = await f.evaluate(() => window.__turns.slice());
+      ck('ECA: a tap on a step button turns it too', turns.length >= 1, turns);
+      await f.evaluate(() => { window.__turns = []; });
+      await f.click('#ecaSteps .es-btn[data-eca="3"]'); await p.waitForTimeout(700);
+      ck('ECA: a tap on the step that is already open does not turn it', (await f.evaluate(() => window.__turns.length)) === 0);
+      await f.evaluate(() => { window.__chengFlipTest = false; window.__turns = []; });
+      await f.click('#ecaSteps .es-btn[data-eca="1"]'); await p.waitForTimeout(700);
+      ck('an automated browser keeps the screen still unless asked (measurements are taken after a click)', (await f.evaluate(() => window.__turns.length)) === 0);
+    }
+
     /* Voyage tabs on Receipts (in the page frame of Voyage Chief) */
     f = await open('voyage', 'receipts', '#page-receipts.active [data-pg-tabs] .pg-tab');
     ck('Receipts opened', !!f);
