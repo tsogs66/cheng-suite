@@ -11,6 +11,7 @@ const ASSETS = [
   '/js/ui-zoom.js',
   '/js/step-back.js',
   '/js/step-flow.js',
+  '/js/tab-swipe.js',
   '/js/confirm-dialog.js',
   '/js/note-reminders.js',
   '/js/notes.js',
