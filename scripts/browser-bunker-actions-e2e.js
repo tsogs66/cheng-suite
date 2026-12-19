@@ -35,7 +35,7 @@ const stored = () => JSON.parse(fs.readFileSync(planFile(), 'utf8'));
     const page = await ctx.newPage();
     const errors = []; page.on('pageerror', (e) => errors.push(String(e.message || e)));
     page.on('dialog', (d) => d.accept());
-    const frame = async () => { for (let i = 0; i < 40; i++) { const f = page.frames().find((x) => x !== page.mainFrame() && /\/tanks\//.test(x.url())); if (f) return f; await page.waitForTimeout(250); } return null; };
+    const frame = async () => { for (let i = 0; i < 40; i++) { const f = page.frames().find((x) => x !== page.mainFrame() && !/robOnly|aioLoadLatest/.test(x.url()) && /\/tanks\//.test(x.url())); if (f) return f; await page.waitForTimeout(250); } return null; };
     const open = async () => {
       await page.goto('http://127.0.0.1:' + PORT + '/');
       await page.waitForSelector('#sidebar .nav-item', { state: 'attached' });

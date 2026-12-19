@@ -334,8 +334,12 @@ const FuelReport = (() => {
     if (back) back.hidden = step === 1;
     if (next) { next.hidden = step === FR_STEPS.length; next.textContent = step < FR_STEPS.length ? 'Next: ' + FR_STEPS[step].label + ' ›' : ''; }
     if (step === 4) { const h = wrap.querySelector('#fr-history-panel details'); if (h) h.open = true; }
+    if (scroll && window.ChengStepFlow) window.ChengStepFlow.resume('fuel-report');
     if (scroll) { if (window.chengGoTop) window.chengGoTop(); else { try { wrap.scrollIntoView({ block: 'start' }); } catch (_e) { /* older browsers */ } } }
   }
+
+  /* Daily Soundings start at step 1 again once a report was saved or printed (see step-flow.js). */
+  if (window.ChengStepFlow) window.ChengStepFlow.register('fuel-report', { active: () => !!(STATE.route && STATE.route.page === 'fuel-report'), first: () => { view.frStep = 1; } });
 
   async function render(main) {
     const bundle = currentBundle();
@@ -1313,7 +1317,7 @@ const FuelReport = (() => {
       });
       return;
     }
-    if (!quiet) { view.frStep = 4; navigate('fuel-report'); }
+    if (!quiet) { if (window.ChengStepFlow) window.ChengStepFlow.done('fuel-report'); view.frStep = 4; navigate('fuel-report'); }
   }
 
   async function flushIfDirty() {

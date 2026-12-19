@@ -21,7 +21,7 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? 'PASS ' : 'FAIL ') +
     const ctx = await b.newContext({ viewport: { width: 1366, height: 900 } });
     await ctx.addInitScript((raw) => { try { localStorage.setItem('chengAioLicenseEntitlement', raw); localStorage.setItem('chengAioLicenseEntitlementFb', raw); } catch (e) { /* no storage */ } window.print = () => {}; }, ENT);
     const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(e.message)); page.on('dialog', (d) => d.accept());
-    const frame = async () => { for (let i = 0; i < 40; i++) { const f = page.frames().find((x) => x !== page.mainFrame() && /\/tanks\//.test(x.url())); if (f) return f; await page.waitForTimeout(250); } return null; };
+    const frame = async () => { for (let i = 0; i < 40; i++) { const f = page.frames().find((x) => x !== page.mainFrame() && !/robOnly|aioLoadLatest/.test(x.url()) && /\/tanks\//.test(x.url())); if (f) return f; await page.waitForTimeout(250); } return null; };
     await page.goto('http://127.0.0.1:' + PORT + '/'); await page.waitForSelector('#sidebar .nav-item', { state: 'attached' }); await page.waitForTimeout(1500);
     console.log('== Daily Soundings');
     await page.evaluate(() => { const el = [...document.querySelectorAll('[data-page="fuel-report"]')][0]; if (el) el.click(); }); await page.waitForTimeout(5000);

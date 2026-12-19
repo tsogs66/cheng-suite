@@ -746,6 +746,41 @@ window.ChengProAboutGuide = (function () {
       ]
     },
     {
+      group: 'Voyage Chief',
+      q: 'Can I swipe to change tab or step on my phone or tablet?',
+      purpose: 'On a touch screen, swiping sideways turns the page like a page of a book: a swipe to the left goes to the next tab or step, a swipe to the right goes back. It works on every page with a row of tabs or steps (the Voyage, Receipts and Reports tabs, Log Entry, ECA, e-ORB, Consumption Plan, Daily Soundings, Bunkering, Spares). The tabs and step buttons work as before.',
+      steps: [
+        'Put one finger on an empty part of the page, under the row of tabs or steps.',
+        'Swipe left for the next tab or step, or right for the one before. The page turns as it changes.',
+        'A swipe that is mostly up or down just scrolls the page.'
+      ],
+      buttons: [
+        'Tabs and step buttons — still change the page with a tap',
+        'Back / Next on the step pages — still step through one by one'
+      ],
+      undo: [
+        'Swipe the other way, or tap the tab you want. Nothing is changed by turning pages.',
+        'The swipe does nothing on a text field, a table or list that scrolls sideways, the route map, the Home screens, the print preview, a dialog or the very edge of the screen (the Android Back gesture).'
+      ]
+    },
+    {
+      group: 'Voyage Chief',
+      q: 'Why does a page with steps open on step 1 after I printed or saved?',
+      purpose: 'Log Entry, ECA, e-ORB, the Consumption Plan, Daily Soundings, Bunkering and Spares work in steps or tabs. When the work is finished, that is a sheet was printed or the record was saved, the page starts again at the first step the next time you open it, so the next job does not begin on the last step of the last one.',
+      steps: [
+        'Do the job through its steps and print or save at the end.',
+        'Leave the page and open it again later: it is on step 1.',
+        'If you print and then go back through the steps to change something, the page is not treated as finished and stays where you leave it.'
+      ],
+      buttons: [
+        'Step buttons and Back / Next — move through the steps; using them after a print means the job is still going',
+        'Close on the print preview — nothing was printed, so the page keeps its step'
+      ],
+      undo: [
+        'Open the step you want from the step bar; nothing is lost by starting at step 1.'
+      ]
+    },
+    {
       group: 'Backup and handover',
       q: 'Which backup do I use, and what does restore do compared with merge?',
       purpose: 'A backup is a file on this device or a USB stick. Restore replaces what this device has with the file. Merge keeps local records and copies in anything newer or missing. Export of one leg or one ship is smaller than the whole program.',

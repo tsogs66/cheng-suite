@@ -3891,7 +3891,7 @@ const BunkerReports = (() => {
     };
     document.getElementById('bs-save').onclick = () => saveChainPart('bunker-summary', 'bunkerSummary',
       withTankLoads({ ...view.summary, updatedAt: new Date().toISOString() }), { snapshot: true })
-      .then((r) => { if (view.summary.autoReceipts) window.BunkerOps.sendReceipts(true); return r; });
+      .then((r) => { if (view.summary.autoReceipts) window.BunkerOps.sendReceipts(true); if (window.ChengStepFlow) window.ChengStepFlow.done('bunker'); return r; });
     document.getElementById('bs-print-only').onclick = () =>
       UI.printHtml(summaryPrintPages(recomputeSummary()));
     const bsMenu = document.getElementById('bs-menu');
