@@ -751,6 +751,21 @@ window.chengGoTop = function () {
   } catch (_e) { /* ignore */ }
 };
 
+/** The pages of one run of steps (see step-flow.js): Daily Soundings, and the five steps of a bunkering. */
+function stepFlowGroup(page) {
+  if (page === 'fuel-report') return 'fuel-report';
+  if (page === 'bunker-plan' || page === 'bunker-pre' || page === 'bunker-after' || page === 'bunker-summary') return 'bunker';
+  return '';
+}
+if (window.ChengStepFlow) {
+  window.ChengStepFlow.register('bunker', {
+    active: () => stepFlowGroup(STATE.route && STATE.route.page) === 'bunker',
+    first: () => { try { if (window.BunkerOps && window.BunkerOps.setPlanView) window.BunkerOps.setPlanView('plan', false); } catch (_) { /* ignore */ } },
+  });
+  window.ChengStepFlow.init('bunker');
+  window.ChengStepFlow.init('fuel-report');
+}
+
 function navigate(page, tankId = null) {
   try { if (window.ChengClockPicker) ChengClockPicker.close(); } catch (_) {}
   let next = PAGE_ALIASES[page] || page;
@@ -803,20 +818,6 @@ function navigate(page, tankId = null) {
   window.chengGoTop();
 }
 
-/** The pages of one run of steps (see step-flow.js): Daily Soundings, and the five steps of a bunkering. */
-function stepFlowGroup(page) {
-  if (page === 'fuel-report') return 'fuel-report';
-  if (page === 'bunker-plan' || page === 'bunker-pre' || page === 'bunker-after' || page === 'bunker-summary') return 'bunker';
-  return '';
-}
-if (window.ChengStepFlow) {
-  window.ChengStepFlow.register('bunker', {
-    active: () => stepFlowGroup(STATE.route && STATE.route.page) === 'bunker',
-    first: () => { try { if (window.BunkerOps && window.BunkerOps.setPlanView) window.BunkerOps.setPlanView('plan', false); } catch (_) { /* ignore */ } },
-  });
-  window.ChengStepFlow.init('bunker');
-  window.ChengStepFlow.init('fuel-report');
-}
 
 async function persistPart(part, data) {
   STATE.bundle[part] = data;

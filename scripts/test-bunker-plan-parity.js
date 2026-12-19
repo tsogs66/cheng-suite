@@ -81,7 +81,9 @@ assert.strictEqual(
   'add distillate line action diverged from v1'
 );
 /* The scroll to the top is now window.chengGoTop(), which does window.scrollTo(0, 0) and the same for the boxes and the AIO shell. */
-const navBody = grab(curApp, 'function navigate(page, tankId = null) {', 'async function persistPart').replace('window.chengGoTop()', 'window.scrollTo(0, 0)');
+/* A run of steps that was printed or saved starts at step 1 again when it is entered from outside (step-flow.js): that block is the one addition. */
+const navBody = grab(curApp, 'function navigate(page, tankId = null) {', 'async function persistPart').replace('window.chengGoTop()', 'window.scrollTo(0, 0)')
+  .replace(/try \{ const fromGroup = [\s\S]*?\} catch \(_\) \{ \} /, '');
 assert.strictEqual(
   navBody,
   grab(v1App, 'function navigate(page, tankId = null) {', 'async function persistPart'),
