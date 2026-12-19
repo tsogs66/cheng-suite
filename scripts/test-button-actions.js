@@ -68,7 +68,9 @@ const voyageNow = fs.readFileSync(path.join(root, 'modules/voyage/www/voyage_man
 const voyageOld = fs.readFileSync(path.join(hist, 'modules/voyage/www/voyage_manager.html'), 'utf8');
 ['saveLogEntryFromForm', 'renderRobByReport', 'switchTab', 'printNoonToNoon', 'printOrbEntries'].forEach((name) => {
   const a = fn(voyageOld, name);
-  const b = fn(voyageNow, name);
+  let b = fn(voyageNow, name);
+  /* the one addition: a page whose work was finished (printed, saved) starts at its first step again (step-flow.js) */
+  if (name === 'switchTab') b = b.replace(/\/\* a page whose work was finished[^]*?\*\/ if \(prev !== pageName && window\.ChengStepFlow\) window\.ChengStepFlow\.land\([^;]*\); /, '');
   assert.ok(a && b, name + ' missing');
   assert.strictEqual(b, a, name + ' no longer matches v1');
   console.log(name + ': same action as v1');
