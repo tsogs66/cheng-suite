@@ -406,6 +406,18 @@ app.use('/api/assignments', requireVoyage);
 app.use('/api/vessels', requireVoyage);
 
 /* Full Tank Chief */
+/* Text files of the three programs: gzip, and "not modified" for a frame that opens the same page again (see static-gzip.js). */
+{
+  const { staticGzip } = require('./static-gzip');
+  const tanksPublic = path.join(ROOT, 'modules', 'tanks', 'public');
+  app.use(staticGzip([
+    { prefix: '/voyage', dir: path.join(ROOT, 'modules', 'voyage', 'www') },
+    { prefix: '/tanks', dir: tanksPublic },
+    { prefix: '/embedded', dir: path.join(tanksPublic, 'embedded') },
+    { prefix: '/', dir: path.join(ROOT, 'apps', 'web') },
+  ]));
+}
+
 app.use('/tanks', tank.app);
 
 /* LocalApi (and older clients) fetch /embedded/* from site root; Tank serves it under /tanks. */

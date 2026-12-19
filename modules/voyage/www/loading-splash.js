@@ -198,10 +198,25 @@ const LoadingSplash = (() => {
     return stack.size > 0;
   }
 
-  if (document.body) boot(typeof window.LOADING_SPLASH_BOOT_LABEL === 'string' ? window.LOADING_SPLASH_BOOT_LABEL : undefined);
-  else document.addEventListener('DOMContentLoaded', () => {
-    boot(typeof window.LOADING_SPLASH_BOOT_LABEL === 'string' ? window.LOADING_SPLASH_BOOT_LABEL : undefined);
-  }, { once: true });
+  /* The splash goes up as soon as the page has a body, not when the whole document has been read: Voyage Chief is a 2 MB page with
+     a dozen scripts ahead of its end, and the screen stayed empty until all of it was parsed (a second or more on a phone). */
+  const startBoot = () => boot(typeof window.LOADING_SPLASH_BOOT_LABEL === 'string' ? window.LOADING_SPLASH_BOOT_LABEL : undefined);
+  if (document.body) startBoot();
+  else {
+    let started = false;
+    let watcher = null;
+    const go = () => {
+      if (started || !document.body) return;
+      started = true;
+      if (watcher) { try { watcher.disconnect(); } catch (_) { /* ignore */ } }
+      startBoot();
+    };
+    if (typeof MutationObserver === 'function') {
+      watcher = new MutationObserver(go);
+      watcher.observe(document.documentElement, { childList: true });
+    }
+    document.addEventListener('DOMContentLoaded', go, { once: true });
+  }
 
   return { show, update, hide, boot, endBoot, isVisible, BOOT_ID };
 })();

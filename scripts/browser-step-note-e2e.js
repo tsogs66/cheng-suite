@@ -24,8 +24,10 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('dialog', (d) => { if (process.env.STEPNOTE_DEBUG) console.log('ALERT', d.message().slice(0, 160)); d.accept(); });
     await p.goto('http://127.0.0.1:' + PORT + '/'); await p.waitForSelector('#menuSearch', { state: 'attached' }); await p.waitForTimeout(2000);
     await p.evaluate(() => document.querySelector('#sidebar [data-module="voyage"][data-page="entry"]').click()); await p.waitForTimeout(4500);
-    const f = p.frames().find((x) => /voyage/i.test(x.url()) && x !== p.mainFrame());
-    for (let i = 0; i < 60; i++) { if (await f.evaluate(() => typeof esUpdateStale === 'function' && !!document.getElementById('esStale'))) break; await p.waitForTimeout(500); }
+    const f = p.frames().find((x) => /voyage/i.test(x.url()) && x !== p.mainFrame() && !/homeview=|robOnly|aioLoadLatest/.test(x.url()));
+    /* the program has finished starting (its last step) and the splash is gone: a late redraw of the form is what made step 1 look empty */
+    for (let i = 0; i < 60; i++) { if (await f.evaluate(() => typeof esUpdateStale === 'function' && !!document.getElementById('esStale') && /ready/.test((document.getElementById('dbStatus') || {}).textContent || '') && !document.documentElement.classList.contains('loading-splash-open'))) break; await p.waitForTimeout(500); }
+    await p.waitForTimeout(1500);
     // an entry on screen with its summary open (steps 2 to 4 show the saved watch)
     const openEntry = () => f.evaluate(async () => {
       state.setup.voyageNumber = state.setup.voyageNumber || 'N1';
