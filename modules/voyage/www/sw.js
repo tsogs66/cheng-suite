@@ -38,6 +38,7 @@ const PRECACHE = [
   './guide.js',
   './ui-zoom.js',
   './step-back.js',
+  './step-flow.js',
   './lan-sync.js',
   './notes.js',
   './clock-picker.js',

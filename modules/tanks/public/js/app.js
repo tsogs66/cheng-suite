@@ -791,11 +791,31 @@ function navigate(page, tankId = null) {
     if (typeof BunkerReports !== 'undefined' && BunkerReports && BunkerReports.flushDrafts) BunkerReports.flushDrafts();
     if (typeof FuelReport !== 'undefined' && FuelReport && FuelReport.flushDraft) FuelReport.flushDraft();
   } catch (_) { /* never block navigation */ }
+  /* Coming into a page of steps from outside it, after its work was printed or saved, starts it at step 1 again. */
+  try {
+    const fromGroup = stepFlowGroup(STATE.route && STATE.route.page), toGroup = stepFlowGroup(next);
+    if (toGroup && toGroup !== fromGroup && window.ChengStepFlow && window.ChengStepFlow.land(toGroup) && toGroup === 'bunker') next = 'bunker-plan';
+  } catch (_) { /* the page opens where it was */ }
   STATE.route = { page: next, tankId };
   closeMobileNav();
   closeMoreSheet();
   render();
   window.chengGoTop();
+}
+
+/** The pages of one run of steps (see step-flow.js): Daily Soundings, and the five steps of a bunkering. */
+function stepFlowGroup(page) {
+  if (page === 'fuel-report') return 'fuel-report';
+  if (page === 'bunker-plan' || page === 'bunker-pre' || page === 'bunker-after' || page === 'bunker-summary') return 'bunker';
+  return '';
+}
+if (window.ChengStepFlow) {
+  window.ChengStepFlow.register('bunker', {
+    active: () => stepFlowGroup(STATE.route && STATE.route.page) === 'bunker',
+    first: () => { try { if (window.BunkerOps && window.BunkerOps.setPlanView) window.BunkerOps.setPlanView('plan', false); } catch (_) { /* ignore */ } },
+  });
+  window.ChengStepFlow.init('bunker');
+  window.ChengStepFlow.init('fuel-report');
 }
 
 async function persistPart(part, data) {
@@ -6715,6 +6735,13 @@ document.addEventListener('DOMContentLoaded', boot);
 
 window.addEventListener('message', (ev) => {
   const msg = ev && ev.data;
+  if (msg && msg.type === 'chengaio-landed') {
+    /* The shell opened the Bunkering menu again on a frame it kept (the pump clock goes on): finished work starts at step 1. */
+    try {
+      if (window.ChengStepFlow && window.ChengStepFlow.land('bunker')) navigate('bunker-plan');
+    } catch (_) { /* ignore */ }
+    return;
+  }
   if (!msg || msg.type !== 'chengaio-show-page' || !msg.page) return;
   try { navigate(String(msg.page)); } catch (_) { /* ignore */ }
 });

@@ -10,14 +10,16 @@
   if (window.__chengAioPrintBridgeInstalled) return;
   window.__chengAioPrintBridgeInstalled = true;
 
-  function notifyDone(source) {
+  /* printed: true when the sheet really went to the printer (not when the preview was only closed). The page that asked
+     uses it to start its steps again from the first one. */
+  function notifyDone(source, printed) {
     try {
       if (source && source !== window) {
-        source.postMessage({ type: 'chengaio-print-done' }, '*');
+        source.postMessage({ type: 'chengaio-print-done', printed: !!printed }, '*');
       }
     } catch (_) { /* ignore */ }
     try {
-      window.dispatchEvent(new CustomEvent('chengaio-print-done'));
+      window.dispatchEvent(new CustomEvent('chengaio-print-done', { detail: { printed: !!printed } }));
     } catch (_) { /* ignore */ }
   }
 
@@ -49,7 +51,7 @@
       try { win.removeEventListener('afterprint', finish); } catch (_) { /* ignore */ }
       try { window.removeEventListener('afterprint', finish); } catch (_) { /* ignore */ }
       try { iframe.remove(); } catch (_) { /* ignore */ }
-      notifyDone(source);
+      notifyDone(source, true);
     };
     try { win.addEventListener('afterprint', finish); } catch (_) { /* ignore */ }
     try { window.addEventListener('afterprint', finish); } catch (_) { /* ignore */ }
@@ -83,12 +85,12 @@
             bridge.appendPrintChunk(text.slice(i, i + CHUNK));
           }
           bridge.finishPrintJob();
-          setTimeout(() => notifyDone(source), 1500);
+          setTimeout(() => notifyDone(source, true), 1500);
           return;
         }
         if (typeof bridge.printHtml === 'function') {
           bridge.printHtml(text, String(job));
-          setTimeout(() => notifyDone(source), 1500);
+          setTimeout(() => notifyDone(source, true), 1500);
           return;
         }
       }

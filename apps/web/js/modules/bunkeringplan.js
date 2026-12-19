@@ -52,6 +52,8 @@ window.ChengProModules.bunkeringplan = {
     const existing = root.querySelector('#bunkeringEmbedWrap iframe.aio-embed-frame');
     if (existing && existing.getAttribute('src')) {
       if (step && existing.contentWindow) existing.contentWindow.postMessage({ type: 'chengaio-show-page', page: step }, '*');
+      /* no page asked for: a delivery that was finished starts at its first step again */
+      else if (existing.contentWindow) existing.contentWindow.postMessage({ type: 'chengaio-landed' }, '*');
       return;
     }
     const src = ChengPro.tankEmbedUrl({ page: 'bunker-plan', bunkerEmbed: '1', bunkerStep: step });
