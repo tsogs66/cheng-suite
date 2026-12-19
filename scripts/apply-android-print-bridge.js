@@ -17,9 +17,12 @@ const mainPath = path.join(
 
 const SOURCE = `package marine.chengpro.app;
 
+import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -66,16 +69,87 @@ public class MainActivity extends BridgeActivity {
   private boolean printBridgeInstalled = false;
   private boolean fullscreenWanted = false;
 
+  private BroadcastReceiver lockWatcher = null;
+
   @Override
   public void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
     installPrintBridgeSoon();
+    applyAlarmLaunch(getIntent());
   }
 
   @Override
   public void onStart() {
     super.onStart();
     installPrintBridgeSoon();
+  }
+
+  @Override
+  protected void onNewIntent(Intent intent) {
+    super.onNewIntent(intent);
+    setIntent(intent);
+    applyAlarmLaunch(intent);
+  }
+
+  @Override
+  public void onStop() {
+    /* Leaving the screen ends the exception: a locked tablet must not keep the program on it. */
+    showOverLockScreen(false);
+    super.onStop();
+  }
+
+  /**
+   * The program is on the lock screen only while a bunkering warning is ringing. The warning's full-screen launch says so
+   * (bunkerAlarm); any other start, and the moment the person unlocks or the screen goes off, puts the lock screen back in
+   * charge. It is never declared in the manifest: that kept the whole program touchable over the lock screen.
+   */
+  private void applyAlarmLaunch(Intent intent) {
+    boolean alarm = intent != null && intent.getBooleanExtra("bunkerAlarm", false);
+    if (intent != null) intent.removeExtra("bunkerAlarm");
+    showOverLockScreen(alarm);
+    if (alarm) watchLock(); else unwatchLock();
+  }
+
+  private void showOverLockScreen(boolean on) {
+    try {
+      if (Build.VERSION.SDK_INT >= 27) {
+        setShowWhenLocked(on);
+        setTurnScreenOn(on);
+      } else {
+        int f = WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON;
+        if (on) getWindow().addFlags(f); else getWindow().clearFlags(f);
+      }
+    } catch (Exception ignored) {
+      /* the warning is also a notification; never let this stop the app */
+    }
+    if (!on) unwatchLock();
+  }
+
+  private void watchLock() {
+    if (lockWatcher != null) return;
+    lockWatcher = new BroadcastReceiver() {
+      @Override
+      public void onReceive(Context context, Intent intent) {
+        showOverLockScreen(false);
+      }
+    };
+    try {
+      IntentFilter f = new IntentFilter();
+      f.addAction(Intent.ACTION_USER_PRESENT);
+      f.addAction(Intent.ACTION_SCREEN_OFF);
+      registerReceiver(lockWatcher, f);
+    } catch (Exception ignored) {
+      lockWatcher = null;
+    }
+  }
+
+  private void unwatchLock() {
+    if (lockWatcher == null) return;
+    try {
+      unregisterReceiver(lockWatcher);
+    } catch (Exception ignored) {
+    }
+    lockWatcher = null;
   }
 
   /** The system bars come back after a dialog or the share sheet; hide them again while full screen is wanted. */
