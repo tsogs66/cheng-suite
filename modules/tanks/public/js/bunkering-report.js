@@ -135,6 +135,7 @@ const BunkerReports = (() => {
      also written straight to local storage on every edit, so a window closed before the 0.7 s save still finds it. */
   const DRAFT_DELAY_MS = 700;
   const draftTimers = {};
+  const draftSaving = {};
   const DRAFTS = {
     'bunker-plan': {
       part: 'bunkerPlan', live: () => !!(document.getElementById('bp-save') && view.plan), form: () => fullPlan(true),
@@ -173,6 +174,7 @@ const BunkerReports = (() => {
     if (!d || !draftTimers[path]) return;
     clearTimeout(draftTimers[path]); delete draftTimers[path];
     if (!d.live()) return;
+    draftSaving[path] = (draftSaving[path] || 0) + 1;
     try {
       await saveChainPart(path, d.part, d.form(), { snapshot: false, quiet: true, draft: true });
       let line = document.getElementById('bpDraftLine');
@@ -186,7 +188,11 @@ const BunkerReports = (() => {
       line.textContent = 'Draft saved';
     }
     catch (err) { console.warn('draft', path, err); }
+    finally { draftSaving[path] = Math.max(0, (draftSaving[path] || 1) - 1); }
   }
+
+  /** True from the moment something is typed until the saved copy holds it. */
+  function draftUnsaved(path) { return !!draftTimers[path] || (draftSaving[path] || 0) > 0; }
 
   function flushDrafts() { return Promise.all(Object.keys(DRAFTS).map((p) => flushDraft(p))); }
 
@@ -925,7 +931,11 @@ const BunkerReports = (() => {
     remoteWatch = setInterval(async () => {
       if (view.page !== 'bunker-plan' || !document.getElementById('bp-save') || !STATE.activeVesselId || !view.plan) { stopRemoteWatch(); return; }
       try {
+        /* Something typed here that the saved copy does not hold yet is newer than anything on the server, whatever
+           stamp the server's copy carries: taking the server's piece in then put the old figure back on screen. */
+        if (draftUnsaved('bunker-plan')) return;
         const res = await Api.request(`/api/vessels/${STATE.activeVesselId}/bunker-plan`);
+        if (draftUnsaved('bunker-plan')) return;
         const remote = res && res.form;
         if (remote && Array.isArray(remote.sequence) && Array.isArray(view.plan.sequence)) {
           /* Both lines are taken in piece by piece: the residual line is the document itself, the distillate line
@@ -943,7 +953,7 @@ const BunkerReports = (() => {
           if (remote.distillateRemovedAt && String(remote.distillateRemovedAt) > String(full.distillateRemovedAt || '')) { full.distillateRemovedAt = remote.distillateRemovedAt; }
           if (changed) { view.full = full; remoteDrawPending = true; }
         }
-        if (!remoteDrawPending || typingInPlan()) return;
+        if (!remoteDrawPending || typingInPlan() || draftUnsaved('bunker-plan')) return;
         remoteDrawPending = false;
         const b = heldBundle();
         b.bunkerPlan = view.full;
