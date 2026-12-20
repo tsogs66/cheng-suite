@@ -689,6 +689,8 @@ function computeBunkerPlan(bundle, form, conversion) {
        volume as an ullage would be wrong by the whole scale. */
     const manualGauge = typeof usesDirectM3Input === 'function' && usesDirectM3Input(tank);
     out.manualGauge = manualGauge;
+    /* Only a tank that was added without a calibration table is worked by double interpolation. */
+    out.doubleInterpManual = typeof calc.isDoubleInterpManualTank === 'function' && calc.isDoubleInterpManualTank(tank);
     out.startingUllageMM = manualGauge
       ? num(slot.startingUllageMM)
       : (before && before.trace ? asUllage(tank, before.trace.nativeReading) : null);

@@ -1,0 +1,33 @@
+/* 1. The double interpolation button belongs to a tank added without a calibration table; once the calibration setup
+      holds a table, the tank is worked from it.
+   2. A fuel grade chosen on the tank's setup page decides residual / distillate, whatever the tank's name says. */
+const assert = require('assert');
+const calc = require('../modules/tanks/server/calc.js');
+const FR = require('../modules/tanks/public/js/fuel-report-core.js');
+const fs = require('fs');
+
+const bare = { id: 'a', name: 'NEW TANK', calcType: 'doubleInterpManual', soundingMethod: 'doubleInterpManual', volumeCurve: { x: [0], v: [0] }, trimGrid: [], listGrid: [] };
+assert.strictEqual(calc.isDoubleInterpManualTank(bare), true, 'no table: double interpolation applies');
+assert.strictEqual(calc.usesDirectM3Input(bare), true);
+const withCurve = { ...bare, volumeCurve: { x: [0, 100, 200], v: [0, 5, 12] } };
+assert.strictEqual(calc.isDoubleInterpManualTank(withCurve), false, 'a volume curve in the setup: no double interpolation');
+assert.strictEqual(calc.usesDirectM3Input(withCurve), false, 'and the reading is a level again');
+const withGrid = { ...bare, trimGrid: [[0, 1, 2], [3, 4, 5]] };
+assert.strictEqual(calc.isDoubleInterpManualTank(withGrid), false, 'a filled trim grid: no double interpolation');
+assert.strictEqual(calc.isDoubleInterpManualTank({ calcType: 'direct', volumeCurve: { x: [0], v: [0] } }), false);
+assert.strictEqual(calc.usesDirectM3Input({ calcType: 'gaugeDirect' }), true, 'gauge m3 tanks are unchanged');
+/* the copy the browser loads agrees */
+const src = fs.readFileSync(require.resolve('../modules/tanks/public/js/calc.js'), 'utf8');
+assert.ok(/function tankHasCalibrationTable/.test(src) && /return !tankHasCalibrationTable\(tank\)/.test(src), 'public calc.js has the same rule');
+
+const named = { id: 'b', name: 'NO.2 MDO STORAGE TANK', category: 'fuel', fuelGrade: 'hfo' };
+assert.strictEqual(FR.sectionForTank(named), 'do', 'by name it is distillate');
+assert.strictEqual(FR.sectionForTank({ ...named, fuelGrade: 'hfo', fuelGradeLocked: true }), 'fuel', 'chosen as residual it is residual');
+assert.strictEqual(FR.defaultFuelType({ ...named, fuelGrade: 'hfo', fuelGradeLocked: true }), 'hfo');
+const hfoNamed = { id: 'c', name: 'NO.3 H.F.O. TANK (P)', category: 'fuel', fuelGrade: 'mgo', fuelGradeLocked: true };
+assert.strictEqual(FR.sectionForTank(hfoNamed), 'do', 'chosen as distillate it is distillate');
+for (const f of ['modules/tanks/public/js/store-core.js', 'server/store.js']) {
+  const t = fs.readFileSync(require('path').join(__dirname, '..', f), 'utf8');
+  assert.ok(/'fuelGrade'/.test(t) && /fuelGradeLocked/.test(t), f + ' keeps the grade sent with the calibration');
+}
+console.log('tank grade / double interpolation: ok');

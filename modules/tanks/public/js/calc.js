@@ -743,10 +743,22 @@ function isGaugeDirectM3Tank(tank) {
   return ct === CALC_TYPE_GAUGE_DIRECT || sm === SOUNDING_GAUGE_DIRECT_M3;
 }
 
+/** True when the tank has a calibration table in the calibration setup (a volume curve or a filled trim / heel grid). */
+function tankHasCalibrationTable(tank) {
+  if (!tank) return false;
+  const vc = tank.volumeCurve;
+  if (vc && Array.isArray(vc.x) && vc.x.length >= 2 && Array.isArray(vc.v) && vc.v.some((v) => Number(v) > 0)) return true;
+  const filled = (g) => Array.isArray(g) && g.length >= 2 && g.some((r) => Array.isArray(r) && r.some((v) => Number(v) > 0));
+  return filled(tank.trimGrid) || filled(tank.listGrid);
+}
+
+/* Double interpolation is for a tank that was added without a calibration table. Once a table is in the
+   calibration setup the tank is worked out from it, and the double interpolation button goes away. */
 function isDoubleInterpManualTank(tank) {
   const ct = String(tank && tank.calcType || '');
   const sm = String(tank && tank.soundingMethod || '');
-  return ct === CALC_TYPE_DOUBLE_INTERP_MANUAL || sm === SOUNDING_DOUBLE_INTERP_MANUAL;
+  if (ct !== CALC_TYPE_DOUBLE_INTERP_MANUAL && sm !== SOUNDING_DOUBLE_INTERP_MANUAL) return false;
+  return !tankHasCalibrationTable(tank);
 }
 
 function usesDirectM3Input(tank) {

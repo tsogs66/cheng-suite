@@ -188,6 +188,8 @@ function isDistillateGrade(grade) {
 function resolvedFuelGrade(tank) {
   const stored = String((tank && tank.fuelGrade) || '').toLowerCase().trim();
   const inferred = fuelGradeFromName(tank && tank.name);
+  /* A grade the chief chose on the tank's setup page is final, whatever the tank's name says. */
+  if (tank && tank.fuelGradeLocked && stored) return stored;
   if (isDistillateGrade(stored)) return stored;
   if (isDistillateGrade(inferred)) return inferred;
   if (stored && stored !== 'other') return stored;
