@@ -608,7 +608,7 @@ function updateCalibration(vesselId, tankId, calibration) {
   const fields = [
     'calcType', 'correctionDivisor', 'trimAxis', 'trimVals', 'trimGrid',
     'listAxis', 'listVals', 'listGrid', 'volumeCurve', 'capacity', 'pipeHeight',
-    'soundingMethod', 'soundingIncrement', 'heelIncrement',
+    'soundingMethod', 'soundingIncrement', 'heelIncrement', 'fuelGrade', 'fuelGradeLocked',
   ];
   for (const f of fields) {
     if (calibration[f] !== undefined) tank[f] = calibration[f];

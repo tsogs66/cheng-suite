@@ -1237,6 +1237,8 @@ function updateCalibration(vesselId, tankId, calibration) {
     'listUllageAxis',
     'listSoundingAxis',
     'depthPairMode',
+    'fuelGrade',
+    'fuelGradeLocked',
   ];
   for (const f of fields) {
     if (calibration[f] !== undefined) tank[f] = calibration[f];

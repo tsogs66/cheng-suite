@@ -2105,6 +2105,15 @@ function categorySections(catId, tanks) {
   return fuelSections(tanks).filter((sec) => sec.tanks.length);
 }
 
+/** Options for the tank's fuel grade: residual (HFO, LSFO/VLSFO) and distillate (MDO, MGO, LSMGO). */
+function gradeOptionsHtml(tank) {
+  const FR = typeof FuelReportCore !== 'undefined' ? FuelReportCore : null;
+  const now = String((FR && FR.resolvedFuelGrade ? FR.resolvedFuelGrade(tank) : tank.fuelGrade) || 'hfo').toLowerCase();
+  const list = [['hfo', 'HFO (residual)'], ['lsfo', 'LSFO / VLSFO (residual)'], ['mdo', 'MDO (distillate)'],
+    ['mgo', 'MGO (distillate)'], ['lsmgo', 'LSMGO (distillate)'], ['other', 'Other']];
+  return list.map(([id, label]) => `<option value="${id}" ${now === id ? 'selected' : ''}>${label}</option>`).join('');
+}
+
 function renderCategory(main, catId) {
   if (catId === 'fuel') rememberMonitoringRows(monitoringFuelComputed());
   else dashboardFuelRows = null;
@@ -2908,7 +2917,7 @@ function renderAddTank(main) {
       <div class="form-row"><label>Fuel grade</label>
         <select id="t-grade">
           <option value="hfo">HFO</option><option value="lsfo">LSFO/VLSFO</option>
-          <option value="mdo">MDO</option><option value="mgo">MGO</option><option value="other">Other</option>
+          <option value="mdo">MDO</option><option value="mgo">MGO</option><option value="lsmgo">LSMGO</option><option value="other">Other</option>
         </select></div>
     </div>
     <div class="form-row-3">
@@ -3982,6 +3991,11 @@ function renderCalibrationEditor(main, tankId) {
       <div class="form-row"><label>Capacity 100% m³</label><input id="c-cap" type="number" step="any" value="${tank.capacity||0}"></div>
       <div class="form-row"><label>Correction divisor</label><input id="c-div" type="number" step="any" value="${tank.correctionDivisor|| (isDirect?1:10)}"></div>
     </div>
+    ${tank.category === 'fuel' ? `<div class="form-row-3">
+      <div class="form-row"><label>Fuel grade</label>
+        <select id="c-grade">${gradeOptionsHtml(tank)}</select>
+        <div class="hint">HFO and LSFO/VLSFO are residual fuel; MDO, MGO and LSMGO are distillate. A tank changed from one to the other is set here.</div></div>
+    </div>` : ''}
     <div class="form-row-3">
       <div class="form-row"><label>Pipe height mm <span class="hint-inline">override</span></label>
         <input id="c-pipe" type="number" step="any"
@@ -4071,6 +4085,7 @@ function renderCalibrationEditor(main, tankId) {
     const parsed = readExcelCalibrationTable(tank);
     const calibration = {
       calcType: document.getElementById('c-type').value,
+      ...(document.getElementById('c-grade') ? { fuelGrade: document.getElementById('c-grade').value, fuelGradeLocked: true } : {}),
       capacity: parseFloat(document.getElementById('c-cap').value) || 0,
       correctionDivisor: parseFloat(document.getElementById('c-div').value) || 10,
       pipeHeight: parseFloat(document.getElementById('c-pipe').value) || 0,
@@ -4086,6 +4101,21 @@ function renderCalibrationEditor(main, tankId) {
     };
     await Api.saveCalibration(STATE.activeVesselId, tankId, calibration);
     await reloadBundle();
+    /* A grade chosen here decides the section: the Monitoring row forgets the fuel it was carrying and any pin. */
+    if (calibration.fuelGrade) {
+      const form = STATE.bundle && STATE.bundle.fuelReport;
+      const row = form && form.rows && form.rows[tankId];
+      const FR = window.FuelReportCore;
+      const saved = findTank(tankId);
+      if (row && FR && saved) {
+        const type = FR.defaultFuelType(saved);
+        if (row.fuelType !== type || row.section) {
+          row.fuelType = type;
+          delete row.section;
+          await persistPart('fuelReport', form);
+        }
+      }
+    }
     showToast('Calibration saved');
     navigate('calibration', tankId);
   }

@@ -1994,7 +1994,7 @@ const BunkerReports = (() => {
         if (span) span.hidden = !!row.manualGauge;
       });
       const dimBtn = document.querySelector(`[data-bp-dim="${i}"]`);
-      if (dimBtn) dimBtn.hidden = !row.manualGauge;
+      if (dimBtn) dimBtn.hidden = !row.doubleInterpManual;
       paintSoundingMethod(i, row);
       paintValveCell(i, row);
       const tr = document.querySelector(`tr[data-slot="${i}"]`);
