@@ -1927,7 +1927,9 @@ const FuelReport = (() => {
 
   /** System printer picker on the live page (Save as PDF included). Keep the
    *  print document until afterprint — tearing it down mid-preview freezes the UI. */
-  function printHtml(html) {
+  function printHtml(html, opts) {
+    /* landscape: the sheet is A4 landscape (the capacity book's printing-calib mode), for a table that needs the width */
+    const landscape = !!(opts && opts.landscape);
     let root = document.getElementById('fuel-report-print-root');
     if (!root) {
       root = document.createElement('div');
@@ -1943,17 +1945,18 @@ const FuelReport = (() => {
           // rather than in each of the five sheet builders.
           root.innerHTML = html + Branding.printCredit();
           document.body.classList.add('printing-fuel-report');
+          if (landscape) document.body.classList.add('printing-calib', 'printing-landscape-report');
           document.title = '\u00A0';
         },
         () => {
           document.title = previousTitle;
-          document.body.classList.remove('printing-fuel-report');
+          document.body.classList.remove('printing-fuel-report', 'printing-calib', 'printing-landscape-report');
         },
       );
     } catch (err) {
       console.warn(err);
       document.title = previousTitle;
-      document.body.classList.remove('printing-fuel-report');
+      document.body.classList.remove('printing-fuel-report', 'printing-calib', 'printing-landscape-report');
       showToast('Print failed');
     }
   }

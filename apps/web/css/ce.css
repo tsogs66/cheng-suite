@@ -33,7 +33,7 @@
 }
 html.use-bottom-nav .ce-draft { bottom: 76px; }
 /* Phone only — the same breakpoint as the sounding cards. Tablet and Windows keep the table. */
-@media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 599px), (max-height: 500px) and (max-width: 940px) and (orientation: landscape) {
   html.station .table-scroll > table.ce-cards {
     min-width: 0;
     width: 100%;

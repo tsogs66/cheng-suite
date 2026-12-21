@@ -135,6 +135,7 @@ const BunkerReports = (() => {
      also written straight to local storage on every edit, so a window closed before the 0.7 s save still finds it. */
   const DRAFT_DELAY_MS = 700;
   const draftTimers = {};
+  const draftSaving = {};
   const DRAFTS = {
     'bunker-plan': {
       part: 'bunkerPlan', live: () => !!(document.getElementById('bp-save') && view.plan), form: () => fullPlan(true),
@@ -173,6 +174,7 @@ const BunkerReports = (() => {
     if (!d || !draftTimers[path]) return;
     clearTimeout(draftTimers[path]); delete draftTimers[path];
     if (!d.live()) return;
+    draftSaving[path] = (draftSaving[path] || 0) + 1;
     try {
       await saveChainPart(path, d.part, d.form(), { snapshot: false, quiet: true, draft: true });
       let line = document.getElementById('bpDraftLine');
@@ -186,7 +188,11 @@ const BunkerReports = (() => {
       line.textContent = 'Draft saved';
     }
     catch (err) { console.warn('draft', path, err); }
+    finally { draftSaving[path] = Math.max(0, (draftSaving[path] || 1) - 1); }
   }
+
+  /** True from the moment something is typed until the saved copy holds it. */
+  function draftUnsaved(path) { return !!draftTimers[path] || (draftSaving[path] || 0) > 0; }
 
   function flushDrafts() { return Promise.all(Object.keys(DRAFTS).map((p) => flushDraft(p))); }
 
@@ -380,7 +386,7 @@ const BunkerReports = (() => {
         try {
           const { fresh, pages } = build(entry);
           if (!entry.isDraft && entry.id !== '__draft__') UI.warnIfDrifted(UI.snapshotDrift(entry, fresh));
-          UI.printHtml(pages);
+          UI.printHtml(pages, { landscape: kind === 'plans' });
         } catch (err) {
           console.warn(err);
           showToast('Could not rebuild that saved record for printing');
@@ -925,7 +931,11 @@ const BunkerReports = (() => {
     remoteWatch = setInterval(async () => {
       if (view.page !== 'bunker-plan' || !document.getElementById('bp-save') || !STATE.activeVesselId || !view.plan) { stopRemoteWatch(); return; }
       try {
+        /* Something typed here that the saved copy does not hold yet is newer than anything on the server, whatever
+           stamp the server's copy carries: taking the server's piece in then put the old figure back on screen. */
+        if (draftUnsaved('bunker-plan')) return;
         const res = await Api.request(`/api/vessels/${STATE.activeVesselId}/bunker-plan`);
+        if (draftUnsaved('bunker-plan')) return;
         const remote = res && res.form;
         if (remote && Array.isArray(remote.sequence) && Array.isArray(view.plan.sequence)) {
           /* Both lines are taken in piece by piece: the residual line is the document itself, the distillate line
@@ -943,7 +953,7 @@ const BunkerReports = (() => {
           if (remote.distillateRemovedAt && String(remote.distillateRemovedAt) > String(full.distillateRemovedAt || '')) { full.distillateRemovedAt = remote.distillateRemovedAt; }
           if (changed) { view.full = full; remoteDrawPending = true; }
         }
-        if (!remoteDrawPending || typingInPlan()) return;
+        if (!remoteDrawPending || typingInPlan() || draftUnsaved('bunker-plan')) return;
         remoteDrawPending = false;
         const b = heldBundle();
         b.bunkerPlan = view.full;
@@ -2229,7 +2239,7 @@ const BunkerReports = (() => {
       try {
         await saveChainPart('bunker-plan', 'bunkerPlan', fullPlan(true), { snapshot: true, deferServer: true });
         refreshPlanHistory();
-        UI.printHtml(planPrintPages(printPlans()));
+        UI.printHtml(planPrintPages(printPlans()), { landscape: true });
       } catch (err) {
         Branding.endPrintHold();
         throw err;
@@ -2251,7 +2261,7 @@ const BunkerReports = (() => {
     };
     // Print without saving: no snapshot filed, nothing written to the vessel.
     document.getElementById('bp-print-only').onclick = () =>
-      UI.printHtml(planPrintPages(printPlans()));
+      UI.printHtml(planPrintPages(printPlans()), { landscape: true });
     const bpMenu = document.getElementById('bp-menu');
     if (bpMenu) bpMenu.onclick = () => {
       /* Bunker-ops embed under ChEng AIO: leave the embed for AIO Home — do not
@@ -2618,6 +2628,7 @@ const BunkerReports = (() => {
       <td>${n(r.targetVolumeM3, 3)}</td>
       <td>${pct(r.targetVolumePercent)}</td>
       <td>${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td>
+      <td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td>
       <td>${n(r.planAddMT, 3)}</td>
       <td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.currentSoundingMM), 1)}</td>
       <td>${pct(r.currentVolumePercent)}</td>
@@ -2650,17 +2661,17 @@ const BunkerReports = (() => {
       <h3 class="fr-print-h3">Loading sequence</h3>
       <table class="fr-print-table">
         <thead><tr>
-          <th>Seq / tank</th><th>Cap 100% m³</th><th>Cap 85% m³</th><th>Start ullage mm</th>
+          <th>Seq / tank</th><th>Cap 100% m³</th><th>Cap 85% m³</th><th>Start ullage cm</th>
           <th>Start ROB m³</th><th>Free m³ @85%</th><th>Target vol m³</th><th>Target %</th>
-          <th>Target ullage</th><th>Plan add MT</th><th>Current ${soundLabelPrint(c.header.soundingEntry)} mm</th><th>Current %</th>
+          <th>Target ullage cm</th><th>Target innage (sounding) cm</th><th>Plan add MT</th><th>Current ${soundLabelPrint(c.header.soundingEntry)} cm</th><th>Current %</th>
           <th>Current m³</th><th>Quantity add MT</th><th>Valve</th><th>Time open</th>
         </tr></thead>
-        <tbody>${rows || '<tr><td colspan="16">No tanks in the sequence</td></tr>'}</tbody>
+        <tbody>${rows || '<tr><td colspan="17">No tanks in the sequence</td></tr>'}</tbody>
         <tfoot><tr>
           <th>TOTAL</th>
           <td>${n(t.capacity100M3, 1)}</td><td>${n(t.capacity85M3, 2)}</td><td></td>
           <td>${n(t.startingRobM3, 3)}</td><td>${n(t.freeM3At85, 3)}</td>
-          <td>${n(t.targetVolumeM3, 3)}</td><td></td><td></td><td>${n(t.plannedAddMT, 3)}</td>
+          <td>${n(t.targetVolumeM3, 3)}</td><td></td><td></td><td></td><td>${n(t.plannedAddMT, 3)}</td>
           <td></td><td></td><td>${n(t.currentVolumeM3, 3)}</td>
           <td class="fr-print-weight">${n(t.receivedMT, 3)}</td>
           <td></td><td></td>
@@ -2714,7 +2725,7 @@ const BunkerReports = (() => {
       <td>${n(r.capacity100M3, 1)}</td><td>${n(r.capacity85M3, 2)}</td>
       <td>${n(FRCore.mmToCm(r.startingUllageMM), 1)}</td><td>${n(r.startingRobM3, 3)}</td>
       <td>${n(r.freeM3At85, 3)}</td><td>${n(r.targetVolumeM3, 3)}</td><td>${pct(r.targetVolumePercent)}</td>
-      <td>${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td><td>${n(r.planAddMT, 3)}</td>
+      <td>${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td><td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td><td>${n(r.planAddMT, 3)}</td>
       <td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.currentSoundingMM), 1)}</td><td>${pct(r.currentVolumePercent)}</td>
       <td>${n(r.currentVolumeM3, 3)}</td><td class="fr-print-weight">${n(r.quantityAddMT, 3)}</td>
       <td>${esc((Core.TANK_STATES.find((st) => st.id === r.status) || {}).label || '')}</td>
@@ -2738,17 +2749,17 @@ const BunkerReports = (() => {
       ])}
       <table class="fr-print-table">
         <thead><tr>
-          <th>Seq / tank</th><th>Cap 100% m³</th><th>Cap 85% m³</th><th>Start ullage mm</th>
+          <th>Seq / tank</th><th>Cap 100% m³</th><th>Cap 85% m³</th><th>Start ullage cm</th>
           <th>Start ROB m³</th><th>Free m³ @85%</th><th>Target vol m³</th><th>Target %</th>
-          <th>Target ullage</th><th>Plan add MT</th><th>Current ${soundLabelPrint(c.header.soundingEntry)} mm</th><th>Current %</th>
+          <th>Target ullage cm</th><th>Target innage (sounding) cm</th><th>Plan add MT</th><th>Current ${soundLabelPrint(c.header.soundingEntry)} cm</th><th>Current %</th>
           <th>Current m³</th><th>Quantity add MT</th><th>Valve</th><th>Time open</th>
         </tr></thead>
-        <tbody>${planPrintRowsHtml(c) || '<tr><td colspan="16">No tanks in the sequence</td></tr>'}</tbody>
+        <tbody>${planPrintRowsHtml(c) || '<tr><td colspan="17">No tanks in the sequence</td></tr>'}</tbody>
         <tfoot><tr>
           <th>TOTAL</th>
           <td>${n(t.capacity100M3, 1)}</td><td>${n(t.capacity85M3, 2)}</td><td></td>
           <td>${n(t.startingRobM3, 3)}</td><td>${n(t.freeM3At85, 3)}</td>
-          <td>${n(t.targetVolumeM3, 3)}</td><td></td><td></td><td>${n(t.plannedAddMT, 3)}</td>
+          <td>${n(t.targetVolumeM3, 3)}</td><td></td><td></td><td></td><td>${n(t.plannedAddMT, 3)}</td>
           <td></td><td></td><td>${n(t.currentVolumeM3, 3)}</td>
           <td class="fr-print-weight">${n(t.receivedMT, 3)}</td><td></td><td></td>
         </tr></tfoot>
