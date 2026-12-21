@@ -246,7 +246,7 @@ html.station button.primary {
 }
 
 /* Phone only. Tablet (800×1280 and 1280×800) and Windows keep the v1 table. */
-@media (max-width: 599px), (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 599px), (max-height: 500px) and (max-width: 940px) and (orientation: landscape) {
   html.station .fr-sheet {
     min-width: 0 !important;
     width: 100% !important;
@@ -369,7 +369,7 @@ html.station:has(.bk-nav) .table-scroll thead th {
 
 /* Tablet and Windows: the same columns as v1, with the station colours.
    Headers wrap so a column stays near its v1 width. A wide sheet scrolls in .scroll-x. */
-@media (min-width: 600px) and (min-height: 501px) {
+@media (min-width: 600px) and (min-height: 501px), (min-width: 941px) and (max-height: 500px) {
   /* The panel must not clip the sheet. The page scroller is what moves,
      so a title offset cannot land on the first tanks, and a narrow window
      can still slide sideways. */

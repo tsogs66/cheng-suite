@@ -157,6 +157,19 @@ const INTENDED = [
   /* ROB sheets: Office and Ship copy on one portrait sheet (was one landscape sheet per copy) */
   ['  /* Both copies on one A4 sheet, crosswise, each filling its half. */\n  printTwoUpPortrait(sheetHtml);', '  /* Full A4 landscape per copy — transposed tank columns need the long edge. */\n  printLandscapeFullPages(sheetHtml);'],
   ['  printTwoUpPortrait(sheet);\n}', '  printLandscapeFullPages(sheet);\n}'],
+  /* printHtml can print the sheet in A4 landscape (bunkering plan: the wide table, with target ullage and target innage) */
+  ["function printHtml(html, opts) {\n    /* landscape: the sheet is A4 landscape (the capacity book's printing-calib mode), for a table that needs the width */\n    const landscape = !!(opts && opts.landscape);\n", "function printHtml(html) {\n"],
+  ["          if (landscape) document.body.classList.add('printing-calib', 'printing-landscape-report');\n", ''],
+  ["document.body.classList.remove('printing-fuel-report', 'printing-calib', 'printing-landscape-report');", "document.body.classList.remove('printing-fuel-report');"],
+  /* Bunkering plan printout: landscape sheet with both Target ullage and Target innage (sounding), all lengths in cm */
+  ["UI.printHtml(planPrintPages(printPlans()), { landscape: true });", "UI.printHtml(planPrintPages(printPlans()));"],
+  ["UI.printHtml(pages, { landscape: kind === 'plans' });", "UI.printHtml(pages);"],
+  ["      <td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td>\n", ''],
+  ["<td>${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td><td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td><td>${n(r.planAddMT, 3)}</td>", "<td>${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td><td>${n(r.planAddMT, 3)}</td>"],
+  ["<th>Start ullage cm</th>", "<th>Start ullage mm</th>"],
+  ["<th>Target ullage cm</th><th>Target innage (sounding) cm</th><th>Plan add MT</th><th>Current ${soundLabelPrint(c.header.soundingEntry)} cm</th>", "<th>Target ullage</th><th>Plan add MT</th><th>Current ${soundLabelPrint(c.header.soundingEntry)} mm</th>"],
+  ['<td colspan="17">No tanks in the sequence', '<td colspan="16">No tanks in the sequence'],
+  ["<td></td><td></td><td></td><td>${n(t.plannedAddMT, 3)}</td>", "<td></td><td></td><td>${n(t.plannedAddMT, 3)}</td>"],
 ];
 /* Temperature in a title is written (°C) now (Temp, Temp °C, TEMP<br>°C, Temperature ...): both sides are put in that one form, so the
    wording change passes and anything else that drifts still fails. */

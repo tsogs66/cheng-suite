@@ -1652,7 +1652,7 @@ function renderDashboard(main) {
     }
     try {
       Branding.beginPrintHold();
-      FuelReport.printHtml(pages);
+      FuelReport.printHtml(pages, { landscape: true });
     } catch (err) {
       Branding.endPrintHold();
       console.warn(err);

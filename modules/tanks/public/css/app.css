@@ -1991,8 +1991,23 @@ tr.bp-row-done td.fr-calc, tr.bp-row-done th.fr-tank-name { opacity: .72; }
     vertical-align: middle;
   }
   table.fr-tc-table td.fr-print-name, table.fr-tc-table th.fr-print-name {
-    text-align: center; vertical-align: middle; font-weight: 600; width: 32mm;
+    text-align: center; vertical-align: middle; font-weight: 600; width: 16.06%;
   }
+  /* Column widths (fixed layout): a figure such as 158700.0, 3598.659 or MO/MGO stays on one line. The tank name
+     column is given what is left over, and its names wrap. */
+  table.fr-tc-table th:nth-child(1) { width: 16.06%; }
+  table.fr-tc-table th:nth-child(2) { width: 9.04%; }
+  table.fr-tc-table th:nth-child(3) { width: 8.03%; }
+  table.fr-tc-table th:nth-child(4) { width: 6.63%; }
+  table.fr-tc-table th:nth-child(5) { width: 4.22%; }
+  table.fr-tc-table th:nth-child(6) { width: 8.03%; }
+  table.fr-tc-table th:nth-child(7) { width: 8.53%; }
+  table.fr-tc-table th:nth-child(8) { width: 5.02%; }
+  table.fr-tc-table th:nth-child(9) { width: 6.63%; }
+  table.fr-tc-table th:nth-child(10) { width: 5.62%; }
+  table.fr-tc-table th:nth-child(11) { width: 8.53%; }
+  table.fr-tc-table th:nth-child(12) { width: 5.62%; }
+  table.fr-tc-table th:nth-child(13) { width: 8.03%; }
   /* Fuel and Method carry words, not figures. */
   table.fr-tc-table td.fr-print-label, table.fr-tc-table th.fr-print-label {
     text-align: center; vertical-align: middle;
