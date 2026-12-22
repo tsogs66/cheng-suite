@@ -1274,9 +1274,11 @@ function isResidualGrade(fuelType) {
 
 /** Storage tanks that can take this delivery: any of the same family (residual or distillate), whatever grade they carry now —
  *  a VLSFO delivery goes into tanks that held HFO. Settling and service tanks are never offered. */
-function storageTanksFor(bundle, fuelType, byTank) {
+function storageTanksFor(bundle, fuelType, byTank, excludeIds = null) {
   const residual = isResidualGrade(fuelType);
+  const out = excludeIds ? new Set(excludeIds) : null;
   return fuelTanks(bundle).filter((t) => {
+    if (out && out.has(t.id)) return false;   // already planned on the other delivery line
     if (t.fuelRole !== 'storage') return false;
     const row = byTank.get(t.id);
     const grade = (row && row.fuelType) || FuelReport.defaultFuelType(t);
@@ -1307,10 +1309,10 @@ function fillRow(tank, byTank) {
  * bunkered into), each with what it holds. `mixWarn` marks 5 MT or more already in the tank; `notSuggested` marks a
  * residual tank with more than 10 MT, which is never suggested (it can still be ticked by hand).
  */
-function fillCandidates(bundle, fuelType, conversion = null) {
+function fillCandidates(bundle, fuelType, conversion = null, excludeIds = null) {
   const { byTank } = robBeforeBunkering(bundle, conversion);
   const residual = isResidualGrade(fuelType);
-  return storageTanksFor(bundle, fuelType, byTank).map((tank) => {
+  return storageTanksFor(bundle, fuelType, byTank, excludeIds).map((tank) => {
     const r = fillRow(tank, byTank);
     const g = byTank.get(tank.id);
     return {
@@ -1334,10 +1336,10 @@ function fillCandidates(bundle, fuelType, conversion = null) {
  * Which tanks to put the delivery in: the storage tanks of the grade, emptiest first, taking only as many as the
  * parcel needs below the 85% limit. A residual tank holding more than 10 MT is skipped, and so is one with no room.
  */
-function suggestFillTanks(bundle, { fuelType, quantityMT, density15, tempC }, conversion = null) {
+function suggestFillTanks(bundle, { fuelType, quantityMT, density15, tempC, excludeTankIds }, conversion = null) {
   const { byTank } = robBeforeBunkering(bundle, conversion);
   const residual = isResidualGrade(fuelType);
-  const rows = storageTanksFor(bundle, fuelType, byTank).map((t) => fillRow(t, byTank));
+  const rows = storageTanksFor(bundle, fuelType, byTank, excludeTankIds).map((t) => fillRow(t, byTank));
   const skipped = [];
   const usable = rows.filter((r) => {
     if (r.free <= 0.01) { skipped.push({ name: r.tank.name, reason: 'no room below the 85% limit' }); return false; }
@@ -1403,16 +1405,18 @@ function distributeToSequence(bundle, opts = {}, conversion = null) {
   const { byTank } = robBeforeBunkering(bundle, conversion);
   /* Tanks ticked on the plan page are used as they are; with none ticked the two new modes suggest them (emptiest first,
      no residual tank over 10 MT, storage tanks only) and the older modes pick by their own rule. */
-  const ticked = Array.isArray(opts.tankIds) ? opts.tankIds.map((id) => findTank(bundle, id)).filter(Boolean) : [];
+  /* A tank already planned on the other delivery line is never used here. */
+  const excluded = new Set(Array.isArray(opts.excludeTankIds) ? opts.excludeTankIds : []);
+  const ticked = Array.isArray(opts.tankIds) ? opts.tankIds.filter((id) => !excluded.has(id)).map((id) => findTank(bundle, id)).filter(Boolean) : [];
   let tanks;
   if (ticked.length) {
     tanks = ticked;
   } else if (smart) {
-    const sug = suggestFillTanks(bundle, { fuelType, quantityMT: quantity, density15, tempC }, conversion);
+    const sug = suggestFillTanks(bundle, { fuelType, quantityMT: quantity, density15, tempC, excludeTankIds: [...excluded] }, conversion);
     tanks = sug.tankIds.map((id) => findTank(bundle, id)).filter(Boolean);
     sug.skipped.forEach((k) => warnings.push(`${k.name} not suggested: ${k.reason}`));
   } else {
-    tanks = tanksForMode(bundle, mode, fuelType, byTank);
+    tanks = tanksForMode(bundle, mode, fuelType, byTank).filter((t) => !excluded.has(t.id));
   }
   if (!tanks.length) return { sequence: [], warnings: [...warnings, `no ${fuelType.toUpperCase()} tanks match "${mode}"`] };
 

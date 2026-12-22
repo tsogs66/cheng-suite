@@ -253,7 +253,7 @@
       q: "How do I bunker residual and distillate fuel at the same time?",
       purpose: "One barge can deliver through two hoses. The Bunker Plan has a residual line (HFO or VLSFO) and an optional distillate line (MDO/MGO or LSMGO), each with its own rate, tanks and pumping clock.",
       steps: [
-        "Open Bunker Plan and press Add distillate line. The page now has a Residual line and a Distillate line tab, and a strip showing both lines and the whole delivery.",
+        "Open Bunker Plan and press Add another fuel. The page now has a Residual line and a Distillate line tab, and a strip showing both lines and the whole delivery.",
         "On each line set the grade, density, temperature, quantity and delivery rate. Date, port, drafts and heel are the residual line's and are not repeated.",
         "Each line offers only its own kind of tank. A tank can be in one line only; the page warns you if it is in both.",
         "Press Start pumping on each line when its hose is on. They run on separate clocks and can start at different times.",

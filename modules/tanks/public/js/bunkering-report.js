@@ -712,13 +712,28 @@ const BunkerReports = (() => {
      5 MT or more already in a tank is flagged (the new fuel will mix with it); a residual tank over 10 MT is never
      suggested, but can still be ticked. */
   function pickedSet(c) {
-    if (!view.pickedTanks) view.pickedTanks = new Set((view.plan.sequence || []).map((sl) => sl && sl.tankId).filter(Boolean));
+    /* The ticks belong to the line on screen: a set left over from the other line would fill that line's tanks. */
+    if (view.pickedTanks && view.pickedLine !== view.line) view.pickedTanks = null;
+    if (!view.pickedTanks) {
+      view.pickedLine = view.line;
+      const out = otherLineTankIds();
+      view.pickedTanks = new Set((view.plan.sequence || []).map((sl) => sl && sl.tankId).filter((id) => id && !out.has(id)));
+    }
     return view.pickedTanks;
+  }
+  /* Tanks already in the sequence of the other delivery line: not offered again on this one. */
+  function otherLineTankIds() {
+    const out = new Set();
+    const full = view.full;
+    if (!full || !full.distillate) return out;
+    const other = view.line === 'B' ? Core.residualLine(full) : Core.distillateLine(full);
+    ((other && other.sequence) || []).forEach((sl) => { if (sl && sl.tankId) out.add(sl.tankId); });
+    return out;
   }
   function tankPickerHtml(c) {
     const picked = pickedSet(c);
     let list = [];
-    try { list = Core.fillCandidates(bundle(), c.header.fuelType, view.conversion); } catch (err) { list = []; }
+    try { list = Core.fillCandidates(bundle(), c.header.fuelType, view.conversion, [...otherLineTankIds()]); } catch (err) { list = []; }
     if (!list.length) {
       return `<div class="bp-pick-panel"><div class="hint">No storage tanks of this grade in the vessel setup.</div></div>`;
     }
@@ -1218,8 +1233,8 @@ const BunkerReports = (() => {
     if (!two) {
       return `<div class="form-panel no-print bp-lines" id="bp-lines">
         <div class="bp-lines-head"><div><b>Delivery lines</b>
-          <span class="hint" style="margin:0 0 0 8px">One barge, one hose. Add a distillate line to bunker MGO through the second hose at the same time, at its own rate.</span></div>
-          <button type="button" class="btn small" id="bp-add-distillate">+ Add distillate line</button></div></div>`;
+          <span class="hint" style="margin:0 0 0 8px">One barge, one hose. Add another fuel to bunker MGO through the second hose at the same time, at its own rate.</span></div>
+          <button type="button" class="btn small" id="bp-add-distillate">+ Add another fuel</button></div></div>`;
     }
     return `<div class="form-panel no-print bp-lines" id="bp-lines">
       <div class="bp-lines-head"><div class="bp-line-tabs" role="tablist">
@@ -1367,7 +1382,9 @@ const BunkerReports = (() => {
       const twoLines = Boolean(view.full && view.full.distillate);
       const showHeavy = view.line !== 'B';
       const showDo = view.line === 'B' || !twoLines;
-      const keep = (list, show) => (show ? list : list.filter((t) => t.id === row.tankId));
+      const usedElsewhere = otherLineTankIds();
+      const keep = (list, show) => (show ? list : list.filter((t) => t.id === row.tankId))
+        .filter((t) => t.id === row.tankId || !usedElsewhere.has(t.id));
       const opts = '<option value="">— select tank —</option>'
         + group('HFO / VLSFO', keep(heavy, showHeavy))
         + group('MDO / MGO / LSMGO', keep(distillate, showDo));
@@ -2329,7 +2346,9 @@ const BunkerReports = (() => {
         const c = recomputePlan();
         const res = Core.suggestFillTanks(bundle(), {
           fuelType: c.header.fuelType, quantityMT: c.header.bunkerQuantityMT, density15: c.header.density15, tempC: c.header.tempC,
+          excludeTankIds: [...otherLineTankIds()],
         }, view.conversion);
+        view.pickedLine = view.line;
         view.pickedTanks = new Set(res.tankIds);
         wrap.querySelectorAll('[data-pick]').forEach((box) => { box.checked = view.pickedTanks.has(box.dataset.pick); });
         const skipped = res.skipped.length ? ` Left out: ${res.skipped.map((k) => `${k.name} (${k.reason})`).join('; ')}.` : '';
@@ -2365,6 +2384,7 @@ const BunkerReports = (() => {
       const res = Core.distributeToSequence(bundle(), {
         mode: view.plan.distributionMode,
         tankIds: [...pickedSet(c)],
+        excludeTankIds: [...otherLineTankIds()],
         fuelType: c.header.fuelType,
         quantityMT: c.header.bunkerQuantityMT,
         density15: c.header.density15,
@@ -2374,12 +2394,16 @@ const BunkerReports = (() => {
         showToast(res.warnings[0] || 'Nothing to distribute');
         return;
       }
+      view.pickedLine = view.line;
       view.pickedTanks = new Set(res.sequence.map((sl) => sl.tankId));
-      const kept = view.plan.sequence.map((s) => s.currentSoundingMM);
-      view.plan.sequence = view.plan.sequence.map((slot, i) => (
-        res.sequence[i] ? { ...res.sequence[i], currentSoundingMM: kept[i] || '' }
-          : { tankId: '', targetVolumeM3: '', currentSoundingMM: '' }
-      ));
+      /* A sounding belongs to its tank, not to the row it was typed on: the tanks come back in a new order. */
+      const before = new Map(view.plan.sequence.filter((s) => s && s.tankId).map((s) => [s.tankId, s]));
+      view.plan.sequence = view.plan.sequence.map((slot, i) => {
+        const nu = res.sequence[i];
+        if (!nu) return { tankId: '', targetVolumeM3: '', currentSoundingMM: '' };
+        const old = before.get(nu.tankId);
+        return { ...nu, currentSoundingMM: old && old.currentSoundingMM != null ? old.currentSoundingMM : '' };
+      });
       view.pendingPlan = fullPlan();
       navigate('bunker-plan');
       showToast(res.warnings.length ? res.warnings[0] : `Sequence filled — ${res.sequence.length} tank(s)`);
