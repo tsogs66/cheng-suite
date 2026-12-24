@@ -775,7 +775,7 @@
       }
       const allowed = ChengLicense.modulesAllowed(ent);
       const soft = mod === 'voyage' || mod === 'tanks' || mod === 'eorb' || mod === 'bunkerplan' || mod === 'bunkeringplan';
-      if (mod === 'about' || mod === 'home' || mod === 'license' || mod === 'notes' || mod === 'converter') {
+      if (mod === 'about' || mod === 'home' || mod === 'license' || mod === 'notes' || mod === 'converter' || mod === 'drydock') {
         el.hidden = false;
         el.classList.remove('nav-warn');
         el.removeAttribute('title');

@@ -24,7 +24,7 @@
       'bunkerplan', 'bunkeringplan'] },
     { id: 'compliance', label: 'Compliance', keys: [
       'ce-rob', 'ce-alerts', 'ce-summary', 'ce-inspect', 'eorb', 'eca'] },
-    { id: 'engine', label: 'Engine & ship', keys: ['performance', 'spares', 'converter', 'tanks:vcf-wcf', 'notes'] },
+    { id: 'engine', label: 'Engine & ship', keys: ['performance', 'spares', 'drydock', 'converter', 'tanks:vcf-wcf', 'notes'] },
     { id: 'setup', label: 'Setup', keys: [
       'vessel', 'voyage:setup', 'voyage:voyagesetup', 'tanks:add-tank', 'tanks:calibration'] },
     { id: 'reference', label: 'Reference & help', keys: [

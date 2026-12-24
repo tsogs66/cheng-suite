@@ -3,8 +3,8 @@
  * miscellaneous-data file.
  *
  * Companion data is what the other programs need and what the Tank and Voyage
- * databases do not hold: notes, the ship clock, the active ship, and the
- * server addresses those programs call.
+ * databases do not hold: notes, drydocking records, the ship clock, the active
+ * ship, and the server addresses those programs call.
  *
  * The miscellaneous file is the ship's own lists that are not a log line —
  * spare and store requisitions, the consumption plan and its snapshots, the
@@ -23,6 +23,7 @@
     tank: 'tankChiefNotes:v1',
     voyage: 'voyageChiefNotes:v1',
   };
+  const DRYDOCK_KEY = 'chengAioDrydock:v1';
   const JSON_KEYS = {
     shipClock: 'chengShipClock',
     voyageSync: 'noonReportSyncCredentials',
@@ -86,6 +87,7 @@
       notes[side] = asNoteList(parseJson(readItem(storage, NOTE_KEYS[side])));
     });
     const companion = { notes };
+    companion.drydock = parseJson(readItem(storage, DRYDOCK_KEY)) || { vessels: {} };
     Object.keys(JSON_KEYS).forEach((name) => {
       companion[name] = parseJson(readItem(storage, JSON_KEYS[name]));
     });
@@ -115,6 +117,44 @@
         notes += next.length;
       });
       wrote.push('notes');
+    }
+    if (companion.drydock && typeof companion.drydock === 'object') {
+      const incoming = companion.drydock.vessels && typeof companion.drydock.vessels === 'object' ? companion.drydock.vessels : {};
+      const localRaw = parseJson(readItem(storage, DRYDOCK_KEY));
+      const local = localRaw && localRaw.vessels && typeof localRaw.vessels === 'object' ? localRaw.vessels : {};
+      const next = { vessels: merge ? Object.assign({}, local) : {} };
+      Object.keys(incoming).forEach((id) => {
+        const row = incoming[id];
+        if (!row || typeof row !== 'object') return;
+        if (merge && local[id]) {
+          const a = local[id], b = row;
+          const newer = String(b.updatedAt || '') >= String(a.updatedAt || '') ? b : a;
+          const older = newer === b ? a : b;
+          const byId = (left, right) => {
+            const map = new Map();
+            (left || []).forEach((item) => { if (item && item.id) map.set(String(item.id), item); });
+            (right || []).forEach((item) => {
+              if (!item || !item.id) return;
+              const prev = map.get(String(item.id));
+              if (!prev || String(item.updatedAt || '') >= String(prev.updatedAt || '')) map.set(String(item.id), item);
+            });
+            return [...map.values()];
+          };
+          next.vessels[id] = {
+            vesselId: id,
+            updatedAt: newer.updatedAt || a.updatedAt || b.updatedAt || '',
+            meta: newer.meta || a.meta || b.meta || {},
+            jobs: byId(older.jobs, newer.jobs),
+            checklist: byId(older.checklist, newer.checklist),
+            records: byId(older.records, newer.records),
+          };
+        } else {
+          next.vessels[id] = row;
+        }
+      });
+      if (merge) Object.keys(local).forEach((id) => { if (!next.vessels[id]) next.vessels[id] = local[id]; });
+      writeItem(storage, DRYDOCK_KEY, JSON.stringify(next));
+      wrote.push('drydock');
     }
     Object.keys(JSON_KEYS).forEach((name) => {
       const value = companion[name];
@@ -194,6 +234,8 @@
       + asNoteList(notes.voyage).length;
     const parts = [];
     if (count) parts.push(count + ' note' + (count === 1 ? '' : 's'));
+    const docks = companion.drydock && companion.drydock.vessels ? Object.keys(companion.drydock.vessels).length : 0;
+    if (docks) parts.push(docks + ' drydocking record' + (docks === 1 ? '' : 's'));
     if (companion.shipClock) parts.push('ship clock');
     if (companion.voyageSync) parts.push('voyage sync');
     if (companion.apiServerBase || companion.licenseApi || companion.licenseServerUrl) {

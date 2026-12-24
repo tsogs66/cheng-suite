@@ -8,7 +8,7 @@ let fails = 0; const ck = (l, ok, d) => { console.log((ok ? '  ok   ' : '  FAIL 
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 const bare = (src) => (strip(src).match(/(^|[^.\w$])(window\.)?confirm\s*\(/g) || []).length + (strip(src).match(/window\.confirm\s*\(/g) || []).length;
-const files = ['apps/web/js/modules/backup.js', 'apps/web/js/modules/license.js', 'apps/web/js/modules/vessel.js', 'apps/web/js/modules/notes.js',
+const files = ['apps/web/js/modules/backup.js', 'apps/web/js/modules/license.js', 'apps/web/js/modules/vessel.js', 'apps/web/js/modules/notes.js', 'apps/web/js/modules/drydock.js',
   'modules/tanks/public/js/app.js', 'modules/tanks/public/js/bunkering-report.js', 'modules/tanks/public/js/fuel-report.js', 'modules/tanks/public/js/notes.js', 'modules/voyage/www/notes.js'];
 for (const f of files) ck(f + ': no native confirm() call', bare(read(f)) === 0, bare(read(f)));
 ck('the dialog file is the same in the shell and in Tank Chief', read('apps/web/js/confirm-dialog.js') === read('modules/tanks/public/js/confirm-dialog.js'));

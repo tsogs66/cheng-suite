@@ -101,6 +101,27 @@
     return { rows: rows, same: same, note: '' };
   }
 
+  /** Drydocking records kept by the shell for each vessel. */
+  function compareDrydock(mine, theirs) {
+    var rows = [];
+    var same = 0;
+    if (!mine || !theirs) return { rows: rows, same: same, note: !mine ? 'Drydocking records on this device could not be read.' : 'Drydocking records on the other device could not be read.' };
+    var a = mine.stamp || {}, b = theirs.stamp || {};
+    if ((a.count || 0) === (b.count || 0) && (a.stamp || '') === (b.stamp || '')) {
+      if ((a.count || 0) || (b.count || 0)) same += 1;
+      return { rows: rows, same: same, note: '' };
+    }
+    var c = newer(a.stamp || '', b.stamp || '');
+    if (!c) c = (a.count || 0) > (b.count || 0) ? 1 : (a.count || 0) < (b.count || 0) ? -1 : 0;
+    rows.push({
+      key: 'shell:drydock', program: 'Drydocking', kind: 'drydock', item: 'Drydocking records', vessel: '',
+      mine: (a.vessels || 0) + ' ship' + ((a.vessels || 0) === 1 ? '' : 's') + ' · last ' + when(a.stamp),
+      theirs: (b.vessels || 0) + ' ship' + ((b.vessels || 0) === 1 ? '' : 's') + ' · last ' + when(b.stamp),
+      suggest: c > 0 ? 'push' : c < 0 ? 'pull' : 'both', options: ['pull', 'push', 'both'], ref: {}
+    });
+    return { rows: rows, same: same, note: '' };
+  }
+
   function tankRows(out) {
     return ((out && out.rows) || []).map(function (r) {
       var rev = function (x) { return x ? 'saved ' + x.revision + ' times' : '—'; };
@@ -149,6 +170,18 @@
           var m = compareMisc(mine, theirs);
           st.rows = st.rows.concat(m.rows); st.same += m.same;
           if (m.note) st.notes.push(m.note);
+        }
+        if (deps.shell) {
+          var mineDock = null, theirDock = null;
+          try { mineDock = await deps.shell('drydock-export'); } catch (e) { st.notes.push('Drydocking on this device: ' + msg(e)); }
+          if (mineDock) {
+            try { theirDock = await ask(deviceId, 'shell-drydock'); } catch (e) { st.notes.push('Drydocking on the other device: ' + msg(e)); }
+          }
+          if (mineDock && theirDock) {
+            var d = compareDrydock(mineDock, theirDock);
+            st.rows = st.rows.concat(d.rows); st.same += d.same;
+            if (d.note) st.notes.push(d.note);
+          }
         }
         st.checkedAt = new Date().toISOString();
       } finally { st.busy = ''; }
@@ -210,6 +243,25 @@
             result.done += mPush.length;
           } catch (e) { result.failed.push('Other reports (push): ' + msg(e)); }
         }
+        var docks = jobs.filter(function (j) { return j.row.kind === 'drydock'; });
+        if (docks.length && deps.shell) {
+          var dPull = docks.some(function (j) { return j.action === 'pull' || j.action === 'both'; });
+          var dPush = docks.some(function (j) { return j.action === 'push' || j.action === 'both'; });
+          if (dPull) {
+            try {
+              var remoteDock = await ask(st.deviceId, 'shell-drydock');
+              await deps.shell('drydock-apply', { payload: remoteDock, merge: true });
+              result.done += 1;
+            } catch (e) { result.failed.push('Drydocking (pull): ' + msg(e)); }
+          }
+          if (dPush) {
+            try {
+              var mineDockApply = await deps.shell('drydock-export');
+              await ask(st.deviceId, 'shell-drydock-apply', { payload: mineDockApply, merge: true });
+              result.done += 1;
+            } catch (e) { result.failed.push('Drydocking (push): ' + msg(e)); }
+          }
+        }
       } finally { st.busy = ''; }
       await compare(st.deviceId);
       return result;
@@ -227,7 +279,9 @@
     'p2p-manifest': function () { return {}; },
     'p2p-legs': function (a) { return { ids: (a && a.ids) || [] }; },
     'p2p-misc': function () { return {}; },
-    'p2p-apply': function (a) { return { payload: a || {} }; }
+    'p2p-apply': function (a) { return { payload: a || {} }; },
+    'shell-drydock': function () { return {}; },
+    'shell-drydock-apply': function (a) { return a || {}; }
   };
   async function answerPending(deps) {
     var pend = await deps.tank('/api/lan/pending');
@@ -236,7 +290,13 @@
       var a = asks[i];
       try {
         if (!OPS[a.op]) throw new Error('This version cannot do that');
-        var r = await deps.voyage(a.op, OPS[a.op](a.args));
+        var r;
+        if (String(a.op).indexOf('shell-') === 0) {
+          if (!deps.shell) throw new Error('This version cannot do that');
+          r = a.op === 'shell-drydock' ? await deps.shell('drydock-export') : await deps.shell('drydock-apply', OPS[a.op](a.args));
+        } else {
+          r = await deps.voyage(a.op, OPS[a.op](a.args));
+        }
         await deps.tank('/api/lan/answer', { method: 'POST', body: { id: a.id, result: r && r.payload !== undefined ? r.payload : r } });
       } catch (e) {
         await deps.tank('/api/lan/answer', { method: 'POST', body: { id: a.id, error: msg(e) } }).catch(function () {});
@@ -245,7 +305,7 @@
     return asks.length;
   }
 
-  var api = { create: create, answerPending: answerPending, compareVoyage: compareVoyage, compareMisc: compareMisc, tankRows: tankRows, sameHull: sameHull };
+  var api = { create: create, answerPending: answerPending, compareVoyage: compareVoyage, compareMisc: compareMisc, compareDrydock: compareDrydock, tankRows: tankRows, sameHull: sameHull };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.ChengLanCompare = api;
 })(typeof window !== 'undefined' ? window : globalThis);

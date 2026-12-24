@@ -392,6 +392,23 @@
 
   /* The other device asks this one's app things (its Voyage Chief records) through Tank's engine; this answers.
      It runs whenever the app is open and a device is paired, not only while this page is showing. */
+  function drydockLan(action, extra) {
+    const D = window.ChengDrydock;
+    if (!D) throw new Error('Drydocking records are not loaded');
+    if (action === 'drydock-export') {
+      const store = D.collectAll(localStorage);
+      return { store: store, stamp: D.lanStamp(store) };
+    }
+    if (action === 'drydock-apply') {
+      const payload = extra && extra.payload ? extra.payload : extra;
+      const store = payload && payload.store ? payload.store : payload;
+      D.applyAll(localStorage, store, extra && extra.merge !== false);
+      const next = D.collectAll(localStorage);
+      return { store: next, stamp: D.lanStamp(next) };
+    }
+    throw new Error('Unknown drydocking action');
+  }
+
   let lanAgentTimer = null;
   let lanAgentBusy = false;
   let lanAgentActive = false;
@@ -412,6 +429,7 @@
           tank: (path, init) => lanTankApi(path, init && init.body && typeof init.body !== 'string'
             ? { ...init, body: JSON.stringify(init.body) } : (init || {})),
           voyage: (action, extra) => voyagePost(action, extra || {}, null, 180000),
+          shell: drydockLan,
         });
       } catch (_) { /* the app may still be starting; try again */ } finally { lanAgentBusy = false; }
     }, 3000);
@@ -907,6 +925,7 @@
             tank: (path, init) => lanTankApi(path, init && init.body && typeof init.body !== 'string'
               ? { ...init, body: JSON.stringify(init.body) } : (init || {})),
             voyage: (action, extra) => voyagePost(action, extra || {}, root, 180000),
+            shell: drydockLan,
           }) : null;
           const lanCtl = ChengLanSyncAll.create({
             compare: lanCompare,

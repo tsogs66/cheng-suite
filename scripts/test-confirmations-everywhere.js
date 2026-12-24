@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const FILES = ['modules/voyage/www/voyage_manager.html', 'modules/tanks/public/js/app.js', 'apps/web/js/modules/vessel.js', 'apps/web/js/modules/home.js', 'apps/web/js/modules/performance.js',
-  'apps/web/js/modules/backup.js', 'apps/web/js/modules/notes.js', 'apps/web/js/modules/spares.js', 'apps/web/js/modules/eca.js', 'apps/web/js/modules/eorb.js',
+  'apps/web/js/modules/backup.js', 'apps/web/js/modules/notes.js', 'apps/web/js/modules/drydock.js', 'apps/web/js/modules/spares.js', 'apps/web/js/modules/eca.js', 'apps/web/js/modules/eorb.js',
   'apps/web/js/modules/bunkerplan.js', 'apps/web/js/modules/bunkeringplan.js', 'apps/web/js/modules/ce.js', 'apps/web/js/modules/license.js', 'apps/web/js/lan-sync-all.js', 'apps/web/js/shell.js']
   .filter((f) => fs.existsSync(path.join(root, f)));
 const RISKY = /delete|remove|clear|reset|restore|replace|merge|import|pull|push|forget|discard|purge|wipe|overwrite|undo/i;

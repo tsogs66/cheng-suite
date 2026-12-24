@@ -34,6 +34,7 @@ const storage = memoryStorage({
   'voyageChiefNotes:v1': '[]',
   chengShipClock: JSON.stringify({ offsetMin: 180, label: 'ship' }),
   noonReportSyncCredentials: JSON.stringify({ serverUrl: 'http://10.0.0.8:8080', apiToken: 'tok' }),
+  'chengAioDrydock:v1': JSON.stringify({ vessels: { harbour: { vesselId: 'harbour', updatedAt: '2026-10-20T03:00:00Z', meta: { dockyard: 'Keppel' }, jobs: [{ id: 'j1', title: 'Sea chest', updatedAt: '2026-10-20T03:00:00Z' }], checklist: [], records: [] } } }),
   chengProActiveVesselId: 'harbour-key',
   chengProActiveVesselHint: JSON.stringify({ name: 'M/V HARBOUR KEY', imo: '1234567' }),
   apiServerBase: 'http://10.0.0.8:8080',
@@ -60,6 +61,8 @@ assert.strictEqual(companion.licenseApi, 'http://10.0.0.8:8080/api/license');
 assert.ok(!JSON.stringify(companion).includes('CA-SECRET'), 'license key stays out of the suite companion');
 assert.ok(!JSON.stringify(companion).includes('session-secret'), 'sign-in session stays out of the suite companion');
 assert.ok(extra.companionSummary(companion).includes('note'));
+assert.ok(extra.companionSummary(companion).includes('drydocking'));
+assert.strictEqual(companion.drydock.vessels.harbour.meta.dockyard, 'Keppel');
 assert.ok(extra.companionSummary(companion).includes('ship clock'));
 
 const other = memoryStorage({
@@ -73,12 +76,14 @@ assert.strictEqual(merged.notes, 3);
 const mergedNotes = JSON.parse(other.getItem('chengAioNotes:v1'));
 assert.strictEqual(mergedNotes.find((n) => n.id === 'n1').text, 'Sound the settling tank');
 assert.ok(mergedNotes.some((n) => n.id === 'n2'));
+assert.strictEqual(JSON.parse(other.getItem('chengAioDrydock:v1')).vessels.harbour.meta.dockyard, 'Keppel');
 assert.strictEqual(other.getItem('chengShipClock') && JSON.parse(other.getItem('chengShipClock')).offsetMin, 180);
 assert.strictEqual(other.getItem('chengAioLicenseEntitlement'), null);
 
 extra.applyCompanion(other, companion, false);
 const replaced = JSON.parse(other.getItem('chengAioNotes:v1'));
 assert.deepStrictEqual(replaced.map((n) => n.id), ['n1']);
+assert.strictEqual(JSON.parse(other.getItem('chengAioDrydock:v1')).vessels.harbour.jobs[0].title, 'Sea chest');
 
 const prefs = extra.collectPreferences(storage);
 assert.strictEqual(prefs.marine_theme, 'astrolabe');

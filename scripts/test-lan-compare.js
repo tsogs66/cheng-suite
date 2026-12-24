@@ -43,6 +43,12 @@ const misc = (req, plans, orb, hull) => ({ hull: hull || H1, categories: { requi
     assert.strictEqual(by['Requisitions'].suggest, 'pull');
     assert.strictEqual(by['e-ORB entries'].suggest, 'pull');
   });
+  await check('drydocking records are listed when the two devices differ', async () => {
+    const r = C.compareDrydock({ stamp: { count: 3, stamp: '2026-12-01', vessels: 1 } }, { stamp: { count: 5, stamp: '2026-12-08', vessels: 2 } });
+    assert.strictEqual(r.rows.length, 1);
+    assert.strictEqual(r.rows[0].suggest, 'pull');
+    assert.strictEqual(C.compareDrydock({ stamp: { count: 3, stamp: 'a', vessels: 1 } }, { stamp: { count: 3, stamp: 'a', vessels: 1 } }).rows.length, 0);
+  });
   await check('a different vessel open on each device is explained, not compared', async () => {
     const r = C.compareMisc({ misc: misc([1, ''], [1, ''], [1, '']) }, { misc: misc([1, ''], [1, ''], [1, ''], { imo: '9', name: 'OTHER' }) });
     assert.strictEqual(r.rows.length, 0);

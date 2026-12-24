@@ -1,0 +1,51 @@
+/* Drydocking page (apps/web/js/modules/drydock.js) */
+.dd-page { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.dd-page h2 { margin: 0; }
+.dd-page h3 { margin: 8px 0 6px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--teal); }
+.dd-lead { margin: 0; color: var(--muted); line-height: 1.45; }
+.dd-tabs { display: flex; gap: 2px; overflow-x: auto; -webkit-overflow-scrolling: touch; border-bottom: 1px solid var(--line); }
+.dd-tabs button { flex: 0 0 auto; min-height: 44px; padding: 10px 14px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); font: inherit; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+.dd-tabs button:hover { color: var(--text); }
+.dd-tabs button.on { color: var(--brass); border-bottom-color: var(--brass); }
+.dd-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.dd-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dd-counters { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.dd-count { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: rgba(0,0,0,.14); min-width: 0; }
+.dd-count span { display: block; font-size: 12px; color: var(--muted); letter-spacing: .03em; }
+.dd-count b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.dd-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.dd-form .span2 { grid-column: 1 / -1; }
+.dd-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dd-f > span { font-size: 12px; letter-spacing: .03em; color: var(--muted); }
+.dd-page input[type=text], .dd-page input[type=date], .dd-page input[type=number], .dd-page input[type=search], .dd-page select, .dd-page textarea {
+  width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 10px; font: inherit; color: var(--text);
+  background: rgba(0,0,0,.22); border: 1px solid var(--line-strong); border-radius: 4px;
+}
+.dd-page textarea { min-height: 72px; resize: vertical; }
+.dd-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.dd-toolbar .dd-f { flex: 1 1 140px; }
+.dd-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dd-table th, .dd-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.dd-table th { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.dd-table td.dd-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dd-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.dd-job { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); }
+.dd-job strong { display: block; }
+.dd-meta { color: var(--muted); font-size: 13px; }
+.dd-check { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
+.dd-check input[type=checkbox] { width: 22px; height: 22px; margin-top: 10px; }
+.dd-empty { color: var(--muted); margin: 8px 0; }
+.dd-status { min-height: 1.2em; }
+.dd-need { padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+@media (max-width: 700px) {
+  .dd-form { grid-template-columns: 1fr; }
+  .dd-table thead { display: none; }
+  .dd-table, .dd-table tbody, .dd-table tr, .dd-table td { display: block; width: 100%; }
+  .dd-table tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .dd-table td { border: 0; padding: 2px 0; }
+  .dd-table td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .dd-counters { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  .dd-tabs button { min-height: 40px; padding: 8px 10px; }
+}

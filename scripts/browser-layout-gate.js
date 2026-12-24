@@ -237,7 +237,7 @@ function measure() {
               items: document.querySelectorAll(rail ? '#sidebar .nav-item:not(.nav-pin)' : '.bn-more-item').length };
           });
           check(tag + ' More sheet has the groups', r.heads >= 6, String(r.heads));
-          check(tag + ' More sheet keeps all 43 pages', r.items === 43, String(r.items));
+          check(tag + ' More sheet keeps all 44 pages', r.items === 44, String(r.items));
           check(tag + ' More sheet opens one group at a time', r.open === 1, String(r.open));
         } else {
           const r = await page.evaluate(() => {
@@ -248,7 +248,7 @@ function measure() {
               pins: document.querySelectorAll('#sidebar .nav-pin').length };
           });
           check(tag + ' sidebar has the groups', r.heads >= 6, String(r.heads));
-          check(tag + ' sidebar keeps all 43 pages', r.items === 43, String(r.items));
+          check(tag + ' sidebar keeps all 44 pages', r.items === 44, String(r.items));
           check(tag + ' sidebar opens one group at a time', r.open === 1, String(r.open));
           check(tag + ' Daily strip has its four pages', r.pins === 4, String(r.pins));
         }
