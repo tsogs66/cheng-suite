@@ -11,6 +11,7 @@ window.ChengProAboutGuide = (function () {
     'Tank Chief',
     'Fix a tank mistake',
     'Spares',
+    'Drydocking',
     'Bunkers',
     'e-ORB',
     'Performance',
@@ -24,7 +25,7 @@ window.ChengProAboutGuide = (function () {
       q: 'Where do I start the first time I open ChEng AIO?',
       purpose: 'ChEng AIO is the menu for the whole suite. One license and one active ship are shared by Voyage Chief, Tank Chief, the bunker plans, e-ORB, Spares, and Performance.',
       steps: [
-        'Open the app. On a phone the menu is along the bottom. More puts Notes directly above Setup, with Home, Spares, Backup & Sync, License, and About beside them. On a wide desktop the left sidebar runs Home, Voyage, Tanks, the plans, e-ORB, Performance, then Spares, Converter, Notes, Vessel Setup, and Backup & Sync. Every Next, Back, step or tab button takes you to the top of the page. On a phone, the Back button goes back one step inside Log Entry, ECA, Daily Soundings, the Consumption Plan and e-ORB; on the first step it leaves the page.',
+        'Open the app. On a phone the menu is along the bottom. More puts Notes directly above Setup, with Home, Spares, Drydocking, Backup & Sync, License, and About beside them. On a wide desktop the left sidebar runs Home, Voyage, Tanks, the plans, e-ORB, Performance, then Spares, Drydocking, Converter, Notes, Vessel Setup, and Backup & Sync. Every Next, Back, step or tab button takes you to the top of the page. On a phone, the Back button goes back one step inside Log Entry, ECA, Daily Soundings, the Consumption Plan and e-ORB; on the first step it leaves the page.',
         'Find a page: type in the "Find a page" box at the top of the side menu (on a phone, at the top of More). Part of a name works, and so does what you want to do ("noon", "oil record book", "slip", "bilge"). Press Enter for the first match, or tap one. Ctrl+K or / jumps to the box on a keyboard; Escape clears it.',
         'Open License. If the Android app asks for a server, enter the ship ChEng AIO address (usually http://the-server:8080), then Save server URL and Test connection.',
         'Enter the email and the key from the office, then Activate this device.',
@@ -56,6 +57,7 @@ window.ChengProAboutGuide = (function () {
         'e-ORB — Oil Record Book Part I. Lines are coded, signed, and kept. A wrong line is voided, not deleted.',
         'Perf — performance between two times: slip, consumption, run hours.',
         'Spares (under More on a phone) — spare and store requisitions: sent and received.',
+        'Drydocking — the dockyard plan, repair specification, readiness checklist and Class measurements for the active ship.',
         'Setup — Fleet Register for the suite.',
         'Backup & Sync — files and the server: export, restore, merge, and the comparison of voyage legs and tank reports. Home shows when the whole program was last backed up and turns amber after 7 days.',
         'License — activate, pair the PC, or move a lost seat.',
@@ -629,6 +631,31 @@ window.ChengProAboutGuide = (function () {
         'Marked Received too early: open it, set Sent, For follow up or For receiving, and save. It returns to the Sent list.',
         'A line put in the queue by mistake: Empty the queue, or tick fewer lines and add again.',
         'A requisition that should not exist: delete it. The program asks you to confirm. The line and its files leave this device.'
+      ]
+    },
+    {
+      group: 'Drydocking',
+      q: 'How do I plan and follow a drydocking?',
+      purpose: 'Drydocking holds the dockyard plan for the active ship: dates, the repair specification, the Chief Engineer readiness checklist, and the Class measurements kept for the next docking. Switching vessel switches these records. They ride with Export entire program and with LAN compare.',
+      steps: [
+        'Open Drydocking from the sidebar, or under More on a phone. Select the ship first.',
+        'On Overview & Schedule enter the dockyard, docking type, planned and actual dates, and the superintendent and Class surveyor. Press Save docking particulars. The counters show job status, checklist readiness and estimated against actual cost.',
+        'On Repair Spec / Jobs add each specification item with its category, responsibility, priority, status and costs. Filter or search the list, and change status from the row.',
+        'On Readiness Checklist tick each item as it is done, add a note, or add a vessel-specific item. Reset default checklist restores the standard list for a new docking after you confirm.',
+        'On Clearances & Measurements add pintle and neck-bush clearances, tailshaft weardown, seal notes, sea-valve overhaul and anode counts.',
+        'Press Print report. The preview of the A4 sheets opens first. Print sends it to the printer; Close or Esc leaves without printing.'
+      ],
+      buttons: [
+        'Save docking particulars — stores the yard, dates and contacts for this ship',
+        'Add job / Save job — writes a specification item',
+        'Print report — opens the Drydocking Specification & Readiness Report preview',
+        'Reset default checklist — seeds the standard readiness items after you confirm',
+        'Add measurement — stores a clearance, weardown, seal, valve or anode record'
+      ],
+      undo: [
+        'A wrong status: change it on the job row. The previous status is replaced.',
+        'Delete asks you to confirm. After that the job, custom checklist item or measurement is gone from this device.',
+        'Reset default checklist asks first. Custom items on that ship are replaced by the standard list.'
       ]
     },
     {

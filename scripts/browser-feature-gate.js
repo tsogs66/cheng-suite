@@ -137,6 +137,7 @@ function waitListen() {
       'eorb:': /ORB|oil record/i,
       'performance:': /performance|engine/i,
       'spares:': /spare|requisition/i,
+      'drydock:': /drydock/i,
       'notes:': /note/i,
       'ce-rob:': /reconcil/i,
       'ce-alerts:': /alert/i,

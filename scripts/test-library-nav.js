@@ -16,7 +16,7 @@ const nav = html.slice(html.indexOf('id="mainNav"'), html.indexOf('id="sidebarFo
 const mods = [...nav.matchAll(/data-module="([^"]+)"/g)].map((m) => m[1]);
 const primary = [
   'home', 'voyage', 'tanks', 'bunkerplan', 'bunkeringplan', 'eca', 'eorb',
-  'performance', 'spares', 'converter', 'notes', 'vessel', 'backup', 'license', 'about',
+  'performance', 'spares', 'drydock', 'converter', 'notes', 'vessel', 'backup', 'license', 'about',
 ];
 assert.deepStrictEqual(mods.slice(0, primary.length), primary);
 const voyagePages = ['summary', 'entry', 'rob', 'consumption', 'voyageabstract', 'rangetotals', 'trends', 'receipts', 'reports', 'reference', 'guide', 'voyagesetup', 'setup'];
@@ -25,6 +25,7 @@ for (const page of voyagePages) assert.ok(nav.includes('data-module="voyage" dat
 for (const page of tankPages) assert.ok(nav.includes('data-module="tanks" data-page="' + page + '"'), 'sidebar tanks ' + page);
 assert.ok(mods.indexOf('notes') === mods.indexOf('vessel') - 1, 'Notes sits above Vessel Setup');
 assert.ok(mods.indexOf('spares') === mods.indexOf('performance') + 1, 'Spares sits below Performance');
+assert.ok(mods.indexOf('drydock') === mods.indexOf('spares') + 1, 'Drydocking sits below Spares');
 assert.ok(nav.includes('Backup &amp; Sync'), 'sidebar names the page Backup & Sync');
 assert.ok(!/>\s*Backup\s*</.test(nav), 'sidebar does not keep the short Backup label');
 

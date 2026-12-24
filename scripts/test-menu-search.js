@@ -35,6 +35,7 @@ assert.strictEqual(first('bilge'), 'tanks:misc'); ok('"bilge" finds Misc / Bilge
 assert.strictEqual(first('sounding'), 'tanks:fuel-report'); ok('"sounding" finds Daily Soundings');
 assert.strictEqual(first('innage'), 'tanks:fuel-report'); ok('"innage" finds Daily Soundings');
 assert.strictEqual(first('units'), 'converter'); ok('"units" finds Converter');
+assert.strictEqual(first('drydock'), 'drydock'); ok('"drydock" finds Drydocking');
 assert.strictEqual(first('sulphur'), 'eca'); ok('"sulphur" finds ECA');
 assert.strictEqual(first('licence'), 'license'); ok('"licence" finds License');
 assert.ok(S.rank('log entry', items)[0].key === 'voyage:entry'); ok('two words must both match');

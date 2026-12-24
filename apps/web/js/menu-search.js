@@ -43,6 +43,7 @@
     'eorb': 'oil record book orb marpol',
     'performance': 'performance slip rpm power mcr sfoc engine speed',
     'spares': 'spares requisition stores order',
+    'drydock': 'drydock drydocking dockyard survey special survey repair spec pintle weardown anode',
     'converter': 'converter units conversion formula calculator',
     'notes': 'notes reminders',
     'vessel': 'vessel setup fleet register ship particulars imo',
