@@ -2354,7 +2354,7 @@ const BunkerReports = (() => {
         const skipped = res.skipped.length ? ` Left out: ${res.skipped.map((k) => `${k.name} (${k.reason})`).join('; ')}.` : '';
         showToast(res.tankIds.length
           ? `${res.tankIds.length} tank(s) suggested, emptiest first.${skipped}${res.shortM3 > 0.5 ? ` Still ${n(res.shortM3, 1)} m³ short.` : ''}`
-          : `No tank can be suggested.${skipped}`);
+          : `No tank can be suggested.${skipped} Tick the tanks to fill by hand, then press Fill sequence.`);
       };
     }
     const pc = document.getElementById('bp-pick-clear');
