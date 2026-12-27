@@ -882,6 +882,26 @@ async function reloadBundle() {
   await adoptCarriedFuelGrades();
 }
 
+/* Save the grade of just these tanks, each through the per-tank calibration save, which changes only that field on
+   the server. Sending the whole tank book from this device would put its copy of every other tank's calibration
+   over what another device saved in the meantime. Offline it is queued the same way a part save is. */
+async function persistTankGrades(tankIds) {
+  const vesselId = STATE.activeVesselId;
+  await OfflineDB.idbSet('vessel:' + vesselId, STATE.bundle);
+  for (const id of tankIds || []) {
+    const tank = findTank(id);
+    if (!tank) continue;
+    const body = { fuelGrade: tank.fuelGrade };
+    try {
+      await Api.saveCalibration(vesselId, id, body);
+    } catch (err) {
+      if (err && err.rejected) { console.warn('Grade not saved for', id, err.message); continue; }
+      await Api.mutate(`/api/vessels/${vesselId}/tanks/${id}/calibration`, { method: 'PUT', body });
+      showToast('Saved offline — will sync when online');
+    }
+  }
+}
+
 /** Store the fuel a tank is already carrying, so a later sync keeps that identity. */
 async function adoptCarriedFuelGrades() {
   const bundle = STATE.bundle;
@@ -894,7 +914,7 @@ async function adoptCarriedFuelGrades() {
     return;
   }
   if (!changed || (!changed.tanks && !changed.form)) return;
-  if (changed.tanks) await persistPart('tanks', bundle.tanks);
+  if (changed.tanks) await persistTankGrades(changed.tankIds);
   if (changed.form && bundle.fuelReport) await persistPart('fuelReport', bundle.fuelReport);
   try {
     const form = FuelReportCore.normalizeForm(bundle, bundle.fuelReport || FuelReportCore.emptyFuelReport(bundle));

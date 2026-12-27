@@ -263,7 +263,7 @@ function gradeForCarriedType(tank, fuelType) {
 function applyCarriedFuelGrades(bundle, form) {
   const tanks = bundle && bundle.tanks && bundle.tanks.fuel;
   const rows = (form && form.rows) || {};
-  const changed = { tanks: false, form: false };
+  const changed = { tanks: false, form: false, tankIds: [] };
   if (!Array.isArray(tanks)) return changed;
   for (const tank of tanks) {
     if (!tank || !tank.id) continue;
@@ -297,6 +297,7 @@ function applyCarriedFuelGrades(bundle, form) {
     if (next && next !== stored) {
       tank.fuelGrade = next;
       changed.tanks = true;
+      changed.tankIds.push(tank.id);
     }
   }
   return changed;

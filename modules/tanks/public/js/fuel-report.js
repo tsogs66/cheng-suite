@@ -1279,8 +1279,8 @@ const FuelReport = (() => {
     }
     body.snapshot = fileSnapshot;
     await OfflineDB.idbSet('vessel:' + STATE.activeVesselId, bundle);
-    if (gradesChanged.tanks && typeof persistPart === 'function') {
-      await persistPart('tanks', bundle.tanks);
+    if (gradesChanged.tanks && typeof persistTankGrades === 'function') {
+      await persistTankGrades(gradesChanged.tankIds);
     }
 
     const pushServer = async () => {
