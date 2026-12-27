@@ -26,6 +26,16 @@ assert.strictEqual(FR.sectionForTank({ ...named, fuelGrade: 'hfo', fuelGradeLock
 assert.strictEqual(FR.defaultFuelType({ ...named, fuelGrade: 'hfo', fuelGradeLocked: true }), 'hfo');
 const hfoNamed = { id: 'c', name: 'NO.3 H.F.O. TANK (P)', category: 'fuel', fuelGrade: 'mgo', fuelGradeLocked: true };
 assert.strictEqual(FR.sectionForTank(hfoNamed), 'do', 'chosen as distillate it is distillate');
+/* a grade chosen on the setup page wins over the fuel the Monitoring row still carries (the sync on reload used to undo it) */
+for (const [fromT, toGrade, toT] of [['hfo', 'mdo', 'mdo'], ['mdo', 'hfo', 'hfo']]) {
+  const tk = { id: 'g', name: 'TANK', category: 'fuel', fuelGrade: toGrade, fuelGradeLocked: true };
+  const form = { rows: { g: { fuelType: fromT, section: 'do' } } };
+  const ch = FR.applyCarriedFuelGrades({ tanks: { fuel: [tk] } }, form);
+  assert.strictEqual(tk.fuelGrade, toGrade, 'the chosen grade stays (' + fromT + ' -> ' + toGrade + ')');
+  assert.strictEqual(form.rows.g.fuelType, toT, 'the row follows the tank');
+  assert.ok(!form.rows.g.section, 'the old pin is released');
+  assert.ok(ch.form && !ch.tanks, 'only the form is rewritten');
+}
 for (const f of ['modules/tanks/public/js/store-core.js', 'server/store.js']) {
   const t = fs.readFileSync(require('path').join(__dirname, '..', f), 'utf8');
   assert.ok(/'fuelGrade'/.test(t) && /fuelGradeLocked/.test(t), f + ' keeps the grade sent with the calibration');
