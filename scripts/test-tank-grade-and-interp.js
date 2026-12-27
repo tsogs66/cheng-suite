@@ -66,4 +66,16 @@ for (const f of ['modules/tanks/public/js/store-core.js', 'server/store.js']) {
   assert.strictEqual(book.find((t) => t.id === 'b').fuelGrade, 'mgo', 'the grade is saved');
   fs.rmSync(dir, { recursive: true, force: true });
 }
+/* a saved sheet row made before the grade was changed on setup follows the setup grade (list and grade totals agree) */
+{
+  const tk = [{ id: 'x', name: 'NO.3 H.F.O. TK (S)', category: 'fuel', fuelGrade: 'hfo', fuelGradeLocked: true, capacity: 100 }];
+  const stale = { rows: { x: { fuelType: 'lsmgo', section: 'fuel' } } };
+  const norm = FR.normalizeForm({ tanks: { fuel: tk } }, stale);
+  assert.strictEqual(norm.rows.x.fuelType, 'hfo', 'row fuel follows the setup grade');
+  assert.ok(!norm.rows.x.section, 'the old pin is released');
+  assert.strictEqual(FR.sectionForRow(tk[0], norm.rows.x), 'fuel');
+  tk[0].fuelGradeLocked = false;
+  const kept = FR.normalizeForm({ tanks: { fuel: tk } }, stale);
+  assert.strictEqual(kept.rows.x.fuelType, 'lsmgo', 'a grade never set on setup leaves the row alone');
+}
 console.log('tank grade / double interpolation: ok');

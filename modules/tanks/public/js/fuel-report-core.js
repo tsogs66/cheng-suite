@@ -471,6 +471,16 @@ function normalizeForm(bundle, form) {
     const incoming = (src.rows || {})[tank.id] || {};
     const row = { ...base.rows[tank.id], ...incoming };
     if (!row.method) row.method = normalizeMethod(row.entryMethod || base.rows[tank.id].method);
+    /* A grade the chief set on the tank's setup page is the tank's fuel. Every saved sheet (Monitoring, pre-bunkering,
+       after bunkering) keeps its own copy of the row, so a copy made before the change would still count the tank under
+       the old fuel and hold it in the old table. The setup grade wins and the old pin goes with it. */
+    if (tank.fuelGradeLocked && String(tank.fuelGrade || '').trim()) {
+      const home = defaultFuelType(tank);
+      if (row.fuelType && row.fuelType !== home) {
+        row.fuelType = home;
+        if (row.section) row.section = '';
+      }
+    }
     rows[tank.id] = row;
   }
   return {
