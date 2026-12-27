@@ -272,7 +272,12 @@ function applyCarriedFuelGrades(bundle, form) {
     const stored = String(tank.fuelGrade || '').toLowerCase().trim();
     const homeType = defaultFuelType(tank);
     let next = null;
-    if (carried && carried !== homeType) {
+    if (carried && carried !== homeType && tank.fuelGradeLocked && stored) {
+      /* The chief set this tank's grade on its setup page: the Monitoring row follows it, not the other way round. */
+      row.fuelType = homeType;
+      if (row.section) row.section = '';
+      changed.form = true;
+    } else if (carried && carried !== homeType) {
       const leftover = stored === '' || stored === 'hfo' || stored === 'other';
       const named = fuelGradeFromName(tank.name);
       if (carried === 'hfo' && leftover && isDistillateGrade(named)) {

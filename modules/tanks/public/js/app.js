@@ -4082,6 +4082,7 @@ function renderCalibrationEditor(main, tankId) {
   main.appendChild(sticky);
 
   async function saveCalibrationFromEditor() {
+    if (!await askConfirm(`Save the calibration for ${tank.name || 'this tank'}?\n\nThe tables and settings on this page replace the saved ones.`, 'Save calibration')) return;
     const parsed = readExcelCalibrationTable(tank);
     const calibration = {
       calcType: document.getElementById('c-type').value,
