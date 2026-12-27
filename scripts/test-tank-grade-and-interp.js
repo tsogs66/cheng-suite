@@ -40,4 +40,30 @@ for (const f of ['modules/tanks/public/js/store-core.js', 'server/store.js']) {
   const t = fs.readFileSync(require('path').join(__dirname, '..', f), 'utf8');
   assert.ok(/'fuelGrade'/.test(t) && /fuelGradeLocked/.test(t), f + ' keeps the grade sent with the calibration');
 }
+/* the carried-fuel sync names the tanks it changed, and saves only those tanks (never the whole tank book) */
+{
+  const tk = [{ id: 'x', name: 'NO.1 TANK', category: 'fuel', fuelGrade: 'hfo' }, { id: 'y', name: 'NO.2 TANK', category: 'fuel', fuelGrade: 'hfo' }];
+  const ch = FR.applyCarriedFuelGrades({ tanks: { fuel: tk } }, { rows: { x: { fuelType: 'lsmgo' }, y: { fuelType: 'hfo' } } });
+  assert.deepStrictEqual(ch.tankIds, ['x'], 'only the tank whose grade changed is named');
+  assert.strictEqual(tk[0].fuelGrade, 'lsmgo');
+  const appSrc = fs.readFileSync(require('path').join(__dirname, '..', 'modules/tanks/public/js/app.js'), 'utf8');
+  const frSrc = fs.readFileSync(require('path').join(__dirname, '..', 'modules/tanks/public/js/fuel-report.js'), 'utf8');
+  assert.ok(/persistTankGrades\(changed\.tankIds\)/.test(appSrc) && /persistTankGrades\(gradesChanged\.tankIds\)/.test(frSrc), 'both writers save per tank');
+  assert.ok(!/persistPart\('tanks', bundle\.tanks\)/.test(appSrc) && !/persistPart\('tanks', bundle\.tanks\)/.test(frSrc), 'neither sends the whole tank book');
+}
+/* a device with an old copy changes one tank's grade: another tank's calibration saved by another device survives */
+{
+  const os = require('os'), path = require('path');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cheng-stale-'));
+  process.env.CHENG_PRO_DATA_DIR = dir; process.env.TMS_DATA_DIR = dir;
+  const store = require('../modules/tanks/server/store');
+  store.ensureDirs();
+  store.createVessel({ id: 't', name: 'T', tanks: { fuel: [{ id: 'a', name: 'NO.1 TANK', category: 'fuel', fuelGrade: 'hfo', capacity: 100 }, { id: 'b', name: 'NO.2 TANK', category: 'fuel', fuelGrade: 'hfo', capacity: 100 }], lube: [], misc: [], water: [] }, readings: {} });
+  store.updateCalibration('t', 'a', { capacity: 555 });            // device A edits tank a
+  store.updateCalibration('t', 'b', { fuelGrade: 'mgo' });          // stale device B changes only tank b's grade
+  const book = store.getVesselBundle('t').tanks.fuel;
+  assert.strictEqual(book.find((t) => t.id === 'a').capacity, 555, 'the other tank keeps what device A saved');
+  assert.strictEqual(book.find((t) => t.id === 'b').fuelGrade, 'mgo', 'the grade is saved');
+  fs.rmSync(dir, { recursive: true, force: true });
+}
 console.log('tank grade / double interpolation: ok');
