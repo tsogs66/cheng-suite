@@ -55,6 +55,9 @@ const pages = (pdf) => (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || 
       const html = await page.evaluate(() => window.__html);
       if (!html) { console.log(label.padEnd(34), 'NO PRINT DOCUMENT'); fails++; return 0; }
       await printer.setContent(html, { waitUntil: 'load' }); await printer.waitForTimeout(500);
+      await printer.emulateMedia({ media: 'print' }); await printer.setViewportSize({ width: 794, height: 1123 });
+      const heights = await printer.evaluate(() => [...document.querySelectorAll('.fr-tc-page, .calib-print-page')].map((e) => Math.round(e.scrollHeight / 3.7795)));
+      console.log(label.padEnd(34), 'sheet content height (mm):', heights.join(', '), ' [A4 portrait 297, landscape 210]');
       const pdf = await printer.pdf({ preferCSSPageSize: true, printBackground: true });
       const n = pages(pdf);
       console.log(label.padEnd(34), 'PDF pages:', n);

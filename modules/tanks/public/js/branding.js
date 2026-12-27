@@ -213,6 +213,10 @@ const Branding = (() => {
     let css = readablePrintCss(collectStylesCss());
     if (!landscape) css = stripNamedLandscapePage(css);
     const fontsHref = fontStylesheetHref();
+    /* A vessel with many tanks: the tank rows are packed a little tighter (type size is kept) so the signature and the
+       footer stay on the same sheet instead of a second sheet with only a line on it. */
+    const denseRows = (String(bodyHtml || '').match(/class="fr-print-name"/g) || []).length > 24;
+    if (denseRows) bodyClass = ((bodyClass || '') + ' fr-dense-rows').trim();
     return `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title || APP_NAME}</title>
 <link rel="stylesheet" href="${fontsHref}">
 <style>
@@ -311,6 +315,13 @@ ${landscape ? '' : 'body:not(.printing-calib) .calib-print-page, body:not(.print
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'Inter', sans-serif; font-size: 7pt; color: #667085; padding-right: 8mm; } }
 @page numbered-landscape { size: A4 landscape; margin: 0 0 7mm 0;
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'Inter', sans-serif; font-size: 7pt; color: #667085; padding-right: 8mm; } }
+body.fr-dense-rows table.fr-tc-table th, body.fr-dense-rows table.fr-tc-table td { padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1 !important; }
+body.fr-dense-rows .fr-tc-block { margin-bottom: 1px !important; }
+/* Too many tanks for one landscape sheet: a tank table is never cut across two sheets; the next one starts the next sheet with the signature and footer. */
+body.fr-dense-rows.printing-landscape-report .fr-tc-block { break-inside: avoid; page-break-inside: avoid; }
+body.fr-dense-rows .fr-tc-block-head { padding-top: 1px !important; padding-bottom: 1px !important; }
+body.fr-dense-rows .fr-tc-signoff { margin-top: 2px !important; }
+body.fr-dense-rows .fr-tc-signoff .fr-print-sign-line { min-height: 4mm !important; padding-top: 2mm !important; }
 body.pr-multisheet .calib-print-page { page: numbered-portrait !important; }
 body.pr-multisheet.printing-calib .calib-print-page { page: numbered-landscape !important; }
 </style></head><body class="${bodyClass || ''}">${bodyHtml || ''}<script>(function(){try{if(document.querySelectorAll('.calib-print-page').length>1)document.body.classList.add('pr-multisheet');}catch(e){}})();<\/script></body></html>`;
