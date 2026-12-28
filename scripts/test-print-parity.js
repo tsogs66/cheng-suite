@@ -219,6 +219,9 @@ const card = read('modules/tanks/public/js/tank-sounding-card.js');
   assert.ok(card.includes('data-card-mark="' + corner + '"'), 'sounding card mark ' + corner);
 });
 assert.ok(voyage.includes('.pr-card-mark{') && card.includes('.pr-card-mark{'), 'corner marks are printed black squares');
+/* the sounding card carries no figures at all: only the tank names are filled in, on the printout and on the preview */
+assert.ok(!/sample/i.test(card), 'the sounding card has no sample values');
+assert.ok(card.includes('previewCard') && !card.includes('previewSample'), 'the preview shows the blank card');
 assert.ok(!read('modules/tanks/public/js/fuel-report.js').includes('<th>In use</th>'), 'annex print does not restore the In use column');
 assert.strictEqual(voyage, read('modules/voyage/www/index.html'), 'voyage print copies stay identical');
 

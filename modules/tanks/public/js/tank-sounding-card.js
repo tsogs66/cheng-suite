@@ -41,12 +41,11 @@ const TankSoundingCard = (() => {
   function buildHalfHtml(bundle, opts = {}) {
     const { name, company } = vesselMeta(bundle);
     const tanks = opts.tanks || fuelTanks(bundle);
-    const sample = !!opts.sample;
     const tankRows = tanks.length
       ? tanks.map((t, i) => {
-        const val = sample ? String(120 + i * 17) : '';
-        const temp = sample ? String(38 + (i % 5)) : '';
-        /* Neither box is ever pre-marked, on the blank or on the sample: the method used for each
+        const val = '';
+        const temp = '';
+        /* Neither box is ever pre-marked, on the card: the method used for each
            actual reading (ullage or innage) is the user's to tick on the paper. */
         const ullageChk = '';
         const depthChk = '';
@@ -63,13 +62,13 @@ const TankSoundingCard = (() => {
       }).join('')
       : `<tr><td class="pr-tsc-tank pr-tsc-empty" colspan="4">No fuel oil tanks in vessel database</td></tr>`;
 
-    const dateVal = sample ? esc(opts.sampleDate || '') : '';
-    const timeVal = sample ? esc(opts.sampleTime || '') : '';
-    const fwdVal = sample ? esc(opts.sampleFwd || '') : '';
-    const aftVal = sample ? esc(opts.sampleAft || '') : '';
-    const seaVal = sample ? esc(opts.sampleSea || '') : '';
-    const erVal = sample ? esc(opts.sampleEr || '') : '';
-    const byVal = sample ? esc(opts.sampleBy || '') : '';
+    const dateVal = '';
+    const timeVal = '';
+    const fwdVal = '';
+    const aftVal = '';
+    const seaVal = '';
+    const erVal = '';
+    const byVal = '';
 
     return `<div class="pr-tsc-inner" style="--tsc-rows:${Math.max(1, tanks.length || 1)}">
       <i class="pr-card-mark pr-card-tl" data-card-mark="tl" aria-hidden="true"></i><i class="pr-card-mark pr-card-tr" data-card-mark="tr" aria-hidden="true"></i>
@@ -623,20 +622,10 @@ html, body{
     return { close, element: pop };
   }
 
-  function previewSample(bundle) {
-    const tanks = fuelTanks(bundle);
-    const page = buildPageHtml(bundle, {
-      sample: true,
-      sampleDate: '09 Sep 2026',
-      sampleTime: '10:30',
-      sampleFwd: '8.45',
-      sampleAft: '9.10',
-      sampleSea: '28.5',
-      sampleEr: '36.0',
-      sampleBy: 'C/E',
-      tanks: tanks.length ? tanks : [{ name: 'NO.1 H.F.O. TANK (P)' }, { name: 'NO.1 H.F.O. TANK (S)' }],
-    });
-    const title = 'Tank Sounding Card — Sample';
+  /* The preview is the card exactly as it prints: every box empty, only the tank names filled in. */
+  function previewCard(bundle) {
+    const page = buildPageHtml(bundle);
+    const title = 'Tank Sounding Card';
     const html = buildPrintDocument(page, { title });
     return showPreview(html, title, {
       onPrint: () => {
@@ -654,7 +643,7 @@ html, body{
     </div>
     <div class="btn-row no-print">
       <button class="btn primary" type="button" id="btn-tsc-print">Print Blank Form (A4 Landscape ÷2)</button>
-      <button class="btn" type="button" id="btn-tsc-sample">Preview Sample</button>
+      <button class="btn" type="button" id="btn-tsc-preview">Preview Card</button>
     </div></div>
     <div class="form-panel">
       <div class="section-title" style="margin-top:0">Fuel oil tanks (${tanks.length})</div>
@@ -662,9 +651,9 @@ html, body{
       <p class="hint" id="tsc-tank-list"><strong>Tanks:</strong> ${names}</p>
     </div>`;
     const printBtn = document.getElementById('btn-tsc-print');
-    const sampleBtn = document.getElementById('btn-tsc-sample');
+    const previewBtn = document.getElementById('btn-tsc-preview');
     if (printBtn) printBtn.onclick = () => printBlank(bundle);
-    if (sampleBtn) sampleBtn.onclick = () => previewSample(bundle);
+    if (previewBtn) previewBtn.onclick = () => previewCard(bundle);
   }
 
   /** The printed card as a document plus the selector of one card, so the photo reader can measure every field. */
@@ -680,7 +669,7 @@ html, body{
     buildPageHtml,
     buildPrintDocument,
     printBlank,
-    previewSample,
+    previewCard,
     showPreview,
     renderPage,
   };
