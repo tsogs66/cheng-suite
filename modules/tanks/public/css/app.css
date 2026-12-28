@@ -2012,6 +2012,11 @@ tr.bp-row-done td.fr-calc, tr.bp-row-done th.fr-tank-name { opacity: .72; }
   table.fr-tc-table td.fr-print-label, table.fr-tc-table th.fr-print-label {
     text-align: center; vertical-align: middle;
   }
+  /* Many tanks with the cards under them: rows packed closer so the sheet still holds everything. */
+  .fr-tight table.fr-tc-table th, .fr-tight table.fr-tc-table td { padding-top: 0; padding-bottom: 0; line-height: 1.05; }
+  .fr-tight .fr-tc-block { margin-bottom: 2px; }
+  /* A sheet of tank tables with room to spare: rows made taller (the amount is set on the sheet). */
+  .fr-tc-stretch table.fr-tc-table tbody td { padding-top: var(--fr-row-pad, 1px); padding-bottom: var(--fr-row-pad, 1px); }
   table.fr-tc-table tbody tr:nth-child(even) td {
     background: #f7f8fb !important;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;

@@ -3361,10 +3361,7 @@ const BunkerReports = (() => {
 
     /* Same face as Tank Condition: masthead facts put Mean Draft under the
        draft pair, and HFO/VLSFO vs MO/MGO/LSMGO each get their own table. */
-    return `<section class="calib-print-page fr-tc-page">
-      ${UI.printMasthead(c, { title: 'TANK CONDITION AFTER BUNKERING' })}
-      ${c.sections.map((s) => UI.printConditionSection(s, c.options)).join('')}
-      <div class="fr-tc-cards">
+    const afterCards = `<div class="fr-tc-cards">
         <div class="fr-tc-card">
           <h4>ROB prior bunkering → received → present (MT)</h4>
           <table class="fr-tc-mini">
@@ -3374,12 +3371,12 @@ const BunkerReports = (() => {
           </table>
           <p class="calib-print-note">Added = present − ROB prior. HFO/VLSFO and MO/MGO/LSMGO totals stay separate.</p>
         </div>
-      </div>
-      <div class="fr-tc-signoff">
-        ${UI.printSignatureBlock(c.signature && c.signature.preparedBy, c.signature && c.signature.rank)}
-      </div>
-      ${UI.footer(`${c.vessel.name} · after bunkering · ${c.header.dateTime}`)}
-    </section>`;
+      </div>`;
+    return UI.printConditionSheets(c, {
+      mastheadOpts: { title: 'TANK CONDITION AFTER BUNKERING' },
+      after: afterCards,
+      footerLabel: `${c.vessel.name} · after bunkering · ${c.header.dateTime}`,
+    });
   }
 
   /* ============================================================= summary ==== */
@@ -3989,15 +3986,11 @@ const BunkerReports = (() => {
         ${UI.footer(title)}
       </section>`;
     }
-    return `<section class="calib-print-page fr-tc-page">
-      ${UI.printMasthead(computed, { title })}
-      ${computed.sections.map((s) => UI.printConditionSection(s, computed.options)).join('')}
-      <p class="calib-print-note">${esc(note || '')}</p>
-      <div class="fr-tc-signoff">
-        ${UI.printSignatureBlock(computed.signature && computed.signature.preparedBy, computed.signature && computed.signature.rank)}
-      </div>
-      ${UI.footer(`${computed.vessel && computed.vessel.name ? computed.vessel.name : ''} · ${title}`)}
-    </section>`;
+    return UI.printConditionSheets(computed, {
+      mastheadOpts: { title },
+      after: `<p class="calib-print-note">${esc(note || '')}</p>`,
+      footerLabel: `${computed.vessel && computed.vessel.name ? computed.vessel.name : ''} · ${title}`,
+    });
   }
 
   function cVessel(computed) {
