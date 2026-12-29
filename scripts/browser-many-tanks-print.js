@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
-/* A vessel with 30 fuel tanks: how many sheets do Tank Condition (Monitoring), After Bunkering and Tank Summary print on?
+/* A vessel with many fuel tanks: how many sheets do Tank Condition (Monitoring), After Bunkering and Tank Summary print on?
+   (up to 25 tanks: one portrait sheet; 26 to 40: the tank tables on one sheet with taller rows, the rest on a second; more: tank tables share sheets of up to 40 rows, then the rest)
    Seeds a 30-tank vessel, prints each report to PDF with the page's own print CSS and counts the sheets.
    Skips when Chrome or playwright-core is absent. Run: node scripts/browser-many-tanks-print.js [tankCount] */
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
