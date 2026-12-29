@@ -8,7 +8,7 @@ const root = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 let n = 0; const ok = (name, cond) => { n++; assert.ok(cond, name); console.log('  ok   ' + name); };
 const vm = read('modules/voyage/www/voyage_manager.html'), br = read('modules/tanks/public/js/branding.js'), orb = read('modules/voyage/www/eorb.js');
-ok('Voyage multi-sheet printouts number their sheets', /Page \$\{i \+ 1\} of \$\{pages\.length\}/.test(vm) && /\.pr-pageno\{/.test(vm));
+ok('Voyage multi-sheet printouts number their sheets', /\$\{pageLabel \|\| .Page.\} \$\{i \+ 1\} of \$\{pages\.length\}/.test(vm) && /\.pr-pageno\{/.test(vm));
 ok('a one-sheet Voyage printout is not numbered (it goes through the single-page path)', /if \(pages\.length === 1\) return printPortraitSinglePage/.test(vm));
 ok('Tank Chief numbers its multi-sheet printouts with the page margin box', /@bottom-right \{ content: "Page " counter\(page\) " of " counter\(pages\)/.test(br));
 ok('…only when there is more than one sheet', /querySelectorAll\('\.calib-print-page'\)\.length>1\)document\.body\.classList\.add\('pr-multisheet'\)/.test(br) && /body\.pr-multisheet \.calib-print-page \{ page: numbered-portrait/.test(br));
