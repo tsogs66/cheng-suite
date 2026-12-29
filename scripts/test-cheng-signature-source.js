@@ -99,7 +99,8 @@ check('the signature footer falls back to the vessel Chief Engineer',
 check('and the image is looked up by that name, so a reprint is honest',
   /function signatureFor\(name\)/.test(UI), true);
 check('tank condition prints through the same block',
-  /UI\.printSignatureBlock\(computed\.signature && computed\.signature\.preparedBy/.test(APP), true);
+  /printSignatureBlock\(sign, rank\)/.test(UI) && /const sign = \(c\.signature && c\.signature\.preparedBy\)/.test(UI)
+    && /UI\.printConditionSheets\(computed/.test(APP), true);
 check('AIO Vessel Setup overlays the Chief Engineer onto the tank bundle',
   /function overlayAioIdentity\(/.test(UI), true);
 check('print helpers read that overlay, not the raw tank folder',

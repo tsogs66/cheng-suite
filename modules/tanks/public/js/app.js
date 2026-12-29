@@ -1672,7 +1672,7 @@ function renderDashboard(main) {
     }
     try {
       Branding.beginPrintHold();
-      FuelReport.printHtml(pages, { landscape: true });
+      FuelReport.printHtml(pages);
     } catch (err) {
       Branding.endPrintHold();
       console.warn(err);
@@ -4879,14 +4879,10 @@ async function loadConversionTable() {
 function tankConditionPrintHtml(computed, title) {
   const UI = window.FuelReport;
   if (!UI || !computed) return '';
-  return `<section class="calib-print-page fr-tc-page">
-    ${UI.printMasthead(computed, { title: title || 'TANK CONDITION' })}
-    ${(computed.sections || []).map((s) => UI.printConditionSection(s, computed.options)).join('')}
-    <div class="fr-tc-signoff">
-      ${UI.printSignatureBlock(computed.signature && computed.signature.preparedBy, computed.signature && computed.signature.rank)}
-    </div>
-    ${UI.footer(`${(computed.vessel && computed.vessel.name) || ''} · ${title || 'tank condition'}`)}
-  </section>`;
+  return UI.printConditionSheets(computed, {
+    mastheadOpts: { title: title || 'TANK CONDITION' },
+    footerLabel: `${(computed.vessel && computed.vessel.name) || ''} · ${title || 'tank condition'}`,
+  });
 }
 
 function historyTableHtml(list, draftEntry, emptyMsg) {

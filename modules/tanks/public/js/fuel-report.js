@@ -866,6 +866,16 @@ const FuelReport = (() => {
     });
   }
 
+  /* A printed tank table holds at most this many tank rows to a sheet that also carries the cards, signature and
+     footer. With more tanks the rows carry on over further sheets and what follows the tank tables goes on a sheet of
+     its own. */
+  const MAX_TANK_ROWS = 25;        // tank rows on a sheet that also carries the cards, signature and footer
+  const MAX_TANK_ONLY_ROWS = 40;   // tank rows on a sheet that carries tank tables alone
+  const TIGHT_FROM_ROWS = 18;      // with the cards under the tables, rows are packed closer from this many tanks
+  const STRETCH_BUDGET_MM = 215;   // height a sheet leaves for the tank tables once the masthead and footer are in
+  const ROW_BASE_MM = 4.2;         // a tank row at the normal padding
+  const STRETCH_MAX_EXTRA_MM = 3;  // the most a row is made taller by
+
   const SECTION_SHORT = { fuel: 'HFO/VLSFO', do: 'MO/MGO/LSMGO' };
 
   /**
@@ -1625,6 +1635,83 @@ const FuelReport = (() => {
     </section>`;
   }
 
+  function printConditionChunk(section, options, chunk) {
+    /* Part of a section on one sheet (chunk: { rows, first, last }). The section is drawn with just those rows; the
+       heading says it is continued, and the totals, capacity line and notes are kept for the last part. */
+    let html = printConditionSection({ ...section, rows: chunk.rows,
+      title: section.title + (chunk.first ? '' : ' (continued)') }, options);
+    if (!chunk.last) {
+      html = html
+        .replace(/<tfoot>[\s\S]*?<\/tfoot>/, '')
+        .replace(/\s*<div class="fr-tc-capline">[\s\S]*?<\/div>/, '')
+        .replace(/\s*<p class="calib-print-note">[\s\S]*?<\/p>/g, '')
+        .replace(/<\/section>\s*$/, '<p class="calib-print-note">Continued on the next sheet.</p></section>');
+    }
+    return html;
+  }
+
+  /**
+   * The sheets of a tank-condition printout: masthead, the tank tables, then `after` (cards, notes), the signature and
+   * the footer. Up to MAX_TANK_ROWS tanks it is one sheet. With more, the tank tables have the sheet to themselves (taller
+   * rows) and everything that follows them moves to a sheet of its own.
+   * o: { mastheadOpts, after, footerLabel, signature }
+   */
+  function printConditionSheets(c, o) {
+    const opts = o || {};
+    const sections = c.sections || [];
+    const total = sections.reduce((a, sec) => a + sec.rows.length, 0);
+    const sign = (c.signature && c.signature.preparedBy) || '';
+    const rank = (c.signature && c.signature.rank) || '';
+    const label = opts.footerLabel || '';
+    const tail = `${opts.after || ''}<div class="fr-tc-signoff">${printSignatureBlock(sign, rank)}</div>${footer(label)}`;
+    if (total <= MAX_TANK_ROWS) {
+      /* One sheet. Past about twenty tanks the cards under the tables no longer fit at the normal row height, so the
+         rows are packed a little closer rather than the sheet overflowing. */
+      const tight = opts.after && total > TIGHT_FROM_ROWS ? ' fr-tight' : '';
+      return `<section class="calib-print-page fr-tc-page${tight}">
+      ${printMasthead(c, opts.mastheadOpts)}
+      ${sections.map((sec) => printConditionSection(sec, c.options)).join('')}
+      ${tail}
+    </section>`;
+    }
+    /* More than MAX_TANK_ROWS tanks: what follows the tank tables (cards, notes, signature) moves to a sheet of its own,
+       so the tank tables get the height of the whole sheet and their rows are taller. A vessel with so many tanks that
+       they do not fit one sheet shares them evenly over as many sheets as they need. */
+    const sheetsNeeded = Math.ceil(total / MAX_TANK_ONLY_ROWS);
+    const perSheet = Math.ceil(total / sheetsNeeded);
+    const flat = [];
+    sections.forEach((sec) => sec.rows.forEach((row) => flat.push({ sec, row })));
+    const pages = [];
+    for (let at = 0; at < flat.length; at += perSheet) {
+      const slice = flat.slice(at, at + perSheet);
+      const chunks = [];
+      slice.forEach(({ sec, row }) => {
+        let ch = chunks[chunks.length - 1];
+        if (!ch || ch.sec !== sec) { ch = { sec, rows: [], first: sec.rows[0] === row, last: false }; chunks.push(ch); }
+        ch.rows.push(row);
+        ch.last = sec.rows[sec.rows.length - 1] === row;
+      });
+      pages.push(chunks);
+    }
+    const sheets = pages.map((chunks, i) => {
+      const rowCount = chunks.reduce((a, ch) => a + ch.rows.length, 0);
+      /* Fewer rows on a sheet than it could take: the rows are made taller to use it. */
+      const budgetMm = STRETCH_BUDGET_MM - (i === 0 ? 0 : 28) - chunks.length * 16;
+      const extraMm = Math.max(0, Math.min(STRETCH_MAX_EXTRA_MM, budgetMm / Math.max(1, rowCount) - ROW_BASE_MM));
+      const pad = (extraMm / 2).toFixed(2);
+      return `<section class="calib-print-page fr-tc-page fr-tc-stretch" style="--fr-row-pad:${pad}mm">
+      ${printMasthead(c, i === 0 ? opts.mastheadOpts : { ...(opts.mastheadOpts || {}), showFacts: false })}
+      ${chunks.map((ch) => printConditionChunk(ch.sec, c.options, ch)).join('')}
+      ${footer(label)}
+    </section>`;
+    });
+    sheets.push(`<section class="calib-print-page fr-tc-page">
+      ${printMasthead(c, { ...(opts.mastheadOpts || {}), showFacts: false })}
+      ${tail}
+    </section>`);
+    return sheets.join('');
+  }
+
   function printConditionPage(c) {
     const grades = c.grades.filter((g) => g.tanks > 0 || g.logbookMT != null);
     /* A grade missing a density is short by that whole tank, and the difference
@@ -1667,10 +1754,7 @@ const FuelReport = (() => {
     const consVal = (list, id) => n((list.find((x) => x.id === id) || {}).value, 2, '—');
     const me = c.consumption || [];
 
-    return `<section class="calib-print-page fr-tc-page">
-      ${printMasthead(c)}
-      ${c.sections.map((s) => printConditionSection(s, c.options)).join('')}
-      <div class="fr-tc-cards">
+    const cards = `<div class="fr-tc-cards">
         <div class="fr-tc-card">
           <h4>Lube Oil Quantities</h4>
           <table class="fr-tc-mini">
@@ -1708,12 +1792,8 @@ const FuelReport = (() => {
             </tfoot>
           </table>
         </div>
-      </div>
-      <div class="fr-tc-signoff">
-        ${printSignatureBlock(c.signature.preparedBy, c.signature.rank)}
-      </div>
-      ${footer(`${c.vessel.name} · tank condition · ${c.header.dateTime}`)}
-    </section>`;
+      </div>`;
+    return printConditionSheets(c, { after: cards, footerLabel: `${c.vessel.name} · tank condition · ${c.header.dateTime}` });
   }
 
   function printAnnexPage(c) {
@@ -2260,6 +2340,8 @@ const FuelReport = (() => {
     CELL_FORMAT,
     printSectionTable,
     printConditionSection,
+    printConditionSheets,
+    MAX_TANK_ROWS,
     printMasthead,
     printConditionPage,
     snapshotDrift,
