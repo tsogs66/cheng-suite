@@ -23457,7 +23457,7 @@ function printSupplementaryReport(entry, isSea, report){
     report: { ...(entry.report || {}), ...(report || {}) }
   };
   const sheetHTML = buildVoyageNoonSheetHTML(entryForPrint);
-  printPortraitSinglePage(sheetHTML);
+  printPortraitPages(splitNoonSheetTwoPages(sheetHTML));
 }
 
 /* ---- Fuel in use: which storage tank each grade is drawn from ----------------------
@@ -27265,6 +27265,30 @@ function buildVoyageNoonSheetHTML(entry){
   </div>`;
 }
 
+/** The log entry / noon sheet as two portrait pages, one sheet of paper each (not two on one sheet, not back to back).
+ *  Page 1: header, facts and the three columns of figures. Page 2: the same header, then the M/E cylinder readings, the
+ *  remaining-on-board table, remarks and the signature. The one-page sheet from buildVoyageNoonSheetHTML is cut up, so the two
+ *  stay in step with it. */
+function splitNoonSheetTwoPages(sheetHtml){
+  try{
+    const host = document.createElement('div');
+    host.innerHTML = sheetHtml;
+    const sheet = host.firstElementChild;
+    const body = sheet && sheet.querySelector('.pr-noon-body');
+    const header = sheet && sheet.querySelector('.pr-doc-header');
+    if (!sheet || !body || !header) return [sheetHtml];
+    const second = sheet.cloneNode(false);
+    second.appendChild(header.cloneNode(true));
+    const secondBody = body.cloneNode(false);
+    [...body.children].filter(c => c.classList.contains('pr-noon-full')).forEach(c => secondBody.appendChild(c));
+    second.appendChild(secondBody);
+    ['.pr-remarks', '.pr-sign'].forEach(sel => { const el = sheet.querySelector(sel); if (el) second.appendChild(el); });
+    return [sheet.outerHTML, second.outerHTML];
+  }catch(_e){
+    return [sheetHtml];
+  }
+}
+
 function printVoyageSummary(entryId){
   const baseEntry = state.entries.find(e=>e.id===entryId);
   if (!baseEntry || !getComputedRow(entryId)) return;
@@ -27274,7 +27298,7 @@ function printVoyageSummary(entryId){
     entry: e, sheetHtml: buildVoyageNoonSheetHTML(e)
   }));
   const noonOp = isNoonReportOp(entry.operation);
-  printPortraitSinglePage(sheetHtml);
+  printPortraitPages(splitNoonSheetTwoPages(sheetHtml));
   recordPrintHistory(noonOp ? 'noon-report' : 'voyage-summary', entry);
 }
 /* ---------------- Noon to Noon report ----------------

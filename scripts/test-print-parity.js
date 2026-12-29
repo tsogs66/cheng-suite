@@ -157,6 +157,9 @@ const INTENDED = [
   /* ROB sheets: Office and Ship copy on one portrait sheet (was one landscape sheet per copy) */
   ['  /* Both copies on one A4 sheet, crosswise, each filling its half. */\n  printTwoUpPortrait(sheetHtml);', '  /* Full A4 landscape per copy — transposed tank columns need the long edge. */\n  printLandscapeFullPages(sheetHtml);'],
   ['  printTwoUpPortrait(sheet);\n}', '  printLandscapeFullPages(sheet);\n}'],
+  /* The log entry / noon sheet prints as two portrait pages, one sheet of paper each */
+  ["  printPortraitPages(splitNoonSheetTwoPages(sheetHtml));\n  recordPrintHistory(noonOp ? 'noon-report' : 'voyage-summary', entry);", "  printPortraitSinglePage(sheetHtml);\n  recordPrintHistory(noonOp ? 'noon-report' : 'voyage-summary', entry);"],
+  ["  printPortraitPages(splitNoonSheetTwoPages(sheetHTML));", "  printPortraitSinglePage(sheetHTML);"],
   /* printHtml can print the sheet in A4 landscape (bunkering plan: the wide table, with target ullage and target innage) */
   ["function printHtml(html, opts) {\n    /* landscape: the sheet is A4 landscape (the capacity book's printing-calib mode), for a table that needs the width */\n    const landscape = !!(opts && opts.landscape);\n", "function printHtml(html) {\n"],
   ["          if (landscape) document.body.classList.add('printing-calib', 'printing-landscape-report');\n", ''],
@@ -183,7 +186,7 @@ const REDESIGNED = new Set(['buildFlowmeterRecordPrintDocument', 'buildFlowmeter
   /* ROB and Dep/Arr ROB: Office and Ship copy on one portrait sheet; sheet text raised to the reading size */
   'printRobSnapshot', 'printDepArrRobSheet', 'printDocumentCss']);
 /* print code added on purpose since v1 (print preview aside): the two-copies-on-one-sheet layout and the reading-size rule */
-const NEW_ON_PURPOSE = new Set(['buildPrintDocumentHtmlTwoUp', 'fitTwoUpRoot', 'printTwoUpPortrait', 'printReadableCss', 'printReadableDoc']);
+const NEW_ON_PURPOSE = new Set(['splitNoonSheetTwoPages', 'buildPrintDocumentHtmlTwoUp', 'fitTwoUpRoot', 'printTwoUpPortrait', 'printReadableCss', 'printReadableDoc']);
 /* the one change that is meant to show on both sides the same way: the page's own confirmation dialog */
 function INTENDED_BOTH(text) { return text.split('await askConfirm(').join('confirm('); }
 function intended(text) { return tempWords(INTENDED.reduce((t, [now, v1]) => t.split(now).join(v1), text)); }
