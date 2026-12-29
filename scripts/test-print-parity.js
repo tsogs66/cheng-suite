@@ -153,13 +153,15 @@ const INTENDED = [
   [".pr-tsc-dense .pr-tsc-table{ font-size:7pt; }\n.pr-tsc-dense .pr-tsc-table th{ font-size:6.4pt; padding:0.35mm 0.6mm; }\n.pr-tsc-dense .pr-tsc-table td{ padding:0.35mm 0.6mm; }\n.pr-tsc-dense .pr-tsc-method-cell{ font-size:7pt; padding:0.2mm 0.3mm !important; }\n.pr-tsc-dense .pr-tsc-box{ width:2.4mm; height:2.4mm; }", ".pr-tsc-dense .pr-tsc-table{ font-size:6.2pt; }\n.pr-tsc-dense .pr-tsc-table th{ font-size:5.8pt; padding:0.35mm 0.6mm; }\n.pr-tsc-dense .pr-tsc-table td{ padding:0.35mm 0.6mm; }"],
   /* long printouts carry "Page x of y" in the corner of every sheet */
   ["  position:relative !important;\n  ${pageBreak}\n}\n.pr-pageno{ position:absolute !important; right:8mm !important; bottom:2.5mm !important; font-size:7pt !important; letter-spacing:.04em !important; color:#667085 !important; }\n${lastPage}", "  ${pageBreak}\n}\n${lastPage}"],
-  ["pages.map((html, i) =>\n    `<div class=\"pr-page-portrait\"><div class=\"pr-page-portrait-inner\">${html}</div><div class=\"pr-pageno\">Page ${i + 1} of ${pages.length}</div></div>`)", "pages.map(html =>\n    `<div class=\"pr-page-portrait\"><div class=\"pr-page-portrait-inner\">${html}</div></div>`)"],
+  ["pages.map((html, i) =>\n    `<div class=\"pr-page-portrait\"><div class=\"pr-page-portrait-inner\">${html}</div><div class=\"pr-pageno\">${pageLabel || 'Page'} ${i + 1} of ${pages.length}</div></div>`)", "pages.map(html =>\n    `<div class=\"pr-page-portrait\"><div class=\"pr-page-portrait-inner\">${html}</div></div>`)"],
   /* ROB sheets: Office and Ship copy on one portrait sheet (was one landscape sheet per copy) */
   ['  /* Both copies on one A4 sheet, crosswise, each filling its half. */\n  printTwoUpPortrait(sheetHtml);', '  /* Full A4 landscape per copy — transposed tank columns need the long edge. */\n  printLandscapeFullPages(sheetHtml);'],
   ['  printTwoUpPortrait(sheet);\n}', '  printLandscapeFullPages(sheet);\n}'],
-  /* The log entry / noon sheet prints as two portrait pages, one sheet of paper each */
-  ["  printPortraitPages(splitNoonSheetTwoPages(sheetHtml));\n  recordPrintHistory(noonOp ? 'noon-report' : 'voyage-summary', entry);", "  printPortraitSinglePage(sheetHtml);\n  recordPrintHistory(noonOp ? 'noon-report' : 'voyage-summary', entry);"],
-  ["  printPortraitPages(splitNoonSheetTwoPages(sheetHTML));", "  printPortraitSinglePage(sheetHTML);"],
+  /* The page label can be "Copy" (the log entry report prints two copies) */
+  ["function printPortraitPages(sheetHtmlList, pageLabel){", "function printPortraitPages(sheetHtmlList){"],
+  /* The log entry / noon sheet prints as two copies, one sheet of paper each */
+  ["  printPortraitPages(Array(LOG_ENTRY_PRINT_COPIES).fill(sheetHtml), 'Copy');\n  recordPrintHistory(noonOp ? 'noon-report' : 'voyage-summary', entry);", "  printPortraitSinglePage(sheetHtml);\n  recordPrintHistory(noonOp ? 'noon-report' : 'voyage-summary', entry);"],
+  ["  printPortraitPages(Array(LOG_ENTRY_PRINT_COPIES).fill(sheetHTML), 'Copy');", "  printPortraitSinglePage(sheetHTML);"],
   /* printHtml can print the sheet in A4 landscape (bunkering plan: the wide table, with target ullage and target innage) */
   ["function printHtml(html, opts) {\n    /* landscape: the sheet is A4 landscape (the capacity book's printing-calib mode), for a table that needs the width */\n    const landscape = !!(opts && opts.landscape);\n", "function printHtml(html) {\n"],
   ["          if (landscape) document.body.classList.add('printing-calib', 'printing-landscape-report');\n", ''],
@@ -186,7 +188,7 @@ const REDESIGNED = new Set(['buildFlowmeterRecordPrintDocument', 'buildFlowmeter
   /* ROB and Dep/Arr ROB: Office and Ship copy on one portrait sheet; sheet text raised to the reading size */
   'printRobSnapshot', 'printDepArrRobSheet', 'printDocumentCss']);
 /* print code added on purpose since v1 (print preview aside): the two-copies-on-one-sheet layout and the reading-size rule */
-const NEW_ON_PURPOSE = new Set(['splitNoonSheetTwoPages', 'buildPrintDocumentHtmlTwoUp', 'fitTwoUpRoot', 'printTwoUpPortrait', 'printReadableCss', 'printReadableDoc']);
+const NEW_ON_PURPOSE = new Set(['buildPrintDocumentHtmlTwoUp', 'fitTwoUpRoot', 'printTwoUpPortrait', 'printReadableCss', 'printReadableDoc']);
 /* the one change that is meant to show on both sides the same way: the page's own confirmation dialog */
 function INTENDED_BOTH(text) { return text.split('await askConfirm(').join('confirm('); }
 function intended(text) { return tempWords(INTENDED.reduce((t, [now, v1]) => t.split(now).join(v1), text)); }

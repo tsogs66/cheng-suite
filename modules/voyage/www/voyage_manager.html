@@ -23097,12 +23097,12 @@ function printPortraitSinglePage(sheetHtml){
 }
 
 /** Portrait sheets, one A4 page each. A single sheet keeps the one-page printer. */
-function printPortraitPages(sheetHtmlList){
+function printPortraitPages(sheetHtmlList, pageLabel){
   const sheets = (Array.isArray(sheetHtmlList) ? sheetHtmlList : [sheetHtmlList]).filter(s => s != null);
   const pages = sheets.length ? sheets : [''];
   if (pages.length === 1) return printPortraitSinglePage(pages[0]);
   const bodyInner = pages.map((html, i) =>
-    `<div class="pr-page-portrait"><div class="pr-page-portrait-inner">${html}</div><div class="pr-pageno">Page ${i + 1} of ${pages.length}</div></div>`).join('');
+    `<div class="pr-page-portrait"><div class="pr-page-portrait-inner">${html}</div><div class="pr-pageno">${pageLabel || 'Page'} ${i + 1} of ${pages.length}</div></div>`).join('');
   const iframe = document.createElement('iframe');
   iframe.setAttribute('aria-hidden', 'true');
   /* A normal A4-sized box that is barely visible: a very tall or fully hidden frame can print nothing, and a long voyage makes dozens of pages. */
@@ -23457,7 +23457,7 @@ function printSupplementaryReport(entry, isSea, report){
     report: { ...(entry.report || {}), ...(report || {}) }
   };
   const sheetHTML = buildVoyageNoonSheetHTML(entryForPrint);
-  printPortraitPages(splitNoonSheetTwoPages(sheetHTML));
+  printPortraitPages(Array(LOG_ENTRY_PRINT_COPIES).fill(sheetHTML), 'Copy');
 }
 
 /* ---- Fuel in use: which storage tank each grade is drawn from ----------------------
@@ -27265,29 +27265,9 @@ function buildVoyageNoonSheetHTML(entry){
   </div>`;
 }
 
-/** The log entry / noon sheet as two portrait pages, one sheet of paper each (not two on one sheet, not back to back).
- *  Page 1: header, facts and the three columns of figures. Page 2: the same header, then the M/E cylinder readings, the
- *  remaining-on-board table, remarks and the signature. The one-page sheet from buildVoyageNoonSheetHTML is cut up, so the two
- *  stay in step with it. */
-function splitNoonSheetTwoPages(sheetHtml){
-  try{
-    const host = document.createElement('div');
-    host.innerHTML = sheetHtml;
-    const sheet = host.firstElementChild;
-    const body = sheet && sheet.querySelector('.pr-noon-body');
-    const header = sheet && sheet.querySelector('.pr-doc-header');
-    if (!sheet || !body || !header) return [sheetHtml];
-    const second = sheet.cloneNode(false);
-    second.appendChild(header.cloneNode(true));
-    const secondBody = body.cloneNode(false);
-    [...body.children].filter(c => c.classList.contains('pr-noon-full')).forEach(c => secondBody.appendChild(c));
-    second.appendChild(secondBody);
-    ['.pr-remarks', '.pr-sign'].forEach(sel => { const el = sheet.querySelector(sel); if (el) second.appendChild(el); });
-    return [sheet.outerHTML, second.outerHTML];
-  }catch(_e){
-    return [sheetHtml];
-  }
-}
+/** Number of copies the log entry / noon report prints by default: the same one-page sheet, each copy on its own sheet of paper
+ *  (not two on one sheet, not back to back). */
+const LOG_ENTRY_PRINT_COPIES = 2;
 
 function printVoyageSummary(entryId){
   const baseEntry = state.entries.find(e=>e.id===entryId);
@@ -27298,7 +27278,7 @@ function printVoyageSummary(entryId){
     entry: e, sheetHtml: buildVoyageNoonSheetHTML(e)
   }));
   const noonOp = isNoonReportOp(entry.operation);
-  printPortraitPages(splitNoonSheetTwoPages(sheetHtml));
+  printPortraitPages(Array(LOG_ENTRY_PRINT_COPIES).fill(sheetHtml), 'Copy');
   recordPrintHistory(noonOp ? 'noon-report' : 'voyage-summary', entry);
 }
 /* ---------------- Noon to Noon report ----------------
