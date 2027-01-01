@@ -108,4 +108,14 @@ assert.ok(planCss.includes('td.bp-plan-target') && /bp-plan-target[\s\S]{0,180}f
   'target ullage and innage print bold');
 assert.ok(/bp-plan-print th,[\s\S]{0,120}padding:\s*3\.5px/.test(planCss),
   'loading sequence rows are a little taller');
+assert.ok(/UI\.printHtml\(afterPrintPages\(recomputeAfter\(\)\)\)/.test(bunker),
+  'tank condition after bunkering prints without a landscape flag');
+assert.ok(/UI\.printHtml\(summaryPrintPages\(recomputeSummary\(\)\)\)/.test(bunker),
+  'bunker summary prints without a landscape flag');
+assert.ok(!/printHtml\(afterPrintPages\([^)]*\),\s*\{\s*landscape/.test(bunker)
+  && !/printHtml\(summaryPrintPages\([^)]*\),\s*\{\s*landscape/.test(bunker),
+  'after bunkering and bunker summary stay portrait');
+const fuel = read('modules/tanks/public/js/fuel-report.js');
+assert.ok(/printHtml\(buildPrintPages\(computed\)\)/.test(fuel),
+  'every tank condition report type prints without a landscape flag');
 console.log('tank print pages: ok');
