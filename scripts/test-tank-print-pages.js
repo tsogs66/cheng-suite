@@ -86,4 +86,8 @@ for (const n of [41, 60, 100]) {
 /* the tank summary is portrait now (it was the only tank report on a landscape sheet) */
 const app = read('modules/tanks/public/js/app.js');
 assert.ok(!/printHtml\(pages,\s*\{\s*landscape:\s*true\s*\}\)/.test(app.slice(app.indexOf('printTankSummary'), app.indexOf('printTankSummary') + 4000)), 'tank summary prints portrait');
+/* bunker plan and monitoring print A4 portrait, same as the other bunker and sounding sheets */
+const bunker = read('modules/tanks/public/js/bunkering-report.js');
+assert.ok(!/landscape:\s*true/.test(bunker) && !/landscape:\s*kind\s*===\s*'plans'/.test(bunker), 'bunker plan prints portrait');
+assert.ok(bunker.includes('bp-plan-print'), 'bunker plan print table is marked for the portrait sheet');
 console.log('tank print pages: ok');

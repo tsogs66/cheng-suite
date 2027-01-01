@@ -169,13 +169,14 @@ const INTENDED = [
   ["    const afterCards = `<div class=\"fr-tc-cards\">", "    return `<section class=\"calib-print-page fr-tc-page\">\n      ${UI.printMasthead(c, { title: 'TANK CONDITION AFTER BUNKERING' })}\n      ${c.sections.map((s) => UI.printConditionSection(s, c.options)).join('')}\n      <div class=\"fr-tc-cards\">"],
   ["      </div>`;\n    return UI.printConditionSheets(c, {\n      mastheadOpts: { title: 'TANK CONDITION AFTER BUNKERING' },\n      after: afterCards,\n      footerLabel: `${c.vessel.name} · after bunkering · ${c.header.dateTime}`,\n    });\n  }\n", "      </div>\n      <div class=\"fr-tc-signoff\">\n        ${UI.printSignatureBlock(c.signature && c.signature.preparedBy, c.signature && c.signature.rank)}\n      </div>\n      ${UI.footer(`${c.vessel.name} · after bunkering · ${c.header.dateTime}`)}\n    </section>`;\n  }\n"],
   ["    return UI.printConditionSheets(computed, {\n      mastheadOpts: { title },\n      after: `<p class=\"calib-print-note\">${esc(note || '')}</p>`,\n      footerLabel: `${computed.vessel && computed.vessel.name ? computed.vessel.name : ''} · ${title}`,\n    });\n", "    return `<section class=\"calib-print-page fr-tc-page\">\n      ${UI.printMasthead(computed, { title })}\n      ${computed.sections.map((s) => UI.printConditionSection(s, computed.options)).join('')}\n      <p class=\"calib-print-note\">${esc(note || '')}</p>\n      <div class=\"fr-tc-signoff\">\n        ${UI.printSignatureBlock(computed.signature && computed.signature.preparedBy, computed.signature && computed.signature.rank)}\n      </div>\n      ${UI.footer(`${computed.vessel && computed.vessel.name ? computed.vessel.name : ''} · ${title}`)}\n    </section>`;\n"],
-  /* printHtml can print the sheet in A4 landscape (bunkering plan: the wide table, with target ullage and target innage) */
+  /* printHtml can print the sheet in A4 landscape (the capacity book's printing-calib mode), for a table that needs the width */
   ["function printHtml(html, opts) {\n    /* landscape: the sheet is A4 landscape (the capacity book's printing-calib mode), for a table that needs the width */\n    const landscape = !!(opts && opts.landscape);\n", "function printHtml(html) {\n"],
   ["          if (landscape) document.body.classList.add('printing-calib', 'printing-landscape-report');\n", ''],
   ["document.body.classList.remove('printing-fuel-report', 'printing-calib', 'printing-landscape-report');", "document.body.classList.remove('printing-fuel-report');"],
-  /* Bunkering plan printout: landscape sheet with both Target ullage and Target innage (sounding), all lengths in cm */
-  ["UI.printHtml(planPrintPages(printPlans()), { landscape: true });", "UI.printHtml(planPrintPages(printPlans()));"],
-  ["UI.printHtml(pages, { landscape: kind === 'plans' });", "UI.printHtml(pages);"],
+  /* Bunkering plan printout: both Target ullage and Target innage (sounding), all lengths in cm. The sheet is A4 portrait. */
+  ["<table class=\"fr-print-table bp-plan-print\">", "<table class=\"fr-print-table\">"],
+  ["<section class=\"calib-print-page bp-plan-page\">", "<section class=\"calib-print-page\">"],
+  ["<section class=\"calib-print-page bp-print-combined bp-plan-page\">", "<section class=\"calib-print-page bp-print-combined\">"],
   ["      <td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td>\n", ''],
   ["<td>${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td><td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td><td>${n(r.planAddMT, 3)}</td>", "<td>${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td><td>${n(r.planAddMT, 3)}</td>"],
   ["<th>Start ullage cm</th>", "<th>Start ullage mm</th>"],
@@ -193,9 +194,12 @@ function tempWords(text) {
 }
 const REDESIGNED = new Set(['buildFlowmeterRecordPrintDocument', 'buildFlowmeterRecordSlipHtml', 'buildFlowmeterRecordPageHtml',
   /* ROB and Dep/Arr ROB: Office and Ship copy on one portrait sheet; sheet text raised to the reading size */
-  'printRobSnapshot', 'printDepArrRobSheet', 'printDocumentCss']);
+  'printRobSnapshot', 'printDepArrRobSheet', 'printDocumentCss',
+  /* Bunkering plan: A4 portrait, plan table then monitoring table so the figures stay readable */
+  'planPrintPagesSingle', 'planPrintPagesCombined', 'planPrintLineBlock']);
 /* print code added on purpose since v1 (print preview aside): the two-copies-on-one-sheet layout and the reading-size rule */
-const NEW_ON_PURPOSE = new Set(['printConditionChunk', 'printConditionSheets', 'buildPrintDocumentHtmlTwoUp', 'fitTwoUpRoot', 'printTwoUpPortrait', 'printReadableCss', 'printReadableDoc']);
+const NEW_ON_PURPOSE = new Set(['printConditionChunk', 'printConditionSheets', 'buildPrintDocumentHtmlTwoUp', 'fitTwoUpRoot', 'printTwoUpPortrait', 'printReadableCss', 'printReadableDoc',
+  'planPrintPlanRowsHtml', 'planPrintMonitorRowsHtml', 'planPrintSequenceTables']);
 /* the one change that is meant to show on both sides the same way: the page's own confirmation dialog */
 function INTENDED_BOTH(text) { return text.split('await askConfirm(').join('confirm('); }
 function intended(text) { return tempWords(INTENDED.reduce((t, [now, v1]) => t.split(now).join(v1), text)); }

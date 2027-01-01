@@ -1909,6 +1909,49 @@ tr.bp-row-done td.fr-calc, tr.bp-row-done th.fr-tank-name { opacity: .72; }
   }
   table.fr-print-calc { font-size: 6.5pt; }
 
+  /* Bunkering plan & monitoring: 17-column loading table on A4 portrait.
+     Figures stay on one line; only headings and tank names wrap. */
+  table.fr-print-table.bp-plan-print {
+    table-layout: fixed;
+    width: 100%;
+    font-size: 7pt;
+  }
+  table.fr-print-table.bp-plan-print th,
+  table.fr-print-table.bp-plan-print td {
+    padding: 1px 1px;
+    overflow: visible;
+  }
+  table.fr-print-table.bp-plan-print th {
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+    line-height: 1.15;
+  }
+  table.fr-print-table.bp-plan-print td {
+    white-space: nowrap;
+  }
+  table.fr-print-table.bp-plan-print th:first-child,
+  table.fr-print-table.bp-plan-print td.fr-print-name {
+    width: 22%;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  table.fr-print-table.bp-plan-monitor th:first-child,
+  table.fr-print-table.bp-plan-monitor td.fr-print-name {
+    width: 28%;
+  }
+  .bp-plan-page .fr-print-cols {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .bp-plan-page .fr-print-cols table.fr-print-table td {
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
   .fr-print-cols {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px;
   }

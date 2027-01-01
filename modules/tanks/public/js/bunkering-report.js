@@ -386,7 +386,7 @@ const BunkerReports = (() => {
         try {
           const { fresh, pages } = build(entry);
           if (!entry.isDraft && entry.id !== '__draft__') UI.warnIfDrifted(UI.snapshotDrift(entry, fresh));
-          UI.printHtml(pages, { landscape: kind === 'plans' });
+          UI.printHtml(pages);
         } catch (err) {
           console.warn(err);
           showToast('Could not rebuild that saved record for printing');
@@ -2256,7 +2256,7 @@ const BunkerReports = (() => {
       try {
         await saveChainPart('bunker-plan', 'bunkerPlan', fullPlan(true), { snapshot: true, deferServer: true });
         refreshPlanHistory();
-        UI.printHtml(planPrintPages(printPlans()), { landscape: true });
+        UI.printHtml(planPrintPages(printPlans()));
       } catch (err) {
         Branding.endPrintHold();
         throw err;
@@ -2278,7 +2278,7 @@ const BunkerReports = (() => {
     };
     // Print without saving: no snapshot filed, nothing written to the vessel.
     document.getElementById('bp-print-only').onclick = () =>
-      UI.printHtml(planPrintPages(printPlans()), { landscape: true });
+      UI.printHtml(planPrintPages(printPlans()));
     const bpMenu = document.getElementById('bp-menu');
     if (bpMenu) bpMenu.onclick = () => {
       /* Bunker-ops embed under ChEng AIO: leave the embed for AIO Home — do not
@@ -2642,30 +2642,10 @@ const BunkerReports = (() => {
   /* --------------------------------------------------------- plan print ---- */
 
   function planPrintPagesSingle(c) {
-    const rows = c.rows.filter((r) => r.tankId).map((r) => `<tr>
-      <td class="fr-print-name">${r.slot}. ${esc(r.name)}</td>
-      <td>${n(r.capacity100M3, 1)}</td>
-      <td>${n(r.capacity85M3, 2)}</td>
-      <td>${n(FRCore.mmToCm(r.startingUllageMM), 1)}</td>
-      <td>${n(r.startingRobM3, 3)}</td>
-      <td>${n(r.freeM3At85, 3)}</td>
-      <td>${n(r.targetVolumeM3, 3)}</td>
-      <td>${pct(r.targetVolumePercent)}</td>
-      <td>${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td>
-      <td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td>
-      <td>${n(r.planAddMT, 3)}</td>
-      <td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.currentSoundingMM), 1)}</td>
-      <td>${pct(r.currentVolumePercent)}</td>
-      <td>${n(r.currentVolumeM3, 3)}</td>
-      <td class="fr-print-weight">${n(r.quantityAddMT, 3)}</td>
-      <td>${esc((Core.TANK_STATES.find((s) => s.id === r.status) || {}).label || '')}</td>
-      <td>${esc(r.clock.elapsedLabel)}</td>
-    </tr>`).join('');
-
     const t = c.totals;
     const gradeLabel = (FRCore.FUEL_TYPES.find((f) => f.id === c.header.fuelType) || {}).label || '';
 
-    return `<section class="calib-print-page">
+    return `<section class="calib-print-page bp-plan-page">
       ${UI.masthead('BUNKERING PLAN & MONITORING', `${c.vessel.name} · ${c.header.port || ''}`)}
       ${UI.metaGrid([
         ['Vessel', c.vessel.name],
@@ -2682,25 +2662,7 @@ const BunkerReports = (() => {
         ...(c.header.afterDraftsSet ? [['Expected after bunkering (fwd / aft · trim)', `${n(c.header.afterDraftFwd, 2)} / ${n(c.header.afterDraftAft, 2)} m · ${n(c.header.afterTrim, 2)} m — target soundings worked at this trim`]] : []),
         ['Density @15 / (°C)', `${n(c.header.density15, 4, '—')} · ${n(c.header.tempC, 0)} °C`],
       ])}
-      <h3 class="fr-print-h3">Loading sequence</h3>
-      <table class="fr-print-table">
-        <thead><tr>
-          <th>Seq / tank</th><th>Cap 100% m³</th><th>Cap 85% m³</th><th>Start ullage cm</th>
-          <th>Start ROB m³</th><th>Free m³ @85%</th><th>Target vol m³</th><th>Target %</th>
-          <th>Target ullage cm</th><th>Target innage (sounding) cm</th><th>Plan add MT</th><th>Current ${soundLabelPrint(c.header.soundingEntry)} cm</th><th>Current %</th>
-          <th>Current m³</th><th>Quantity add MT</th><th>Valve</th><th>Time open</th>
-        </tr></thead>
-        <tbody>${rows || '<tr><td colspan="17">No tanks in the sequence</td></tr>'}</tbody>
-        <tfoot><tr>
-          <th>TOTAL</th>
-          <td>${n(t.capacity100M3, 1)}</td><td>${n(t.capacity85M3, 2)}</td><td></td>
-          <td>${n(t.startingRobM3, 3)}</td><td>${n(t.freeM3At85, 3)}</td>
-          <td>${n(t.targetVolumeM3, 3)}</td><td></td><td></td><td></td><td>${n(t.plannedAddMT, 3)}</td>
-          <td></td><td></td><td>${n(t.currentVolumeM3, 3)}</td>
-          <td class="fr-print-weight">${n(t.receivedMT, 3)}</td>
-          <td></td><td></td>
-        </tr></tfoot>
-      </table>
+      ${planPrintSequenceTables(c)}
       <div class="fr-print-cols">
         <div>
           <h3 class="fr-print-h3">Monitoring</h3>
@@ -2742,7 +2704,64 @@ const BunkerReports = (() => {
     ${planSequenceConditionPage(c)}`;
   }
 
-  /** The loading table rows of one line, as printed. */
+  /** Plan figures of one loading line, as printed on A4 portrait. */
+  function planPrintPlanRowsHtml(c) {
+    return c.rows.filter((r) => r.tankId).map((r) => `<tr>
+      <td class="fr-print-name">${r.slot}. ${esc(r.name)}</td>
+      <td>${n(r.capacity100M3, 1)}</td><td>${n(r.capacity85M3, 2)}</td>
+      <td>${n(FRCore.mmToCm(r.startingUllageMM), 1)}</td><td>${n(r.startingRobM3, 3)}</td>
+      <td>${n(r.freeM3At85, 3)}</td><td>${n(r.targetVolumeM3, 3)}</td><td>${pct(r.targetVolumePercent)}</td>
+      <td>${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td><td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td>
+      <td>${n(r.planAddMT, 3)}</td>
+    </tr>`).join('');
+  }
+
+  /** Live monitoring figures of one loading line, as printed on A4 portrait. */
+  function planPrintMonitorRowsHtml(c) {
+    return c.rows.filter((r) => r.tankId).map((r) => `<tr>
+      <td class="fr-print-name">${r.slot}. ${esc(r.name)}</td>
+      <td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.currentSoundingMM), 1)}</td><td>${pct(r.currentVolumePercent)}</td>
+      <td>${n(r.currentVolumeM3, 3)}</td><td class="fr-print-weight">${n(r.quantityAddMT, 3)}</td>
+      <td>${esc((Core.TANK_STATES.find((st) => st.id === r.status) || {}).label || '')}</td>
+      <td>${esc(r.clock.elapsedLabel)}</td>
+    </tr>`).join('');
+  }
+
+  /** Two portrait tables: the plan, then the live monitoring readings. */
+  function planPrintSequenceTables(c) {
+    const t = c.totals;
+    return `<h3 class="fr-print-h3">Loading sequence — plan</h3>
+      <table class="fr-print-table bp-plan-print">
+        <thead><tr>
+          <th>Seq / tank</th><th>Cap 100% m³</th><th>Cap 85% m³</th><th>Start ullage cm</th>
+          <th>Start ROB m³</th><th>Free m³ @85%</th><th>Target vol m³</th><th>Target %</th>
+          <th>Target ullage cm</th><th>Target innage (sounding) cm</th><th>Plan add MT</th>
+        </tr></thead>
+        <tbody>${planPrintPlanRowsHtml(c) || '<tr><td colspan="11">No tanks in the sequence</td></tr>'}</tbody>
+        <tfoot><tr>
+          <th>TOTAL</th>
+          <td>${n(t.capacity100M3, 1)}</td><td>${n(t.capacity85M3, 2)}</td><td></td>
+          <td>${n(t.startingRobM3, 3)}</td><td>${n(t.freeM3At85, 3)}</td>
+          <td>${n(t.targetVolumeM3, 3)}</td><td></td><td></td><td></td><td>${n(t.plannedAddMT, 3)}</td>
+        </tr></tfoot>
+      </table>
+      <h3 class="fr-print-h3">Loading sequence — monitoring</h3>
+      <table class="fr-print-table bp-plan-print bp-plan-monitor">
+        <thead><tr>
+          <th>Seq / tank</th><th>Current ${soundLabelPrint(c.header.soundingEntry)} cm</th><th>Current %</th>
+          <th>Current m³</th><th>Quantity add MT</th><th>Valve</th><th>Time open</th>
+        </tr></thead>
+        <tbody>${planPrintMonitorRowsHtml(c) || '<tr><td colspan="7">No tanks in the sequence</td></tr>'}</tbody>
+        <tfoot><tr>
+          <th>TOTAL</th>
+          <td></td><td></td><td>${n(t.currentVolumeM3, 3)}</td>
+          <td class="fr-print-weight">${n(t.receivedMT, 3)}</td>
+          <td></td><td></td>
+        </tr></tfoot>
+      </table>`;
+  }
+
+  /** The loading table rows of one line, as printed. Kept for callers that still read one combined row. */
   function planPrintRowsHtml(c) {
     return c.rows.filter((r) => r.tankId).map((r) => `<tr>
       <td class="fr-print-name">${r.slot}. ${esc(r.name)}</td>
@@ -2759,7 +2778,6 @@ const BunkerReports = (() => {
 
   /** One fuel line of the combined sheet: its particulars, then its loading sequence. */
   function planPrintLineBlock(c, which) {
-    const t = c.totals;
     const grade = (FRCore.FUEL_TYPES.find((f) => f.id === c.header.fuelType) || {}).label || '';
     const title = which === 'A' ? 'Line 1 — residual (first hose)' : 'Line 2 — distillate (second hose)';
     return `<h3 class="fr-print-h3">${esc(title)}: ${esc(grade)}${c.header.fuelGrade ? ` · ${esc(c.header.fuelGrade)}` : ''}</h3>
@@ -2771,23 +2789,7 @@ const BunkerReports = (() => {
         ['Received', `${n(c.monitoring.receivedMT, 3)} MT`],
         ['Pumping time', c.monitoring.clock.elapsedLabel],
       ])}
-      <table class="fr-print-table">
-        <thead><tr>
-          <th>Seq / tank</th><th>Cap 100% m³</th><th>Cap 85% m³</th><th>Start ullage cm</th>
-          <th>Start ROB m³</th><th>Free m³ @85%</th><th>Target vol m³</th><th>Target %</th>
-          <th>Target ullage cm</th><th>Target innage (sounding) cm</th><th>Plan add MT</th><th>Current ${soundLabelPrint(c.header.soundingEntry)} cm</th><th>Current %</th>
-          <th>Current m³</th><th>Quantity add MT</th><th>Valve</th><th>Time open</th>
-        </tr></thead>
-        <tbody>${planPrintRowsHtml(c) || '<tr><td colspan="17">No tanks in the sequence</td></tr>'}</tbody>
-        <tfoot><tr>
-          <th>TOTAL</th>
-          <td>${n(t.capacity100M3, 1)}</td><td>${n(t.capacity85M3, 2)}</td><td></td>
-          <td>${n(t.startingRobM3, 3)}</td><td>${n(t.freeM3At85, 3)}</td>
-          <td>${n(t.targetVolumeM3, 3)}</td><td></td><td></td><td></td><td>${n(t.plannedAddMT, 3)}</td>
-          <td></td><td></td><td>${n(t.currentVolumeM3, 3)}</td>
-          <td class="fr-print-weight">${n(t.receivedMT, 3)}</td><td></td><td></td>
-        </tr></tfoot>
-      </table>`;
+      ${planPrintSequenceTables(c)}`;
   }
 
   /** One sheet for a delivery taken through two hoses: both lines, then the whole delivery. */
@@ -2795,7 +2797,7 @@ const BunkerReports = (() => {
     const { a, b, combined: cb } = plans;
     const warn = cb.warnings.length
       ? `<p class="calib-print-note">${cb.warnings.map((w) => esc(w.text)).join(' ')}</p>` : '';
-    return `<section class="calib-print-page bp-print-combined">
+    return `<section class="calib-print-page bp-print-combined bp-plan-page">
       ${UI.masthead('BUNKERING PLAN & MONITORING — TWO LINES', `${a.vessel.name} · ${a.header.port || ''}`)}
       ${UI.metaGrid([
         ['Vessel', a.vessel.name],
