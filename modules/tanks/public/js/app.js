@@ -2134,6 +2134,141 @@ function gradeOptionsHtml(tank) {
   return list.map(([id, label]) => `<option value="${id}" ${now === id ? 'selected' : ''}>${label}</option>`).join('');
 }
 
+function categorySoundingReadingValue(tank, reading) {
+  if (!reading || reading.reading == null || reading.reading === '') return '';
+  const direct = typeof usesDirectM3Input === 'function' && usesDirectM3Input(tank);
+  if (direct || reading.gaugeType === 'volume') return String(reading.reading);
+  return String(tableUnitsToCm(Number(reading.reading), tank));
+}
+
+function categorySoundingMethod(tank, reading) {
+  const raw = (reading && reading.entryMethod) || tank.soundingMethod || 'sounding';
+  return /dip|innage|sound|depth/i.test(String(raw)) ? 'dip' : 'ullage';
+}
+
+/**
+ * Sounding sheet for lube oil, miscellaneous and fresh water.
+ *
+ * Daily Soundings covers fuel oil only. These groups used to be sounded from
+ * the same kind of sheet — every tank in the round, reading, temperature and
+ * density on one page — and that sheet is what this rebuilds.
+ */
+function buildCategorySoundingSheet(catId, tanks) {
+  const c = CATS.find((x) => x.id === catId);
+  const voy = STATE.bundle.voyage || {};
+  const draftFwd = Number(voy.draftFwd);
+  const draftAft = Number(voy.draftAft);
+  const defaultTrim = Number.isFinite(draftFwd) && Number.isFinite(draftAft)
+    ? (draftFwd - draftAft)
+    : (voy.trim ?? 0);
+  const defaultHeel = voy.heel ?? 0;
+  const panel = document.createElement('div');
+  panel.className = 'form-panel cat-sounding-sheet no-print';
+  panel.dataset.catSounding = catId;
+  const rows = tanks.map((tank) => {
+    const reading = getReading(tank.id) || {};
+    const direct = typeof usesDirectM3Input === 'function' && usesDirectM3Input(tank);
+    const method = categorySoundingMethod(tank, reading);
+    const unit = direct ? 'm³' : 'cm';
+    const vol = reading.result && reading.result.volumeObserved;
+    const wt = reading.result && reading.result.weightMT;
+    return `<tr data-sound-tank="${escapeHtml(tank.id)}">
+      <th class="fr-tank-name"><button type="button" class="btn ghost small cat-sound-open" data-open-tank="${escapeHtml(tank.id)}">${escapeHtml(tank.name || 'Tank')}</button></th>
+      <td><input type="number" step="any" data-sound-field="reading" value="${escapeHtml(categorySoundingReadingValue(tank, reading))}" aria-label="${escapeHtml(tank.name)} sounding ${unit}"></td>
+      <td>${direct
+        ? '<span class="hint">m³</span>'
+        : `<select data-sound-field="method" aria-label="${escapeHtml(tank.name)} method">
+            <option value="dip" ${method === 'dip' ? 'selected' : ''}>Innage</option>
+            <option value="ullage" ${method === 'ullage' ? 'selected' : ''}>Ullage</option>
+          </select>`}</td>
+      <td><input type="number" step="any" class="fr-narrow" data-sound-field="tempC" value="${reading.tempC != null && reading.tempC !== '' ? escapeHtml(String(reading.tempC)) : '15'}" aria-label="${escapeHtml(tank.name)} temperature"></td>
+      <td><input type="number" step="any" class="fr-wide" data-sound-field="density15" value="${reading.density15 != null && reading.density15 !== '' ? escapeHtml(String(reading.density15)) : ''}" aria-label="${escapeHtml(tank.name)} density"></td>
+      <td class="fr-calc" data-sound-vol>${vol != null ? fmt(vol, 2) : '–'}</td>
+      <td class="fr-calc" data-sound-wt>${wt != null ? fmt(wt, 2) : '–'}</td>
+    </tr>`;
+  }).join('');
+  panel.innerHTML = `
+    <div class="section-title" style="margin-top:0">${escapeHtml(c.label)} sounding sheet</div>
+    <p class="hint" style="margin-top:0">Enter the sounding or ullage for every ${escapeHtml(c.label.toLowerCase())} tank, then save the sheet. Trim ${fmt(defaultTrim, 2)} m and heel ${fmt(defaultHeel, 2)}° come from the voyage. Open a tank name for trim, list and the calibration table.</p>
+    <div class="scroll-x">
+      <table class="fr-sheet cat-sounding-table">
+        <thead><tr>
+          <th>Tank</th><th>Sounding (cm / m³)</th><th>Method</th><th>(°C)</th><th>Density</th><th>Vol m³</th><th>MT</th>
+        </tr></thead>
+        <tbody>${rows || '<tr><td colspan="7" class="empty-state">No tanks in this group</td></tr>'}</tbody>
+      </table>
+    </div>
+    <div class="btn-row" style="margin-top:10px">
+      <button type="button" class="btn primary" id="btn-save-cat-sounding">Save soundings</button>
+    </div>`;
+
+  const saveSheet = async ({ quiet = false } = {}) => {
+    const jobs = [];
+    panel.querySelectorAll('tr[data-sound-tank]').forEach((tr) => {
+      const tank = findTank(tr.dataset.soundTank);
+      if (!tank) return;
+      const readingEl = tr.querySelector('[data-sound-field="reading"]');
+      const raw = readingEl ? readingEl.value : '';
+      if (raw === '' || raw == null) return;
+      jobs.push({ tank, tr, raw });
+    });
+    if (!jobs.length) {
+      if (!quiet) showToast('Enter a sounding first');
+      return;
+    }
+    for (const job of jobs) {
+      await saveCategorySoundingRow(job.tank, job.tr, defaultTrim, defaultHeel);
+    }
+    if (!quiet) showToast(`${c.label} soundings saved`);
+    render();
+  };
+
+  panel.querySelector('#btn-save-cat-sounding').onclick = () => saveSheet();
+  panel.querySelectorAll('[data-open-tank]').forEach((btn) => {
+    btn.onclick = () => navigate(catId, btn.dataset.openTank);
+  });
+  let dirty = false;
+  panel.addEventListener('input', () => { dirty = true; });
+  panel.addEventListener('change', () => { dirty = true; });
+  window.flushOpenTankReading = async () => {
+    if (!dirty) return;
+    await saveSheet({ quiet: true });
+    dirty = false;
+  };
+  return panel;
+}
+
+async function saveCategorySoundingRow(tank, tr, defaultTrim, defaultHeel) {
+  const direct = typeof usesDirectM3Input === 'function' && usesDirectM3Input(tank);
+  let reading = parseFloat(tr.querySelector('[data-sound-field="reading"]').value);
+  if (Number.isNaN(reading)) return;
+  const methodEl = tr.querySelector('[data-sound-field="method"]');
+  const tempEl = tr.querySelector('[data-sound-field="tempC"]');
+  const densEl = tr.querySelector('[data-sound-field="density15"]');
+  const existing = getReading(tank.id) || {};
+  if (!direct) reading = cmToTableUnits(reading, tank);
+  const inputs = {
+    reading,
+    trim: direct ? 0 : (existing.trim != null ? existing.trim : defaultTrim),
+    list: direct ? 0 : (existing.list != null ? existing.list : defaultHeel),
+    tempC: parseFloat(tempEl && tempEl.value) || 15,
+    density15: densEl && densEl.value !== '' ? parseFloat(densEl.value) : null,
+    gaugeType: direct ? 'volume' : 'meter',
+    entryMethod: direct
+      ? (tank.soundingMethod || 'sounding')
+      : (methodEl ? methodEl.value : categorySoundingMethod(tank, existing)),
+  };
+  try {
+    const resp = await Api.calculate(STATE.activeVesselId, { tankId: tank.id, inputs, save: true });
+    STATE.bundle.readings[tank.id] = resp.reading;
+    await OfflineDB.idbSet('vessel:' + STATE.activeVesselId, STATE.bundle);
+  } catch {
+    const result = computeTank(tank, inputs);
+    STATE.bundle.readings[tank.id] = { ...inputs, result, savedAt: new Date().toISOString() };
+    await persistPart('readings', STATE.bundle.readings);
+  }
+}
+
 function renderCategory(main, catId) {
   if (catId === 'fuel') rememberMonitoringRows(monitoringFuelComputed());
   else dashboardFuelRows = null;
@@ -2149,6 +2284,13 @@ function renderCategory(main, catId) {
       <button class="btn small${reordering ? ' primary' : ''}" id="btn-reorder">${reordering ? 'Done' : 'Reorder'}</button>
       ${ordered && !reordering ? '<button class="btn small ghost" id="btn-reorder-clear">Reset order</button>' : ''}
     </div></div>`;
+
+  /* Fuel oil is sounded on Daily Soundings. Lube, misc and fresh water have
+     their own sounding sheet on the group page, so the chief can enter every
+     tank in that round without opening each tank one by one. */
+  if (!reordering && catId !== 'fuel') {
+    main.appendChild(buildCategorySoundingSheet(catId, tanks));
+  }
 
   const sections = categorySections(catId, tanks);
   for (const sec of sections) {
@@ -4885,6 +5027,159 @@ function tankConditionPrintHtml(computed, title) {
   });
 }
 
+/** Tank groups on the Tank Voyage Report, in the same order as the on-screen sheet. */
+function voyageReportPrintGroups() {
+  const Core = window.FuelReportCore;
+  const fuelSectionOf = (tank) => {
+    if (Core && Core.sectionForTank) return Core.sectionForTank(tank);
+    const g = String(tank.fuelGrade || tank.fuelRole || '').toLowerCase();
+    return (g === 'mdo' || g === 'mgo' || g === 'lsmgo') ? 'do' : 'fuel';
+  };
+  const fuelSectionLabel = (key) => {
+    const sec = Core && Core.SECTIONS && Core.SECTIONS.find((s) => s.id === key);
+    return (sec && (sec.title || sec.shortLabel)) || (key === 'do' ? 'MO / MGO / LSMGO' : 'HFO / VLSFO');
+  };
+  const groups = [];
+  for (const c of CATS) {
+    const tanks = TankOrder.sorted(STATE.bundle.tanks[c.id] || []);
+    if (!tanks.length) continue;
+    if (c.id === 'fuel') {
+      const residual = tanks.filter((t) => fuelSectionOf(t) === 'fuel');
+      const distillate = tanks.filter((t) => fuelSectionOf(t) === 'do');
+      if (residual.length) groups.push({ id: 'fuel', title: fuelSectionLabel('fuel'), tanks: residual });
+      if (distillate.length) groups.push({ id: 'do', title: fuelSectionLabel('do'), tanks: distillate });
+      continue;
+    }
+    groups.push({ id: c.id, title: c.label, tanks });
+  }
+  return groups;
+}
+
+function voyageReportTankRowHtml(tank) {
+  const r = getReading(tank.id);
+  const reading = r && r.reading != null && r.reading !== ''
+    ? fmt(Number(r.reading), r.gaugeType === 'volume' ? 2 : 1)
+    : '–';
+  return `<tr>
+    <td class="fr-print-name">${escapeHtml(tank.name || 'Tank')}</td>
+    <td>${fmt(tank.capacity, 1)}</td>
+    <td>${reading}</td>
+    <td>${r && r.tempC != null && r.tempC !== '' ? fmt(r.tempC, 1) : '–'}</td>
+    <td>${r && r.density15 != null ? fmt(r.density15, 4) : '–'}</td>
+    <td>${r && r.result && r.result.volumeObserved != null ? fmt(r.result.volumeObserved, 2) : '–'}</td>
+    <td>${r && r.result && r.result.weightMT != null ? fmt(r.result.weightMT, 2) : '–'}</td>
+  </tr>`;
+}
+
+function voyageReportGroupTableHtml(group) {
+  let sVol = 0, sWt = 0, unknown = 0, withReading = 0;
+  const rows = group.tanks.map((tank) => {
+    const r = getReading(tank.id);
+    if (r && r.result) {
+      withReading += 1;
+      sVol += r.result.volumeObserved || 0;
+      if (r.result.weightMT == null) unknown += 1;
+      else sWt += r.result.weightMT;
+    }
+    return voyageReportTankRowHtml(tank);
+  }).join('');
+  return {
+    html: `<h3 class="fr-print-h3">${escapeHtml(group.title)}</h3>
+      <table class="fr-print-table">
+        <thead><tr>
+          <th class="fr-print-name">Tank</th><th>Cap m³</th><th>Reading</th><th>(°C)</th><th>Dens</th><th>Vol m³</th><th>MT</th>
+        </tr></thead>
+        <tbody>${rows}
+          <tr><td class="fr-print-name" colspan="5"><b>Subtotal${unknown ? ` (${withReading - unknown} of ${group.tanks.length} tanks)` : ''}</b></td>
+            <td><b>${fmt(sVol, 2)}</b></td><td><b>${fmt(sWt, 2)}</b></td></tr>
+        </tbody>
+      </table>`,
+    sVol, sWt, unknown, tanks: group.tanks.length,
+  };
+}
+
+/**
+ * Full Tank Voyage Report printout: every tank group, including lube oil,
+ * miscellaneous and fresh water. Tank Condition / Monitoring stays fuel-only;
+ * this sheet is the all-tanks voyage report.
+ */
+function voyageAllTanksPrintHtml(voyage, computed) {
+  const UI = window.FuelReport;
+  const groups = voyageReportPrintGroups();
+  const built = groups.map(voyageReportGroupTableHtml);
+  const totalTanks = groups.reduce((n, g) => n + g.tanks.length, 0);
+  const gVol = built.reduce((n, g) => n + g.sVol, 0);
+  const gWt = built.reduce((n, g) => n + g.sWt, 0);
+  const vessel = (computed && computed.vessel) || (STATE.bundle && STATE.bundle.vessel) || {};
+  const sign = (computed && computed.signature && computed.signature.preparedBy) || '';
+  const rank = (computed && computed.signature && computed.signature.rank) || 'Chief Engineer';
+  const mast = UI && computed
+    ? UI.printMasthead(computed, { title: 'VOYAGE REPORT' })
+    : `<header class="fr-tc-masthead"><h1>VOYAGE REPORT</h1><div>${escapeHtml(vessel.name || '')}</div></header>`;
+  const signoff = UI
+    ? `<div class="fr-tc-signoff">${UI.printSignatureBlock(sign, rank)}</div>`
+    : '';
+  const foot = UI
+    ? UI.footer(`${vessel.name || ''} · voyage report · all tanks`)
+    : '';
+  const totals = `<div class="section-title">All categories: ${fmt(gVol, 2)} m³ · ${fmt(gWt, 2)} MT</div>`;
+  const maxRows = 22;
+
+  if (totalTanks <= maxRows) {
+    return `<section class="calib-print-page fr-tc-page voyage-all-tanks-page">
+      ${mast}
+      ${built.map((g) => g.html).join('')}
+      ${totals}
+      ${signoff}
+      ${foot}
+    </section>`;
+  }
+
+  /* More than 22 tanks: the tables take the sheets to themselves, 22 tanks to a
+     portrait sheet, and the totals, signature and footer follow on the last sheet. */
+  const flat = [];
+  groups.forEach((group) => {
+    group.tanks.forEach((tank, ti) => flat.push({ group, tank, first: ti === 0, last: ti === group.tanks.length - 1 }));
+  });
+  const perSheet = maxRows;
+  const sheets = [];
+  for (let at = 0; at < flat.length; at += perSheet) {
+    const slice = flat.slice(at, at + perSheet);
+    const chunks = [];
+    slice.forEach((item) => {
+      let ch = chunks[chunks.length - 1];
+      if (!ch || ch.group !== item.group) {
+        ch = { group: item.group, tanks: [], first: item.first, last: false };
+        chunks.push(ch);
+      }
+      ch.tanks.push(item.tank);
+      ch.last = item.last;
+    });
+    const body = chunks.map((ch) => {
+      const part = voyageReportGroupTableHtml({ ...ch.group, tanks: ch.tanks, title: ch.group.title + (ch.first ? '' : ' (continued)') });
+      const table = ch.last ? part.html : part.html.replace(/<tr><td class="fr-print-name" colspan="5">[\s\S]*?<\/tr>/, '');
+      return table;
+    }).join('');
+    const lastTankSheet = at + perSheet >= flat.length;
+    const roomForClose = lastTankSheet && slice.length <= 18;
+    sheets.push(`<section class="calib-print-page fr-tc-page voyage-all-tanks-page">
+      ${at === 0 ? mast : (UI && computed ? UI.printMasthead(computed, { title: 'VOYAGE REPORT', showFacts: false }) : mast)}
+      ${body}
+      ${roomForClose ? `${totals}${signoff}` : ''}
+      ${foot}
+    </section>`);
+    if (lastTankSheet && !roomForClose) {
+      sheets.push(`<section class="calib-print-page fr-tc-page voyage-all-tanks-page">
+        ${UI && computed ? UI.printMasthead(computed, { title: 'VOYAGE REPORT', showFacts: false }) : mast}
+        ${totals}
+        ${signoff}
+        ${foot}
+      </section>`);
+    }
+  }
+  return sheets.join('');
+}
+
 function historyTableHtml(list, draftEntry, emptyMsg) {
   const latest = (list || []).find((s) => s && !s.isDraft && s.id !== '__draft__');
   const hideDraft = draftEntry && latest && latest.form && sameSavedForm(latest.form, draftEntry.form);
@@ -4999,7 +5294,7 @@ function renderReport(main) {
 
   wrap.innerHTML = `
     <div class="page-head no-print"><div><h1>Voyage Report</h1>
-      <div class="desc">Tank Condition face — fits one A4. Drafts stay below for edit and reprint.</div></div>
+      <div class="desc">All tank groups — fuel oil, lube oil, miscellaneous and fresh water. Drafts stay below for edit and reprint.</div></div>
       <div class="btn-row">
         <button class="btn primary" id="btn-print-voy">Print &amp; Save</button>
         <button class="btn" id="btn-save-voy">Save only</button>
@@ -5033,7 +5328,7 @@ function renderReport(main) {
       ${sections}
       ${fuelTotalLines}
       <div class="section-title">All categories: ${fmt(gVol, 2)} m³ · ${fmt(gWt, 2)} MT</div>
-      <div class="hint">Print uses the Tank Condition layout (HFO/VLSFO and MO/MGO/LSMGO separate) so the sheet fits one A4.${gUnknown
+      <div class="hint">Print is the full voyage report: every tank group, including lube oil, miscellaneous and fresh water, on A4 portrait.${gUnknown
         ? ` ${gUnknown} tank${gUnknown === 1 ? ' without a density is' : 's without a density are'} outside the MT figure.` : ''} Vessel stamp and chief signature appear on the printout from Vessel Setup.</div>
     </div>
 
@@ -5059,7 +5354,7 @@ function renderReport(main) {
     await loadConversionTable();
     const form = voyageFuelForm(voyage);
     const computed = Core.computeFuelReport(identityBundle(STATE.bundle), form, STATE.conversionTable);
-    const pages = tankConditionPrintHtml(computed, 'VOYAGE REPORT');
+    const pages = voyageAllTanksPrintHtml(voyage, computed);
     if (saveSnapshot) {
       const entry = {
         id: `voy_${Date.now().toString(36)}`,

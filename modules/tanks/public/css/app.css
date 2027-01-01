@@ -1246,6 +1246,16 @@ table.fr-sheet td.fr-check input { width: 16px; min-width: 16px; }
 table.fr-sheet td.fr-calc {
   background: var(--bg-panel); color: var(--text); font-weight: 600;
 }
+.voyage-all-tanks-page { padding-bottom: 14mm; }
+.voyage-all-tanks-page .fr-print-h3 { margin: 6px 0 2px; font-size: 9pt; }
+.voyage-all-tanks-page table.fr-print-table { font-size: 7pt; margin-bottom: 2px; }
+.voyage-all-tanks-page table.fr-print-table th,
+.voyage-all-tanks-page table.fr-print-table td { padding: 1px 3px; }
+.cat-sounding-sheet { margin-bottom: 14px; }
+.cat-sounding-sheet .cat-sound-open {
+  padding: 0; min-height: 0; font-weight: 600; text-align: left;
+}
+table.cat-sounding-table th.fr-tank-name { min-width: 140px; }
 table.fr-sheet tr.fr-warn td.fr-calc { color: var(--warn); }
 table.fr-sheet tfoot th, table.fr-sheet tfoot td {
   background: var(--bg-panel-2); font-weight: 700; border-top: 2px solid var(--border);
