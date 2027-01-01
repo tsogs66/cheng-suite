@@ -146,7 +146,9 @@ console.log('ok — MGO / LSMGO default to distillate, HFO stays residual, a mov
   const brand = fs.readFileSync(path.join(__dirname, '../public/js/branding.js'), 'utf8');
   assert.ok(appJs.includes('familyTotalsFromComputed(monitoringComputed)'), 'overview uses monitoring sheet totals');
   assert.ok(appJs.includes('rememberMonitoringRows(monitoringComputed)'), 'overview paints monitoring rows');
-  assert.ok(brand.includes('function printJobIsLandscape'), 'portrait unless the capacity book');
+  assert.ok(brand.includes('function printJobIsLandscape'), 'portrait unless the capacity book or bunkering plan');
+  assert.ok(brand.includes("@page { size: A4 ${landscape ? 'landscape' : 'portrait'}; margin: 0; }"),
+    'a landscape print job asks for A4 landscape');
   assert.ok(brand.includes('function stripNamedLandscapePage'), 'portrait html drops the landscape page');
   assert.ok(brand.includes("landscape ? '@page landscape-sheet { size: A4 landscape; margin: 0; }' : ''"),
     'landscape page is emitted only for a landscape job');

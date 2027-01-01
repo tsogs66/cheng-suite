@@ -86,16 +86,19 @@ for (const n of [41, 60, 100]) {
 /* the tank summary is portrait now (it was the only tank report on a landscape sheet) */
 const app = read('modules/tanks/public/js/app.js');
 assert.ok(!/printHtml\(pages,\s*\{\s*landscape:\s*true\s*\}\)/.test(app.slice(app.indexOf('printTankSummary'), app.indexOf('printTankSummary') + 4000)), 'tank summary prints portrait');
-/* bunker plan and monitoring print A4 portrait, same as the other bunker and sounding sheets */
+/* bunker plan and monitoring print A4 landscape, on two sheets */
 const bunker = read('modules/tanks/public/js/bunkering-report.js');
-assert.ok(!/landscape:\s*true/.test(bunker) && !/landscape:\s*kind\s*===\s*'plans'/.test(bunker), 'bunker plan prints portrait');
-assert.ok(bunker.includes('bp-plan-print'), 'bunker plan print table is marked for the portrait sheet');
-assert.ok(bunker.includes('SEQUENCE TANKS — BEFORE &amp; AFTER BUNKERING'),
-  'sequence tanks print as a section title');
-assert.ok(!/planSequenceConditionPage[\s\S]{0,1800}UI\.masthead\('SEQUENCE TANKS/.test(bunker),
-  'sequence tanks do not repeat the report header');
-assert.ok(!/planPrintPagesSingle[\s\S]{0,2200}UI\.footer\(/.test(bunker),
-  'bunker plan print leaves the running page footer as the only footer');
-assert.ok(bunker.includes('bp-plan-close') && /planPrintClose[\s\S]{0,400}Tank change vs BDN/.test(bunker),
-  'signature stays with the tank-change section');
+assert.ok(/UI\.printHtml\(planPrintPages\(printPlans\(\)\), \{ landscape: true \}\)/.test(bunker), 'bunker plan prints landscape');
+assert.ok(bunker.includes('bp-plan-print'), 'bunker plan print table is marked for the landscape sheet');
+assert.ok(bunker.includes("UI.masthead('SEQUENCE TANKS — BEFORE & AFTER BUNKERING'"),
+  'sequence tanks keep their own sheet header');
+assert.ok(bunker.includes('before & after bunkering') && !bunker.includes('before &amp; after bunkering'),
+  'sequence-tanks footer is not double-escaped');
+assert.ok((bunker.match(/calib-print-page bp-plan-page/g) || []).length >= 2,
+  'plan sheet and sequence-tank sheet are separate pages');
+assert.ok((bunker.match(/UI\.printSignatureBlock\(\)/g) || []).length >= 2,
+  'each bunker plan sheet keeps its own signature');
+const brand = read('modules/tanks/public/js/branding.js');
+assert.ok(brand.includes("@page { size: A4 ${landscape ? 'landscape' : 'portrait'}; margin: 0; }"),
+  'a landscape print job asks for A4 landscape');
 console.log('tank print pages: ok');

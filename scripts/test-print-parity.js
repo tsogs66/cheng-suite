@@ -173,7 +173,9 @@ const INTENDED = [
   ["function printHtml(html, opts) {\n    /* landscape: the sheet is A4 landscape (the capacity book's printing-calib mode), for a table that needs the width */\n    const landscape = !!(opts && opts.landscape);\n", "function printHtml(html) {\n"],
   ["          if (landscape) document.body.classList.add('printing-calib', 'printing-landscape-report');\n", ''],
   ["document.body.classList.remove('printing-fuel-report', 'printing-calib', 'printing-landscape-report');", "document.body.classList.remove('printing-fuel-report');"],
-  /* Bunkering plan printout: both Target ullage and Target innage (sounding), all lengths in cm. The sheet is A4 portrait. */
+  /* Bunkering plan printout: A4 landscape, two sheets, wide loading table. */
+  ["UI.printHtml(planPrintPages(printPlans()), { landscape: true });", "UI.printHtml(planPrintPages(printPlans()));"],
+  ["UI.printHtml(pages, { landscape: kind === 'plans' });", "UI.printHtml(pages);"],
   ["<table class=\"fr-print-table bp-plan-print\">", "<table class=\"fr-print-table\">"],
   ["<section class=\"calib-print-page bp-plan-page\">", "<section class=\"calib-print-page\">"],
   ["<section class=\"calib-print-page bp-print-combined bp-plan-page\">", "<section class=\"calib-print-page bp-print-combined\">"],
@@ -195,12 +197,12 @@ function tempWords(text) {
 const REDESIGNED = new Set(['buildFlowmeterRecordPrintDocument', 'buildFlowmeterRecordSlipHtml', 'buildFlowmeterRecordPageHtml',
   /* ROB and Dep/Arr ROB: Office and Ship copy on one portrait sheet; sheet text raised to the reading size */
   'printRobSnapshot', 'printDepArrRobSheet', 'printDocumentCss',
-  /* Bunkering plan: A4 portrait, plan table then monitoring table so the figures stay readable */
+  /* Bunkering plan: A4 landscape, plan sheet then sequence-tank sheet */
   'planPrintPagesSingle', 'planPrintPagesCombined', 'planPrintLineBlock', 'planPrintPages', 'planSequenceConditionPage']);
 
 /* print code added on purpose since v1 (print preview aside): the two-copies-on-one-sheet layout and the reading-size rule */
 const NEW_ON_PURPOSE = new Set(['printConditionChunk', 'printConditionSheets', 'buildPrintDocumentHtmlTwoUp', 'fitTwoUpRoot', 'printTwoUpPortrait', 'printReadableCss', 'printReadableDoc',
-  'planPrintPlanRowsHtml', 'planPrintMonitorRowsHtml', 'planPrintSequenceTables', 'planPrintClose']);
+  'planPrintWideTable']);
 /* the one change that is meant to show on both sides the same way: the page's own confirmation dialog */
 function INTENDED_BOTH(text) { return text.split('await askConfirm(').join('confirm('); }
 function intended(text) { return tempWords(INTENDED.reduce((t, [now, v1]) => t.split(now).join(v1), text)); }

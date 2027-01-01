@@ -1909,7 +1909,7 @@ tr.bp-row-done td.fr-calc, tr.bp-row-done th.fr-tank-name { opacity: .72; }
   }
   table.fr-print-calc { font-size: 6.5pt; }
 
-  /* Bunkering plan & monitoring: 17-column loading table on A4 portrait.
+  /* Bunkering plan & monitoring: 17-column loading table on A4 landscape.
      Figures stay on one line; only headings and tank names wrap. */
   table.fr-print-table.bp-plan-print {
     table-layout: fixed;
@@ -1932,20 +1932,16 @@ tr.bp-row-done td.fr-calc, tr.bp-row-done th.fr-tank-name { opacity: .72; }
   }
   table.fr-print-table.bp-plan-print th:first-child,
   table.fr-print-table.bp-plan-print td.fr-print-name {
-    width: 22%;
+    width: 13%;
     text-align: left;
     white-space: normal;
     overflow-wrap: break-word;
     word-break: normal;
   }
-  table.fr-print-table.bp-plan-monitor th:first-child,
-  table.fr-print-table.bp-plan-monitor td.fr-print-name {
-    width: 28%;
-  }
   .bp-plan-page .fr-print-cols {
-    grid-template-columns: 1fr 1fr;
-    gap: 3px 8px;
-    margin-top: 3px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px 10px;
+    margin-top: 4px;
   }
   .bp-plan-page .fr-print-h3 { margin: 4px 0 2px; font-size: 9pt; }
   .bp-plan-page table.fr-print-table { margin-bottom: 2px; }
@@ -1981,8 +1977,7 @@ tr.bp-row-done td.fr-calc, tr.bp-row-done th.fr-tank-name { opacity: .72; }
     height: 32mm !important;
   }
   .bp-plan-page .fr-print-signrow.has-stamp { min-height: 32mm !important; }
-  /* The running credit is the page footer. The in-body Printed line is left off this sheet. */
-  .bp-plan-page .calib-print-footer { display: none !important; }
+  .bp-plan-page .calib-print-footer { margin-top: 4px; }
   .bp-plan-page .fr-print-cols table.fr-print-table td {
     white-space: normal;
     overflow-wrap: break-word;
