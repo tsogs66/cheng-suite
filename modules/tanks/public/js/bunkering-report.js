@@ -2737,7 +2737,7 @@ const BunkerReports = (() => {
       <td>${n(r.capacity100M3, 1)}</td><td>${n(r.capacity85M3, 2)}</td>
       <td>${n(FRCore.mmToCm(r.startingUllageMM), 1)}</td><td>${n(r.startingRobM3, 3)}</td>
       <td>${n(r.freeM3At85, 3)}</td><td>${n(r.targetVolumeM3, 3)}</td><td>${pct(r.targetVolumePercent)}</td>
-      <td>${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td><td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td><td>${n(r.planAddMT, 3)}</td>
+      <td class="bp-plan-target">${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td><td class="bp-plan-target">${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td><td>${n(r.planAddMT, 3)}</td>
       <td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.currentSoundingMM), 1)}</td><td>${pct(r.currentVolumePercent)}</td>
       <td>${n(r.currentVolumeM3, 3)}</td><td class="fr-print-weight">${n(r.quantityAddMT, 3)}</td>
       <td>${esc((Core.TANK_STATES.find((st) => st.id === r.status) || {}).label || '')}</td>

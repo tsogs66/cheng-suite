@@ -180,7 +180,7 @@ const INTENDED = [
   ["<section class=\"calib-print-page bp-plan-page\">", "<section class=\"calib-print-page\">"],
   ["<section class=\"calib-print-page bp-print-combined bp-plan-page\">", "<section class=\"calib-print-page bp-print-combined\">"],
   ["      <td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td>\n", ''],
-  ["<td>${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td><td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td><td>${n(r.planAddMT, 3)}</td>", "<td>${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td><td>${n(r.planAddMT, 3)}</td>"],
+  ["<td class=\"bp-plan-target\">${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td><td class=\"bp-plan-target\">${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td><td>${n(r.planAddMT, 3)}</td>", "<td>${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td><td>${n(r.planAddMT, 3)}</td>"],
   ["<th>Start ullage cm</th>", "<th>Start ullage mm</th>"],
   ["<th>Target ullage cm</th><th>Target innage (sounding) cm</th><th>Plan add MT</th><th>Current ${soundLabelPrint(c.header.soundingEntry)} cm</th>", "<th>Target ullage</th><th>Plan add MT</th><th>Current ${soundLabelPrint(c.header.soundingEntry)} mm</th>"],
   ['<td colspan="17">No tanks in the sequence', '<td colspan="16">No tanks in the sequence'],

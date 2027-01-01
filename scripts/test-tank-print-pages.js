@@ -101,4 +101,11 @@ assert.ok((bunker.match(/UI\.printSignatureBlock\(\)/g) || []).length >= 2,
 const brand = read('modules/tanks/public/js/branding.js');
 assert.ok(brand.includes("@page { size: A4 ${landscape ? 'landscape' : 'portrait'}; margin: 0; }"),
   'a landscape print job asks for A4 landscape');
+assert.ok(bunker.includes('class="bp-plan-target"'),
+  'target ullage and innage cells are marked to stand out');
+const planCss = read('modules/tanks/public/css/app.css');
+assert.ok(planCss.includes('td.bp-plan-target') && /bp-plan-target[\s\S]{0,180}font-weight:\s*700/.test(planCss),
+  'target ullage and innage print bold');
+assert.ok(/bp-plan-print th,[\s\S]{0,120}padding:\s*3\.5px/.test(planCss),
+  'loading sequence rows are a little taller');
 console.log('tank print pages: ok');
