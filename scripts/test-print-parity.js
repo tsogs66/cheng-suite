@@ -196,7 +196,7 @@ const REDESIGNED = new Set(['buildFlowmeterRecordPrintDocument', 'buildFlowmeter
   /* ROB and Dep/Arr ROB: Office and Ship copy on one portrait sheet; sheet text raised to the reading size */
   'printRobSnapshot', 'printDepArrRobSheet', 'printDocumentCss',
   /* Bunkering plan: A4 portrait, plan table then monitoring table so the figures stay readable */
-  'planPrintPagesSingle', 'planPrintPagesCombined', 'planPrintLineBlock']);
+  'planPrintPagesSingle', 'planPrintPagesCombined', 'planPrintLineBlock', 'planPrintPages', 'planSequenceConditionPage']);
 /* print code added on purpose since v1 (print preview aside): the two-copies-on-one-sheet layout and the reading-size rule */
 const NEW_ON_PURPOSE = new Set(['printConditionChunk', 'printConditionSheets', 'buildPrintDocumentHtmlTwoUp', 'fitTwoUpRoot', 'printTwoUpPortrait', 'printReadableCss', 'printReadableDoc',
   'planPrintPlanRowsHtml', 'planPrintMonitorRowsHtml', 'planPrintSequenceTables']);

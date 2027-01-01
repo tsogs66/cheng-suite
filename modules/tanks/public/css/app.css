@@ -1946,6 +1946,15 @@ tr.bp-row-done td.fr-calc, tr.bp-row-done th.fr-tank-name { opacity: .72; }
     grid-template-columns: 1fr;
     gap: 6px;
   }
+  .bp-plan-sequence { margin-top: 8px; }
+  .bp-plan-page .bp-seq-title {
+    background: #1b2a44 !important; color: #fff !important;
+    padding: 3px 8px; margin: 8px 0 4px;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .bp-plan-page .fr-tc-signoff { page-break-inside: avoid; break-inside: avoid; margin-top: 10mm; }
+  /* The running credit is the page footer. The in-body Printed line is left off this sheet. */
+  .bp-plan-page .calib-print-footer { display: none !important; }
   .bp-plan-page .fr-print-cols table.fr-print-table td {
     white-space: normal;
     overflow-wrap: break-word;

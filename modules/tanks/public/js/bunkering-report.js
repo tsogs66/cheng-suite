@@ -2698,10 +2698,9 @@ const BunkerReports = (() => {
           </tbody></table>
         </div>
       </div>
-      ${UI.printSignatureBlock()}
-      ${UI.footer(`${c.vessel.name} · bunkering plan · ${c.header.date || ''}`)}
-    </section>
-    ${planSequenceConditionPage(c)}`;
+      ${planSequenceConditionPage(c)}
+      <div class="fr-tc-signoff">${UI.printSignatureBlock()}</div>
+    </section>`;
   }
 
   /** Plan figures of one loading line, as printed on A4 portrait. */
@@ -2823,10 +2822,9 @@ const BunkerReports = (() => {
           <td class="fr-print-name">Time remaining</td><td>${esc(cb.timeRemainingLabel)}</td></tr>
       </tbody></table>
       ${warn}
-      ${UI.printSignatureBlock()}
-      ${UI.footer(`${a.vessel.name} · bunkering plan, two lines · ${a.header.date || ''}`)}
-    </section>
-    ${planSequenceConditionPage(a, b)}`;
+      ${planSequenceConditionPage(a, b)}
+      <div class="fr-tc-signoff">${UI.printSignatureBlock()}</div>
+    </section>`;
   }
 
   /** A single computed plan (older callers) or the two-line result of computeBunkerPlans. */
@@ -2837,9 +2835,8 @@ const BunkerReports = (() => {
   }
 
   /**
-   * One print page: before + after condition for sequence tanks only, with a
-   * single stamp / signature. Full-vessel sheets stay on Monitoring / After
-   * Bunkering. Plan print is therefore two pages total.
+   * Sequence-tank condition as a section of the bunkering plan printout.
+   * The plan sheet already carries the header, signature and page footer.
    */
   function planSequenceConditionPage(c, c2) {
     const tankIds = Core.sequenceTankIds(c.form || view.plan).concat(
@@ -2868,8 +2865,8 @@ const BunkerReports = (() => {
           : 'No tanks in the bunkering sequence.')}</p>`;
     }
 
-    return `<section class="calib-print-page">
-      ${UI.masthead('SEQUENCE TANKS — BEFORE & AFTER BUNKERING', `${c.vessel.name} · ${c.header.date || ''}`)}
+    return `<div class="bp-plan-sequence">
+      <h3 class="fr-print-h3 bp-seq-title">SEQUENCE TANKS — BEFORE &amp; AFTER BUNKERING</h3>
       <p class="calib-print-note">Tanks in the bunkering sequence only (tank-basis received). Full vessel
         soundings remain on Monitoring and the After Bunkering report.</p>
       <h3 class="fr-print-h3">Before bunkering</h3>
@@ -2878,9 +2875,7 @@ const BunkerReports = (() => {
       ${afterBody}
       ${planChangePrintTable(c, c2 ? 'Tank change vs BDN — residual line' : null)}
       ${c2 ? planChangePrintTable(c2, 'Tank change vs BDN — distillate line') : ''}
-      ${UI.printSignatureBlock()}
-      ${UI.footer(`${c.vessel.name} · sequence tanks · before & after bunkering`)}
-    </section>`;
+    </div>`;
   }
 
   /** Totals under the after table: previous / calculated / received vs BDN. */
