@@ -43,6 +43,9 @@ check('Reports Fuel Only button', HTML.includes('id="btnPrintFlowmeterRecordFuel
 check('Show Sample button', HTML.includes('id="btnPreviewFlowmeterRecordSample"'));
 check('fuel mode excludes cyl/rc/fw', /mode !== 'fuel'[\s\S]{0,200}Cylinder Oil[\s\S]{0,120}Rev\. Counter[\s\S]{0,120}FW Generator/.test(HTML));
 check('dual layout uses Inlet/Outlet headers', HTML.includes('<th>Inlet</th><th>Outlet</th>'));
+check('flowmeter first column is narrower than the reading columns', HTML.includes('.pr-fm-col-meter{ width:40%; }') && HTML.includes('.pr-fm-col-read{ width:60%; }'));
+check('dual flowmeter remaining columns share the rest equally', HTML.includes('.pr-fm-table-io .pr-fm-col-meter{ width:28%; }') && HTML.includes('.pr-fm-table-io .pr-fm-col-read{ width:36%; }'));
+check('flowmeter table uses a colgroup so header and body share the widths', HTML.includes('<col class="pr-fm-col-meter">') && HTML.includes('<col class="pr-fm-col-read">'));
 check('reads arrangement from vessel setup select', HTML.includes("getElementById('s_flowArr')"));
 check('DUAL_ME / DUAL_BOTH mark M/E dual', /DUAL_ME[\s\S]{0,80}DUAL_BOTH[\s\S]{0,40}meDual/.test(HTML));
 check('DUAL_GE / DUAL_BOTH mark G/E dual', /DUAL_GE[\s\S]{0,80}DUAL_BOTH[\s\S]{0,40}geDual/.test(HTML));

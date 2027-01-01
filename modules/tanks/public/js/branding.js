@@ -176,19 +176,20 @@ const Branding = (() => {
     return chunks.join('\n');
   }
 
-  /** Capacity book sets printing-calib. Every other sheet is portrait. */
+  /** Capacity book and the bunkering plan set printing-calib. Every other sheet is portrait. */
   function printJobIsLandscape(bodyClass) {
     return /\bprinting-calib\b/.test(String(bodyClass || ''));
   }
 
   /**
-   * Android PrintManager and the AIO print bridge treat any
-   * "size: A4 landscape" in the document as a landscape job. Named landscape
-   * pages therefore have to stay out of portrait sheets (tank summary,
-   * tank condition, bunker plan).
+   * Android PrintManager used to treat any "size: A4 landscape" in the
+   * document as a landscape job. Named landscape pages therefore have to stay
+   * out of portrait sheets (tank summary, tank condition).
    */
   function stripNamedLandscapePage(css) {
-    return String(css || '').replace(/@page\s+landscape-sheet\s*\{[^}]*\}/gi, '');
+    return String(css || '')
+      .replace(/@page\s+landscape-sheet\s*\{[^}]*\}/gi, '')
+      .replace(/@page\s+numbered-landscape\s*\{(?:[^{}]|\{[^}]*\})*\}/gi, '');
   }
 
   /**
@@ -220,7 +221,7 @@ ${css}
 /* Last so Android / AIO print cannot keep the night-theme canvas. @page
    margin must stay 0 — PrintManager paints the canvas into page margins,
    which became the thick black frame around Tank + Bunker Plan sheets. */
-@page { size: A4 portrait; margin: 0; }
+@page { size: A4 ${landscape ? 'landscape' : 'portrait'}; margin: 0; }
 ${landscape ? '@page landscape-sheet { size: A4 landscape; margin: 0; }' : ''}
 ${landscape ? '' : 'body:not(.printing-calib) .calib-print-page, body:not(.printing-calib) .fr-tc-page { page: auto; }'}
 :root, html, body {
@@ -305,22 +306,33 @@ ${landscape ? '' : 'body:not(.printing-calib) .calib-print-page, body:not(.print
   position: relative !important; top: -5.9mm !important;
   -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
 }
+/* Bunker plan: keep the stamp inside the signature row so a page break cannot clip it. */
+.bp-plan-page .fr-print-logo {
+  height: 32mm !important; align-self: center !important; overflow: visible !important;
+  margin-left: -6mm !important;
+}
+.bp-plan-page .fr-print-logo img {
+  top: 0 !important; height: 32mm !important;
+}
+.bp-plan-page .fr-print-signrow.has-stamp { min-height: 32mm !important; }
 /* A printout of several sheets (bunker summary, capacity book) numbers them: Page x of y at the foot of every sheet.
    One-sheet printouts keep their full height, so the numbering is switched on by the script below only when there is more than one sheet. */
 @page numbered-portrait { size: A4 portrait; margin: 0 0 7mm 0;
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'Inter', sans-serif; font-size: 7pt; color: #667085; padding-right: 8mm; } }
-@page numbered-landscape { size: A4 landscape; margin: 0 0 7mm 0;
-  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'Inter', sans-serif; font-size: 7pt; color: #667085; padding-right: 8mm; } }
+${landscape ? `@page numbered-landscape { size: A4 landscape; margin: 0 0 7mm 0;
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'Inter', sans-serif; font-size: 7pt; color: #667085; padding-right: 8mm; } }` : ''}
 body.pr-multisheet .calib-print-page { page: numbered-portrait !important; }
-body.pr-multisheet.printing-calib .calib-print-page { page: numbered-landscape !important; }
+${landscape ? 'body.pr-multisheet.printing-calib .calib-print-page { page: numbered-landscape !important; }' : ''}
 </style></head><body class="${bodyClass || ''}">${bodyHtml || ''}<script>(function(){try{if(document.querySelectorAll('.calib-print-page').length>1)document.body.classList.add('pr-multisheet');}catch(e){}})();<\/script></body></html>`;
   }
 
   function printViaHiddenIframe(html, title, finish) {
     const iframe = document.createElement('iframe');
     iframe.setAttribute('aria-hidden', 'true');
+    const landscape = /<body[^>]*\bprinting-calib\b/i.test(String(html || ''))
+      || /@page\s*\{\s*size\s*:\s*A4\s+landscape/i.test(String(html || ''));
     iframe.style.cssText =
-      'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;opacity:0;pointer-events:none;';
+      'position:fixed;left:-10000px;top:0;' + (landscape ? 'width:297mm;height:210mm' : 'width:210mm;height:297mm') + ';border:0;opacity:0;pointer-events:none;';
     document.body.appendChild(iframe);
     const doc = iframe.contentDocument;
     doc.open();

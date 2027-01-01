@@ -1909,6 +1909,102 @@ tr.bp-row-done td.fr-calc, tr.bp-row-done th.fr-tank-name { opacity: .72; }
   }
   table.fr-print-calc { font-size: 6.5pt; }
 
+  /* Bunkering plan & monitoring: 17-column loading table on A4 landscape.
+     Figures stay on one line; only headings and tank names wrap. */
+  table.fr-print-table.bp-plan-print {
+    table-layout: fixed;
+    width: 100%;
+    font-size: 7pt;
+  }
+  table.fr-print-table.bp-plan-print th,
+  table.fr-print-table.bp-plan-print td {
+    padding: 3.5px 2px;
+    overflow: visible;
+    line-height: 1.35;
+  }
+  /* Target ullage and innage are the figures the officer works to. Bold, a
+     touch larger, and a light fill that still reads in black and white. */
+  table.fr-print-table.bp-plan-print td.bp-plan-target {
+    font-weight: 700;
+    font-size: 8pt;
+    background: #e4eaf2 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  table.fr-print-table.bp-plan-print th {
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+    line-height: 1.15;
+  }
+  table.fr-print-table.bp-plan-print td {
+    white-space: nowrap;
+  }
+  table.fr-print-table.bp-plan-print th:first-child,
+  table.fr-print-table.bp-plan-print td.fr-print-name {
+    width: 13%;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+  .bp-plan-page .fr-print-cols {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px 10px;
+    margin-top: 4px;
+  }
+  .bp-plan-page .fr-print-h3 { margin: 4px 0 2px; font-size: 9pt; }
+  .bp-plan-page table.fr-print-table { margin-bottom: 2px; }
+  .bp-plan-page table.fr-print-table th,
+  .bp-plan-page table.fr-print-table td { padding: 1px 2px; }
+  /* Main data tables only: loading sequence, sequence-tank condition, tank change. */
+  .bp-plan-page table.bp-plan-print th,
+  .bp-plan-page table.bp-plan-print td,
+  .bp-plan-page .pr-section table.fr-print-table th,
+  .bp-plan-page .pr-section table.fr-print-table td,
+  .bp-plan-page table.bp-change-print th,
+  .bp-plan-page table.bp-change-print td {
+    padding-top: 3.5px;
+    padding-bottom: 3.5px;
+    line-height: 1.35;
+  }
+  .bp-plan-sequence { margin-top: 4px; }
+  .bp-plan-page .bp-seq-title {
+    background: #1b2a44 !important; color: #fff !important;
+    padding: 2px 8px; margin: 4px 0 2px;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  /* Stamp rises above the signature line. Keep the change table with it so
+     the stamp is never alone on a sheet and never clipped at the page edge. */
+  .bp-plan-close {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    padding-top: 3mm;
+  }
+  .bp-plan-page .fr-tc-signoff {
+    page-break-inside: avoid;
+    break-inside: avoid;
+    margin-top: 0;
+  }
+  /* Keep the stamp inside the signature row so it cannot clip at a page edge
+     or cover the tank-change table. */
+  .bp-plan-page .fr-print-logo {
+    height: 32mm !important;
+    align-self: center !important;
+    overflow: visible !important;
+  }
+  .bp-plan-page .fr-print-logo img {
+    top: 0 !important;
+    height: 32mm !important;
+  }
+  .bp-plan-page .fr-print-signrow.has-stamp { min-height: 32mm !important; }
+  .bp-plan-page .calib-print-footer { margin-top: 4px; }
+  .bp-plan-page .fr-print-cols table.fr-print-table td {
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
   .fr-print-cols {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px;
   }

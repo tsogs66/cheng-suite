@@ -20993,8 +20993,8 @@ function buildFlowmeterRecordSlipHtml(spec, opts = {}){
     return `<tr><td class="pr-fm-meter">${escPrint(r.label)}${unit}</td><td class="pr-fm-reading">${reading}</td></tr>`;
   }).join('');
   const head = dualLayout
-    ? `<thead><tr><th>Flowmeter</th><th>Inlet</th><th>Outlet</th></tr></thead>`
-    : `<thead><tr><th>Flowmeter</th><th>Reading</th></tr></thead>`;
+    ? `<colgroup><col class="pr-fm-col-meter"><col class="pr-fm-col-read"><col class="pr-fm-col-read"></colgroup><thead><tr><th>Flowmeter</th><th>Inlet</th><th>Outlet</th></tr></thead>`
+    : `<colgroup><col class="pr-fm-col-meter"><col class="pr-fm-col-read"></colgroup><thead><tr><th>Flowmeter</th><th>Reading</th></tr></thead>`;
   const fwIni = fwTankInitials();
   const fwRobSpan = fwIni.length
     ? `<span class="pr-fm-fw"><i>FW ROB</i>${fwIni.map(c => `<b>${escPrint(c)}:</b><u></u>`).join('')}</span>`
@@ -21142,14 +21142,21 @@ html, body{
   font-size:9pt;
   text-align:center;
 }
-.pr-fm-meter{ text-align:left; width:68%; }
-.pr-fm-table-io .pr-fm-meter{ width:40%; }
-.pr-fm-table-io .pr-fm-reading{ width:30%; }
+/* First column is the meter name; remaining columns share the rest equally. */
+.pr-fm-col-meter{ width:40%; }
+.pr-fm-col-read{ width:60%; }
+.pr-fm-table-io .pr-fm-col-meter{ width:28%; }
+.pr-fm-table-io .pr-fm-col-read{ width:36%; }
+.pr-fm-meter{ text-align:left; width:40%; white-space:normal; overflow-wrap:anywhere; }
+.pr-fm-table-io .pr-fm-meter{ width:28%; }
+.pr-fm-table-io .pr-fm-reading{ width:36%; }
 .pr-fm-unit{ color:#555; font-weight:400; font-size:8.5pt; }
 .pr-fm-reading{
-  text-align:center; width:32%;
+  text-align:center; width:60%;
   height:auto;
   min-height:7mm;
+  white-space:normal;
+  overflow-wrap:anywhere;
 }
 .pr-fm-xrow{ flex:0 0 auto; display:flex; gap:2mm; align-items:flex-end; margin:3mm 0 0; text-align:left; font-size:9.5pt; }
 .pr-fm-xrow span{ display:flex; align-items:flex-end; gap:1mm; flex:1 1 0; min-width:0; }

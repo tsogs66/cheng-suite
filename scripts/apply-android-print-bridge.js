@@ -426,10 +426,23 @@ public class MainActivity extends BridgeActivity {
               PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
               if (printManager == null) return;
               PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(name);
-              PrintAttributes.MediaSize media = PrintAttributes.MediaSize.ISO_A4;
+              /* Default A4 portrait. Landscape only when this job itself is a
+                 landscape sheet: the capacity book or the bunkering plan
+                 (printing-calib), or a handout whose own @page is A4 landscape
+                 (sounding card, log entry card). An unused named page such as
+                 numbered-landscape must not flip Tank Condition. */
+              PrintAttributes.MediaSize media = PrintAttributes.MediaSize.ISO_A4.asPortrait();
               String src = html != null ? html.toLowerCase(Locale.US) : "";
-              if (src.contains("size: a4 landscape") || src.contains("size:a4 landscape")) {
-                media = media.asLandscape();
+              boolean bodyLandscape = src.matches("(?s).*<body[^>]*\\bprinting-calib\\b.*");
+              boolean landscape = bodyLandscape
+                  || src.contains("@page{ size: a4 landscape")
+                  || src.contains("@page { size: a4 landscape")
+                  || src.contains("@page{size:a4 landscape")
+                  || src.contains("@page {size:a4 landscape")
+                  || src.contains("@page{size: a4 landscape")
+                  || src.contains("@page { size:a4 landscape");
+              if (landscape) {
+                media = PrintAttributes.MediaSize.ISO_A4.asLandscape();
               }
               PrintAttributes attrs = new PrintAttributes.Builder()
                   .setMediaSize(media)

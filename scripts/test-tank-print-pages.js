@@ -86,4 +86,36 @@ for (const n of [41, 60, 100]) {
 /* the tank summary is portrait now (it was the only tank report on a landscape sheet) */
 const app = read('modules/tanks/public/js/app.js');
 assert.ok(!/printHtml\(pages,\s*\{\s*landscape:\s*true\s*\}\)/.test(app.slice(app.indexOf('printTankSummary'), app.indexOf('printTankSummary') + 4000)), 'tank summary prints portrait');
+/* bunker plan and monitoring print A4 landscape, on two sheets */
+const bunker = read('modules/tanks/public/js/bunkering-report.js');
+assert.ok(/UI\.printHtml\(planPrintPages\(printPlans\(\)\), \{ landscape: true \}\)/.test(bunker), 'bunker plan prints landscape');
+assert.ok(bunker.includes('bp-plan-print'), 'bunker plan print table is marked for the landscape sheet');
+assert.ok(bunker.includes("UI.masthead('SEQUENCE TANKS — BEFORE & AFTER BUNKERING'"),
+  'sequence tanks keep their own sheet header');
+assert.ok(bunker.includes('before & after bunkering') && !bunker.includes('before &amp; after bunkering'),
+  'sequence-tanks footer is not double-escaped');
+assert.ok((bunker.match(/calib-print-page bp-plan-page/g) || []).length >= 2,
+  'plan sheet and sequence-tank sheet are separate pages');
+assert.ok((bunker.match(/UI\.printSignatureBlock\(\)/g) || []).length >= 2,
+  'each bunker plan sheet keeps its own signature');
+const brand = read('modules/tanks/public/js/branding.js');
+assert.ok(brand.includes("@page { size: A4 ${landscape ? 'landscape' : 'portrait'}; margin: 0; }"),
+  'a landscape print job asks for A4 landscape');
+assert.ok(bunker.includes('class="bp-plan-target"'),
+  'target ullage and innage cells are marked to stand out');
+const planCss = read('modules/tanks/public/css/app.css');
+assert.ok(planCss.includes('td.bp-plan-target') && /bp-plan-target[\s\S]{0,180}font-weight:\s*700/.test(planCss),
+  'target ullage and innage print bold');
+assert.ok(/bp-plan-print th,[\s\S]{0,120}padding:\s*3\.5px/.test(planCss),
+  'loading sequence rows are a little taller');
+assert.ok(/UI\.printHtml\(afterPrintPages\(recomputeAfter\(\)\)\)/.test(bunker),
+  'tank condition after bunkering prints without a landscape flag');
+assert.ok(/UI\.printHtml\(summaryPrintPages\(recomputeSummary\(\)\)\)/.test(bunker),
+  'bunker summary prints without a landscape flag');
+assert.ok(!/printHtml\(afterPrintPages\([^)]*\),\s*\{\s*landscape/.test(bunker)
+  && !/printHtml\(summaryPrintPages\([^)]*\),\s*\{\s*landscape/.test(bunker),
+  'after bunkering and bunker summary stay portrait');
+const fuel = read('modules/tanks/public/js/fuel-report.js');
+assert.ok(/printHtml\(buildPrintPages\(computed\)\)/.test(fuel),
+  'every tank condition report type prints without a landscape flag');
 console.log('tank print pages: ok');

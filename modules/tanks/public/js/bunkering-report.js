@@ -2642,30 +2642,10 @@ const BunkerReports = (() => {
   /* --------------------------------------------------------- plan print ---- */
 
   function planPrintPagesSingle(c) {
-    const rows = c.rows.filter((r) => r.tankId).map((r) => `<tr>
-      <td class="fr-print-name">${r.slot}. ${esc(r.name)}</td>
-      <td>${n(r.capacity100M3, 1)}</td>
-      <td>${n(r.capacity85M3, 2)}</td>
-      <td>${n(FRCore.mmToCm(r.startingUllageMM), 1)}</td>
-      <td>${n(r.startingRobM3, 3)}</td>
-      <td>${n(r.freeM3At85, 3)}</td>
-      <td>${n(r.targetVolumeM3, 3)}</td>
-      <td>${pct(r.targetVolumePercent)}</td>
-      <td>${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td>
-      <td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td>
-      <td>${n(r.planAddMT, 3)}</td>
-      <td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.currentSoundingMM), 1)}</td>
-      <td>${pct(r.currentVolumePercent)}</td>
-      <td>${n(r.currentVolumeM3, 3)}</td>
-      <td class="fr-print-weight">${n(r.quantityAddMT, 3)}</td>
-      <td>${esc((Core.TANK_STATES.find((s) => s.id === r.status) || {}).label || '')}</td>
-      <td>${esc(r.clock.elapsedLabel)}</td>
-    </tr>`).join('');
-
     const t = c.totals;
     const gradeLabel = (FRCore.FUEL_TYPES.find((f) => f.id === c.header.fuelType) || {}).label || '';
 
-    return `<section class="calib-print-page">
+    return `<section class="calib-print-page bp-plan-page">
       ${UI.masthead('BUNKERING PLAN & MONITORING', `${c.vessel.name} · ${c.header.port || ''}`)}
       ${UI.metaGrid([
         ['Vessel', c.vessel.name],
@@ -2682,96 +2662,55 @@ const BunkerReports = (() => {
         ...(c.header.afterDraftsSet ? [['Expected after bunkering (fwd / aft · trim)', `${n(c.header.afterDraftFwd, 2)} / ${n(c.header.afterDraftAft, 2)} m · ${n(c.header.afterTrim, 2)} m — target soundings worked at this trim`]] : []),
         ['Density @15 / (°C)', `${n(c.header.density15, 4, '—')} · ${n(c.header.tempC, 0)} °C`],
       ])}
-      <h3 class="fr-print-h3">Loading sequence</h3>
-      <table class="fr-print-table">
-        <thead><tr>
-          <th>Seq / tank</th><th>Cap 100% m³</th><th>Cap 85% m³</th><th>Start ullage cm</th>
-          <th>Start ROB m³</th><th>Free m³ @85%</th><th>Target vol m³</th><th>Target %</th>
-          <th>Target ullage cm</th><th>Target innage (sounding) cm</th><th>Plan add MT</th><th>Current ${soundLabelPrint(c.header.soundingEntry)} cm</th><th>Current %</th>
-          <th>Current m³</th><th>Quantity add MT</th><th>Valve</th><th>Time open</th>
-        </tr></thead>
-        <tbody>${rows || '<tr><td colspan="17">No tanks in the sequence</td></tr>'}</tbody>
-        <tfoot><tr>
-          <th>TOTAL</th>
-          <td>${n(t.capacity100M3, 1)}</td><td>${n(t.capacity85M3, 2)}</td><td></td>
-          <td>${n(t.startingRobM3, 3)}</td><td>${n(t.freeM3At85, 3)}</td>
-          <td>${n(t.targetVolumeM3, 3)}</td><td></td><td></td><td></td><td>${n(t.plannedAddMT, 3)}</td>
-          <td></td><td></td><td>${n(t.currentVolumeM3, 3)}</td>
-          <td class="fr-print-weight">${n(t.receivedMT, 3)}</td>
-          <td></td><td></td>
-        </tr></tfoot>
-      </table>
-      <div class="fr-print-cols">
-        <div>
-          <h3 class="fr-print-h3">Monitoring</h3>
-          <table class="fr-print-table"><tbody>
-            <tr><td class="fr-print-name">Received</td><td>${n(c.monitoring.receivedMT, 3)} MT</td></tr>
-            <tr><td class="fr-print-name">Quantity remaining</td><td>${n(c.monitoring.quantityRemainingMT, 3, '—')} MT</td></tr>
-            <tr><td class="fr-print-name">Time remaining</td><td>${esc(c.monitoring.timeRemainingLabel)}</td></tr>
-            <tr><td class="fr-print-name">Complete</td><td>${n(c.monitoring.percentComplete, 1, '—')}%</td></tr>
-            <tr><td class="fr-print-name">Pumping time</td><td>${esc(c.monitoring.clock.elapsedLabel)}</td></tr>
-            <tr><td class="fr-print-name">Expected at rate</td>
-              <td>${n(c.monitoring.clock.expectedMT, 2, '—')} MT</td></tr>
-            <tr><td class="fr-print-name">Measured − expected</td>
-              <td>${c.monitoring.clock.varianceMT != null ? signed(c.monitoring.clock.varianceMT, 2) : '—'} MT</td></tr>
-          </tbody></table>
+      ${planPrintWideTable(c)}
+      <div class="bp-plan-close">
+        <div class="fr-print-cols">
+          <div>
+            <h3 class="fr-print-h3">Monitoring</h3>
+            <table class="fr-print-table"><tbody>
+              <tr><td class="fr-print-name">Received</td><td>${n(c.monitoring.receivedMT, 3)} MT</td></tr>
+              <tr><td class="fr-print-name">Quantity remaining</td><td>${n(c.monitoring.quantityRemainingMT, 3, '—')} MT</td></tr>
+              <tr><td class="fr-print-name">Time remaining</td><td>${esc(c.monitoring.timeRemainingLabel)}</td></tr>
+              <tr><td class="fr-print-name">Complete</td><td>${n(c.monitoring.percentComplete, 1, '—')}%</td></tr>
+              <tr><td class="fr-print-name">Pumping time</td><td>${esc(c.monitoring.clock.elapsedLabel)}</td></tr>
+              <tr><td class="fr-print-name">Expected at rate</td>
+                <td>${n(c.monitoring.clock.expectedMT, 2, '—')} MT</td></tr>
+              <tr><td class="fr-print-name">Measured − expected</td>
+                <td>${c.monitoring.clock.varianceMT != null ? signed(c.monitoring.clock.varianceMT, 2) : '—'} MT</td></tr>
+            </tbody></table>
+          </div>
+          <div>
+            <h3 class="fr-print-h3">Capacity check</h3>
+            <table class="fr-print-table"><tbody>
+              <tr><td class="fr-print-name">Free space in sequence @85%</td><td>${n(t.freeM3At85, 3)} m³</td></tr>
+              <tr><td class="fr-print-name">Plan add vs bunker quantity</td>
+                <td>${signed(c.monitoring.planCoversQuantity, 2) || '—'} MT</td></tr>
+              <tr><td class="fr-print-name">Space shortfall for quantity</td>
+                <td>${c.monitoring.freeSpaceShortfallM3 != null ? signed(c.monitoring.freeSpaceShortfallM3, 2) : '—'} m³</td></tr>
+            </tbody></table>
+          </div>
+          <div>
+            <h3 class="fr-print-h3">Method</h3>
+            <table class="fr-print-table"><tbody>
+              <tr><td class="fr-print-name">Free @85%</td><td>85% capacity − starting ROB</td></tr>
+              <tr><td class="fr-print-name">Target ullage</td><td>calibration table read backwards from the target volume</td></tr>
+              <tr><td class="fr-print-name">Quantity add</td><td>(current volume − starting ROB) × VCF × WCF</td></tr>
+              <tr><td class="fr-print-name">Time</td><td>quantity ÷ delivery rate</td></tr>
+            </tbody></table>
+          </div>
         </div>
-        <div>
-          <h3 class="fr-print-h3">Capacity check</h3>
-          <table class="fr-print-table"><tbody>
-            <tr><td class="fr-print-name">Free space in sequence @85%</td><td>${n(t.freeM3At85, 3)} m³</td></tr>
-            <tr><td class="fr-print-name">Plan add vs bunker quantity</td>
-              <td>${signed(c.monitoring.planCoversQuantity, 2) || '—'} MT</td></tr>
-            <tr><td class="fr-print-name">Space shortfall for quantity</td>
-              <td>${c.monitoring.freeSpaceShortfallM3 != null ? signed(c.monitoring.freeSpaceShortfallM3, 2) : '—'} m³</td></tr>
-          </tbody></table>
-        </div>
-        <div>
-          <h3 class="fr-print-h3">Method</h3>
-          <table class="fr-print-table"><tbody>
-            <tr><td class="fr-print-name">Free @85%</td><td>85% capacity − starting ROB</td></tr>
-            <tr><td class="fr-print-name">Target ullage</td><td>calibration table read backwards from the target volume</td></tr>
-            <tr><td class="fr-print-name">Quantity add</td><td>(current volume − starting ROB) × VCF × WCF</td></tr>
-            <tr><td class="fr-print-name">Time</td><td>quantity ÷ delivery rate</td></tr>
-          </tbody></table>
-        </div>
+        <div class="fr-tc-signoff">${UI.printSignatureBlock()}</div>
+        ${UI.footer(`${c.vessel.name} · bunkering plan · ${c.header.date || ''}`)}
       </div>
-      ${UI.printSignatureBlock()}
-      ${UI.footer(`${c.vessel.name} · bunkering plan · ${c.header.date || ''}`)}
     </section>
     ${planSequenceConditionPage(c)}`;
   }
 
-  /** The loading table rows of one line, as printed. */
-  function planPrintRowsHtml(c) {
-    return c.rows.filter((r) => r.tankId).map((r) => `<tr>
-      <td class="fr-print-name">${r.slot}. ${esc(r.name)}</td>
-      <td>${n(r.capacity100M3, 1)}</td><td>${n(r.capacity85M3, 2)}</td>
-      <td>${n(FRCore.mmToCm(r.startingUllageMM), 1)}</td><td>${n(r.startingRobM3, 3)}</td>
-      <td>${n(r.freeM3At85, 3)}</td><td>${n(r.targetVolumeM3, 3)}</td><td>${pct(r.targetVolumePercent)}</td>
-      <td>${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td><td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td><td>${n(r.planAddMT, 3)}</td>
-      <td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.currentSoundingMM), 1)}</td><td>${pct(r.currentVolumePercent)}</td>
-      <td>${n(r.currentVolumeM3, 3)}</td><td class="fr-print-weight">${n(r.quantityAddMT, 3)}</td>
-      <td>${esc((Core.TANK_STATES.find((st) => st.id === r.status) || {}).label || '')}</td>
-      <td>${esc(r.clock.elapsedLabel)}</td>
-    </tr>`).join('');
-  }
-
-  /** One fuel line of the combined sheet: its particulars, then its loading sequence. */
-  function planPrintLineBlock(c, which) {
+  /** One wide loading table: landscape has room for the plan and the live readings together. */
+  function planPrintWideTable(c) {
     const t = c.totals;
-    const grade = (FRCore.FUEL_TYPES.find((f) => f.id === c.header.fuelType) || {}).label || '';
-    const title = which === 'A' ? 'Line 1 — residual (first hose)' : 'Line 2 — distillate (second hose)';
-    return `<h3 class="fr-print-h3">${esc(title)}: ${esc(grade)}${c.header.fuelGrade ? ` · ${esc(c.header.fuelGrade)}` : ''}</h3>
-      ${UI.metaGrid([
-        ['Bunker quantity', `${n(c.header.bunkerQuantityMT, 2, '—')} MT`],
-        ['Delivery rate', `${n(c.header.deliveryRateMTPerHour, 1, '—')} MT/h`],
-        ['Time to bunker', c.header.timeToBunkerLabel],
-        ['Density @15 / (°C)', `${n(c.header.density15, 4, '—')} · ${n(c.header.tempC, 0)} °C`],
-        ['Received', `${n(c.monitoring.receivedMT, 3)} MT`],
-        ['Pumping time', c.monitoring.clock.elapsedLabel],
-      ])}
-      <table class="fr-print-table">
+    return `<h3 class="fr-print-h3">Loading sequence</h3>
+      <table class="fr-print-table bp-plan-print">
         <thead><tr>
           <th>Seq / tank</th><th>Cap 100% m³</th><th>Cap 85% m³</th><th>Start ullage cm</th>
           <th>Start ROB m³</th><th>Free m³ @85%</th><th>Target vol m³</th><th>Target %</th>
@@ -2785,9 +2724,41 @@ const BunkerReports = (() => {
           <td>${n(t.startingRobM3, 3)}</td><td>${n(t.freeM3At85, 3)}</td>
           <td>${n(t.targetVolumeM3, 3)}</td><td></td><td></td><td></td><td>${n(t.plannedAddMT, 3)}</td>
           <td></td><td></td><td>${n(t.currentVolumeM3, 3)}</td>
-          <td class="fr-print-weight">${n(t.receivedMT, 3)}</td><td></td><td></td>
+          <td class="fr-print-weight">${n(t.receivedMT, 3)}</td>
+          <td></td><td></td>
         </tr></tfoot>
       </table>`;
+  }
+
+  /** The loading table rows of one line, as printed. */
+  function planPrintRowsHtml(c) {
+    return c.rows.filter((r) => r.tankId).map((r) => `<tr>
+      <td class="fr-print-name">${r.slot}. ${esc(r.name)}</td>
+      <td>${n(r.capacity100M3, 1)}</td><td>${n(r.capacity85M3, 2)}</td>
+      <td>${n(FRCore.mmToCm(r.startingUllageMM), 1)}</td><td>${n(r.startingRobM3, 3)}</td>
+      <td>${n(r.freeM3At85, 3)}</td><td>${n(r.targetVolumeM3, 3)}</td><td>${pct(r.targetVolumePercent)}</td>
+      <td class="bp-plan-target">${n(FRCore.mmToCm(r.targetUllageMM), 1)}</td><td class="bp-plan-target">${r.manualGauge ? '—' : n(FRCore.mmToCm(r.targetSoundingMM), 1)}</td><td>${n(r.planAddMT, 3)}</td>
+      <td>${r.manualGauge ? '—' : n(FRCore.mmToCm(r.currentSoundingMM), 1)}</td><td>${pct(r.currentVolumePercent)}</td>
+      <td>${n(r.currentVolumeM3, 3)}</td><td class="fr-print-weight">${n(r.quantityAddMT, 3)}</td>
+      <td>${esc((Core.TANK_STATES.find((st) => st.id === r.status) || {}).label || '')}</td>
+      <td>${esc(r.clock.elapsedLabel)}</td>
+    </tr>`).join('');
+  }
+
+  /** One fuel line of the combined sheet: its particulars, then its loading sequence. */
+  function planPrintLineBlock(c, which) {
+    const grade = (FRCore.FUEL_TYPES.find((f) => f.id === c.header.fuelType) || {}).label || '';
+    const title = which === 'A' ? 'Line 1 — residual (first hose)' : 'Line 2 — distillate (second hose)';
+    return `<h3 class="fr-print-h3">${esc(title)}: ${esc(grade)}${c.header.fuelGrade ? ` · ${esc(c.header.fuelGrade)}` : ''}</h3>
+      ${UI.metaGrid([
+        ['Bunker quantity', `${n(c.header.bunkerQuantityMT, 2, '—')} MT`],
+        ['Delivery rate', `${n(c.header.deliveryRateMTPerHour, 1, '—')} MT/h`],
+        ['Time to bunker', c.header.timeToBunkerLabel],
+        ['Density @15 / (°C)', `${n(c.header.density15, 4, '—')} · ${n(c.header.tempC, 0)} °C`],
+        ['Received', `${n(c.monitoring.receivedMT, 3)} MT`],
+        ['Pumping time', c.monitoring.clock.elapsedLabel],
+      ])}
+      ${planPrintWideTable(c)}`;
   }
 
   /** One sheet for a delivery taken through two hoses: both lines, then the whole delivery. */
@@ -2795,7 +2766,7 @@ const BunkerReports = (() => {
     const { a, b, combined: cb } = plans;
     const warn = cb.warnings.length
       ? `<p class="calib-print-note">${cb.warnings.map((w) => esc(w.text)).join(' ')}</p>` : '';
-    return `<section class="calib-print-page bp-print-combined">
+    return `<section class="calib-print-page bp-print-combined bp-plan-page">
       ${UI.masthead('BUNKERING PLAN & MONITORING — TWO LINES', `${a.vessel.name} · ${a.header.port || ''}`)}
       ${UI.metaGrid([
         ['Vessel', a.vessel.name],
@@ -2820,9 +2791,11 @@ const BunkerReports = (() => {
         <tr><td class="fr-print-name">Rate, both hoses</td><td>${n(cb.rateMTPerHour, 1, '—')} MT/h</td>
           <td class="fr-print-name">Time remaining</td><td>${esc(cb.timeRemainingLabel)}</td></tr>
       </tbody></table>
-      ${warn}
-      ${UI.printSignatureBlock()}
-      ${UI.footer(`${a.vessel.name} · bunkering plan, two lines · ${a.header.date || ''}`)}
+      <div class="bp-plan-close">
+        ${warn}
+        <div class="fr-tc-signoff">${UI.printSignatureBlock()}</div>
+        ${UI.footer(`${a.vessel.name} · bunkering plan, two lines · ${a.header.date || ''}`)}
+      </div>
     </section>
     ${planSequenceConditionPage(a, b)}`;
   }
@@ -2835,9 +2808,8 @@ const BunkerReports = (() => {
   }
 
   /**
-   * One print page: before + after condition for sequence tanks only, with a
-   * single stamp / signature. Full-vessel sheets stay on Monitoring / After
-   * Bunkering. Plan print is therefore two pages total.
+   * Second landscape sheet: before + after condition for sequence tanks only,
+   * with its own header, signature, stamp and footer.
    */
   function planSequenceConditionPage(c, c2) {
     const tankIds = Core.sequenceTankIds(c.form || view.plan).concat(
@@ -2866,7 +2838,7 @@ const BunkerReports = (() => {
           : 'No tanks in the bunkering sequence.')}</p>`;
     }
 
-    return `<section class="calib-print-page">
+    return `<section class="calib-print-page bp-plan-page">
       ${UI.masthead('SEQUENCE TANKS — BEFORE & AFTER BUNKERING', `${c.vessel.name} · ${c.header.date || ''}`)}
       <p class="calib-print-note">Tanks in the bunkering sequence only (tank-basis received). Full vessel
         soundings remain on Monitoring and the After Bunkering report.</p>
@@ -2874,10 +2846,12 @@ const BunkerReports = (() => {
       ${beforeBody}
       <h3 class="fr-print-h3">After bunkering</h3>
       ${afterBody}
-      ${planChangePrintTable(c, c2 ? 'Tank change vs BDN — residual line' : null)}
-      ${c2 ? planChangePrintTable(c2, 'Tank change vs BDN — distillate line') : ''}
-      ${UI.printSignatureBlock()}
-      ${UI.footer(`${c.vessel.name} · sequence tanks · before &amp; after bunkering`)}
+      <div class="bp-plan-close">
+        ${planChangePrintTable(c, c2 ? 'Tank change vs BDN — residual line' : null)}
+        ${c2 ? planChangePrintTable(c2, 'Tank change vs BDN — distillate line') : ''}
+        <div class="fr-tc-signoff">${UI.printSignatureBlock()}</div>
+        ${UI.footer(`${c.vessel.name} · sequence tanks · before & after bunkering`)}
+      </div>
     </section>`;
   }
 
