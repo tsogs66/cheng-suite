@@ -306,6 +306,15 @@ ${landscape ? '' : 'body:not(.printing-calib) .calib-print-page, body:not(.print
   position: relative !important; top: -5.9mm !important;
   -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
 }
+/* Bunker plan: keep the stamp inside the signature row so a page break cannot clip it. */
+.bp-plan-page .fr-print-logo {
+  height: 32mm !important; align-self: center !important; overflow: visible !important;
+  margin-left: -6mm !important;
+}
+.bp-plan-page .fr-print-logo img {
+  top: 0 !important; height: 32mm !important;
+}
+.bp-plan-page .fr-print-signrow.has-stamp { min-height: 32mm !important; }
 /* A printout of several sheets (bunker summary, capacity book) numbers them: Page x of y at the foot of every sheet.
    One-sheet printouts keep their full height, so the numbering is switched on by the script below only when there is more than one sheet. */
 @page numbered-portrait { size: A4 portrait; margin: 0 0 7mm 0;

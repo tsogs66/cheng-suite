@@ -197,9 +197,10 @@ const REDESIGNED = new Set(['buildFlowmeterRecordPrintDocument', 'buildFlowmeter
   'printRobSnapshot', 'printDepArrRobSheet', 'printDocumentCss',
   /* Bunkering plan: A4 portrait, plan table then monitoring table so the figures stay readable */
   'planPrintPagesSingle', 'planPrintPagesCombined', 'planPrintLineBlock', 'planPrintPages', 'planSequenceConditionPage']);
+
 /* print code added on purpose since v1 (print preview aside): the two-copies-on-one-sheet layout and the reading-size rule */
 const NEW_ON_PURPOSE = new Set(['printConditionChunk', 'printConditionSheets', 'buildPrintDocumentHtmlTwoUp', 'fitTwoUpRoot', 'printTwoUpPortrait', 'printReadableCss', 'printReadableDoc',
-  'planPrintPlanRowsHtml', 'planPrintMonitorRowsHtml', 'planPrintSequenceTables']);
+  'planPrintPlanRowsHtml', 'planPrintMonitorRowsHtml', 'planPrintSequenceTables', 'planPrintClose']);
 /* the one change that is meant to show on both sides the same way: the page's own confirmation dialog */
 function INTENDED_BOTH(text) { return text.split('await askConfirm(').join('confirm('); }
 function intended(text) { return tempWords(INTENDED.reduce((t, [now, v1]) => t.split(now).join(v1), text)); }

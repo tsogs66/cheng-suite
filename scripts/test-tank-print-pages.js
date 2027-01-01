@@ -96,4 +96,6 @@ assert.ok(!/planSequenceConditionPage[\s\S]{0,1800}UI\.masthead\('SEQUENCE TANKS
   'sequence tanks do not repeat the report header');
 assert.ok(!/planPrintPagesSingle[\s\S]{0,2200}UI\.footer\(/.test(bunker),
   'bunker plan print leaves the running page footer as the only footer');
+assert.ok(bunker.includes('bp-plan-close') && /planPrintClose[\s\S]{0,400}Tank change vs BDN/.test(bunker),
+  'signature stays with the tank-change section');
 console.log('tank print pages: ok');

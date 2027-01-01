@@ -2699,7 +2699,7 @@ const BunkerReports = (() => {
         </div>
       </div>
       ${planSequenceConditionPage(c)}
-      <div class="fr-tc-signoff">${UI.printSignatureBlock()}</div>
+      ${planPrintClose(c)}
     </section>`;
   }
 
@@ -2823,7 +2823,7 @@ const BunkerReports = (() => {
       </tbody></table>
       ${warn}
       ${planSequenceConditionPage(a, b)}
-      <div class="fr-tc-signoff">${UI.printSignatureBlock()}</div>
+      ${planPrintClose(a, b)}
     </section>`;
   }
 
@@ -2873,8 +2873,15 @@ const BunkerReports = (() => {
       ${beforeBody}
       <h3 class="fr-print-h3">After bunkering</h3>
       ${afterBody}
+    </div>`;
+  }
+
+  /** Tank change and the one signature stay together, so the stamp is never alone or clipped. */
+  function planPrintClose(c, c2) {
+    return `<div class="bp-plan-close">
       ${planChangePrintTable(c, c2 ? 'Tank change vs BDN — residual line' : null)}
       ${c2 ? planChangePrintTable(c2, 'Tank change vs BDN — distillate line') : ''}
+      <div class="fr-tc-signoff">${UI.printSignatureBlock()}</div>
     </div>`;
   }
 

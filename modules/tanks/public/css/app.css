@@ -1943,16 +1943,44 @@ tr.bp-row-done td.fr-calc, tr.bp-row-done th.fr-tank-name { opacity: .72; }
     width: 28%;
   }
   .bp-plan-page .fr-print-cols {
-    grid-template-columns: 1fr;
-    gap: 6px;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 8px;
+    margin-top: 3px;
   }
-  .bp-plan-sequence { margin-top: 8px; }
+  .bp-plan-page .fr-print-h3 { margin: 4px 0 2px; font-size: 9pt; }
+  .bp-plan-page table.fr-print-table { margin-bottom: 2px; }
+  .bp-plan-page table.fr-print-table th,
+  .bp-plan-page table.fr-print-table td { padding: 1px 2px; }
+  .bp-plan-sequence { margin-top: 4px; }
   .bp-plan-page .bp-seq-title {
     background: #1b2a44 !important; color: #fff !important;
-    padding: 3px 8px; margin: 8px 0 4px;
+    padding: 2px 8px; margin: 4px 0 2px;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
-  .bp-plan-page .fr-tc-signoff { page-break-inside: avoid; break-inside: avoid; margin-top: 10mm; }
+  /* Stamp rises above the signature line. Keep the change table with it so
+     the stamp is never alone on a sheet and never clipped at the page edge. */
+  .bp-plan-close {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    padding-top: 3mm;
+  }
+  .bp-plan-page .fr-tc-signoff {
+    page-break-inside: avoid;
+    break-inside: avoid;
+    margin-top: 0;
+  }
+  /* Keep the stamp inside the signature row so it cannot clip at a page edge
+     or cover the tank-change table. */
+  .bp-plan-page .fr-print-logo {
+    height: 32mm !important;
+    align-self: center !important;
+    overflow: visible !important;
+  }
+  .bp-plan-page .fr-print-logo img {
+    top: 0 !important;
+    height: 32mm !important;
+  }
+  .bp-plan-page .fr-print-signrow.has-stamp { min-height: 32mm !important; }
   /* The running credit is the page footer. The in-body Printed line is left off this sheet. */
   .bp-plan-page .calib-print-footer { display: none !important; }
   .bp-plan-page .fr-print-cols table.fr-print-table td {
