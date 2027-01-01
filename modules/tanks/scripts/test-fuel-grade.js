@@ -150,6 +150,18 @@ console.log('ok — MGO / LSMGO default to distillate, HFO stays residual, a mov
   assert.ok(brand.includes('function stripNamedLandscapePage'), 'portrait html drops the landscape page');
   assert.ok(brand.includes("landscape ? '@page landscape-sheet { size: A4 landscape; margin: 0; }' : ''"),
     'landscape page is emitted only for a landscape job');
+  assert.ok(brand.includes("landscape ? `@page numbered-landscape"),
+    'numbered landscape page is emitted only for a landscape job');
+  const android = fs.readFileSync(path.join(__dirname, '../../../scripts/apply-android-print-bridge.js'), 'utf8');
+  assert.ok(android.includes('ISO_A4.asPortrait()'), 'Android print job defaults to A4 portrait');
+  assert.ok(!android.includes('src.contains("size: a4 landscape")'),
+    'Android print job does not treat any landscape mention as a landscape job');
+  assert.ok(android.includes('@page{ size: a4 landscape'),
+    'Android still prints a handout landscape when that sheet itself asks for it');
+  assert.ok(android.includes('printing-calib'),
+    'Android still prints the capacity book landscape');
+  assert.ok(android.includes('<body[^>]*'),
+    'Android looks for printing-calib on the body, not in unused CSS');
   const serverJs = fs.readFileSync(path.join(__dirname, '../server/index.js'), 'utf8');
   const getFn = serverJs.slice(
     serverJs.indexOf("app.get('/api/vessels/:id/fuel-report'"),

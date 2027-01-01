@@ -12,6 +12,7 @@ ok('Voyage multi-sheet printouts number their sheets', /\$\{pageLabel \|\| .Page
 ok('a one-sheet Voyage printout is not numbered (it goes through the single-page path)', /if \(pages\.length === 1\) return printPortraitSinglePage/.test(vm));
 ok('Tank Chief numbers its multi-sheet printouts with the page margin box', /@bottom-right \{ content: "Page " counter\(page\) " of " counter\(pages\)/.test(br));
 ok('…only when there is more than one sheet', /querySelectorAll\('\.calib-print-page'\)\.length>1\)document\.body\.classList\.add\('pr-multisheet'\)/.test(br) && /body\.pr-multisheet \.calib-print-page \{ page: numbered-portrait/.test(br));
+ok('a portrait Tank Chief printout does not carry an unused landscape page size', /landscape \? `@page numbered-landscape/.test(br) && /stripNamedLandscapePage/.test(br));
 ok('the Log Entry Data Card keeps to the reading size', /return printReadableDoc\(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Log Entry Data Card/.test(vm));
 ok('the e-ORB book keeps to the reading size', /readableOrbCss\(css\)/.test(orb));
 console.log('print pages: ' + n + ' checks passed');

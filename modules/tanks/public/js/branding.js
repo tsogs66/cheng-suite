@@ -182,13 +182,14 @@ const Branding = (() => {
   }
 
   /**
-   * Android PrintManager and the AIO print bridge treat any
-   * "size: A4 landscape" in the document as a landscape job. Named landscape
-   * pages therefore have to stay out of portrait sheets (tank summary,
-   * tank condition, bunker plan).
+   * Android PrintManager used to treat any "size: A4 landscape" in the
+   * document as a landscape job. Named landscape pages therefore have to stay
+   * out of portrait sheets (tank summary, tank condition, bunker plan).
    */
   function stripNamedLandscapePage(css) {
-    return String(css || '').replace(/@page\s+landscape-sheet\s*\{[^}]*\}/gi, '');
+    return String(css || '')
+      .replace(/@page\s+landscape-sheet\s*\{[^}]*\}/gi, '')
+      .replace(/@page\s+numbered-landscape\s*\{(?:[^{}]|\{[^}]*\})*\}/gi, '');
   }
 
   /**
@@ -309,10 +310,10 @@ ${landscape ? '' : 'body:not(.printing-calib) .calib-print-page, body:not(.print
    One-sheet printouts keep their full height, so the numbering is switched on by the script below only when there is more than one sheet. */
 @page numbered-portrait { size: A4 portrait; margin: 0 0 7mm 0;
   @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'Inter', sans-serif; font-size: 7pt; color: #667085; padding-right: 8mm; } }
-@page numbered-landscape { size: A4 landscape; margin: 0 0 7mm 0;
-  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'Inter', sans-serif; font-size: 7pt; color: #667085; padding-right: 8mm; } }
+${landscape ? `@page numbered-landscape { size: A4 landscape; margin: 0 0 7mm 0;
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'Inter', sans-serif; font-size: 7pt; color: #667085; padding-right: 8mm; } }` : ''}
 body.pr-multisheet .calib-print-page { page: numbered-portrait !important; }
-body.pr-multisheet.printing-calib .calib-print-page { page: numbered-landscape !important; }
+${landscape ? 'body.pr-multisheet.printing-calib .calib-print-page { page: numbered-landscape !important; }' : ''}
 </style></head><body class="${bodyClass || ''}">${bodyHtml || ''}<script>(function(){try{if(document.querySelectorAll('.calib-print-page').length>1)document.body.classList.add('pr-multisheet');}catch(e){}})();<\/script></body></html>`;
   }
 

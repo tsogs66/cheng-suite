@@ -2879,7 +2879,7 @@ const BunkerReports = (() => {
       ${planChangePrintTable(c, c2 ? 'Tank change vs BDN — residual line' : null)}
       ${c2 ? planChangePrintTable(c2, 'Tank change vs BDN — distillate line') : ''}
       ${UI.printSignatureBlock()}
-      ${UI.footer(`${c.vessel.name} · sequence tanks · before &amp; after bunkering`)}
+      ${UI.footer(`${c.vessel.name} · sequence tanks · before & after bunkering`)}
     </section>`;
   }
 

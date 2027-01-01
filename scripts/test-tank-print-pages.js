@@ -90,4 +90,6 @@ assert.ok(!/printHtml\(pages,\s*\{\s*landscape:\s*true\s*\}\)/.test(app.slice(ap
 const bunker = read('modules/tanks/public/js/bunkering-report.js');
 assert.ok(!/landscape:\s*true/.test(bunker) && !/landscape:\s*kind\s*===\s*'plans'/.test(bunker), 'bunker plan prints portrait');
 assert.ok(bunker.includes('bp-plan-print'), 'bunker plan print table is marked for the portrait sheet');
+assert.ok(bunker.includes('before & after bunkering') && !bunker.includes('before &amp; after bunkering'),
+  'sequence-tanks footer is not double-escaped');
 console.log('tank print pages: ok');
