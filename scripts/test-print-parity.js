@@ -172,6 +172,7 @@ const INTENDED = [
   /* printHtml can print the sheet in A4 landscape (the capacity book's printing-calib mode), for a table that needs the width */
   ["function printHtml(html, opts) {\n    /* landscape: the sheet is A4 landscape (the capacity book's printing-calib mode), for a table that needs the width */\n    const landscape = !!(opts && opts.landscape);\n", "function printHtml(html) {\n"],
   ["          if (landscape) document.body.classList.add('printing-calib', 'printing-landscape-report');\n", ''],
+  ["        opts && opts.title ? { title: opts.title } : undefined,\n", ''],
   ["document.body.classList.remove('printing-fuel-report', 'printing-calib', 'printing-landscape-report');", "document.body.classList.remove('printing-fuel-report');"],
   /* Bunkering plan printout: A4 landscape, two sheets, wide loading table. */
   ["UI.printHtml(planPrintPages(printPlans()), { landscape: true });", "UI.printHtml(planPrintPages(printPlans()));"],

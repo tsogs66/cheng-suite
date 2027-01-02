@@ -49,7 +49,7 @@ Status: **reachable** was already in the v2 shell. **added** is a new link in th
 | Tank sidebar Fuel Management, Tank bottom bar | Bunkering | Sidebar and More, Tanks | added |
 | Tank sidebar Fuel Management, Tank bottom bar | Bunker Summary | Sidebar and More, Tanks | added |
 | Tank sidebar Fuel Management, Tank bottom bar | Sounding Card | Sidebar and More, Tanks | added |
-| Tank sidebar Fuel Management, Tank bottom bar | Voyage Report | Sidebar and More, Tanks | added |
+| Tank sidebar Fuel Management, Tank bottom bar | Tank Report | Sidebar and More, Tanks | added |
 | Tank sidebar Reference, Tank More | VCF / WCF Calc | Sidebar and More, Tanks, labeled VCF / WCF | added |
 | Tank sidebar Reference, Tank More | ISO 8217 Specs | Sidebar and More, Tanks, labeled ISO 8217 | added |
 | Tank sidebar System, Tank More | Backup / Sync | Sidebar and More, Tanks, labeled Tank backup. The shell Backup & Sync entry stays the suite backup | added |

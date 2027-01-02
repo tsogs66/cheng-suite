@@ -30,7 +30,7 @@
         'Monitoring — the fuel-oil condition report from the current tanks.',
         'Bunkering — the survey after delivery.',
         'Bunker Summary — bunker delivery note figures against what you measured.',
-        'Voyage Report — the voyage tank report.',
+        'Tank Report — the tank report for every tank group.',
         'Sounding — the sounding card you can take to the deck.',
         'More → Fuel Oil, Lube Oil, Misc / Bilge, Fresh Water — the tanks in that group.',
         'More → Add Tank — a tank that is not listed yet.',
@@ -125,15 +125,15 @@
       purpose: 'These reports copy the tanks as they stand. Correct the tanks first. A saved snapshot is not rewritten when you later change a live tank.',
       steps: [
         'Correct the tank readings.',
-        'Open Monitoring, Bunkering, Bunker Summary, Voyage Report, or Sounding.',
+        'Open Monitoring, Bunkering, Bunker Summary, Tank Report, or Sounding.',
         'Check the totals against the tape book.',
         'Save the sheet. On Daily Soundings the saving buttons are in step 4 Reports: Save only keeps it, Print & Save keeps a snapshot and prints, Print only prints. Get from last After-bunkering and Capture from photo are at the top of step 1. Every Next, Back or step button takes you to the top of the page.',
-        'On the voyage tank report, Save only stores without printing.'
+        'On the tank report, Save only stores without printing.'
       ],
       buttons: [
         'Save — stores the sheet you are looking at',
         'Print & Save — a snapshot plus paper',
-        'Save only — the voyage tank report, without printing'
+        'Save only — the tank report, without printing'
       ],
       undo: [
         'If the live tanks were wrong, correct them and save the report again.',

@@ -33,7 +33,7 @@
     'tanks:add-tank': 'new tank',
     'tanks:calibration': 'calibration table tank table',
     'tanks:sounding-card': 'sounding card print',
-    'tanks:report': 'voyage report',
+    'tanks:report': 'tank report voyage report',
     'tanks:vcf-wcf': 'vcf wcf density correction factor',
     'tanks': 'iso 8217 fuel specification',
     'tanks:about': 'about tank chief',

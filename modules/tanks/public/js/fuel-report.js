@@ -2032,6 +2032,7 @@ const FuelReport = (() => {
           document.title = previousTitle;
           document.body.classList.remove('printing-fuel-report', 'printing-calib', 'printing-landscape-report');
         },
+        opts && opts.title ? { title: opts.title } : undefined,
       );
     } catch (err) {
       console.warn(err);

@@ -89,7 +89,7 @@ const flushWork = between(app, 'async function flushUnsavedTankWork', 'window.fl
 assert.match(flushWork, /Api\.flushQueue/);
 assert.match(flushWork, /persistVisibleSavedReports/);
 assert.match(flushWork, /uploadVisibleReportsToServer/);
-assert.match(app, /showToast\('Voyage report saved'\)/);
+assert.match(app, /showToast\('Tank report saved'\)/);
 assert.match(app, /showToast\('Tank summary saved'\)/);
 assert.doesNotMatch(app, /showToast\('Draft saved'\)/);
 assert.doesNotMatch(app, /showToast\('Tank summary draft saved'\)/);
