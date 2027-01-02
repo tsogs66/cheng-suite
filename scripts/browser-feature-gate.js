@@ -127,7 +127,7 @@ function waitListen() {
       'voyage:reports': /report/i,
       'tanks:dashboard': /tank|no vessel selected/i,
       'tanks:fuel-report': /sounding|monitoring|tank/i,
-      'tanks:report': /voyage report|tank condition/i,
+      'tanks:report': /tank report|tank condition/i,
       'tanks:vcf-wcf': /VCF/,
       'tanks:iso8217': /ISO 8217|distillate/i,
       'voyage:trends': /trend/i,

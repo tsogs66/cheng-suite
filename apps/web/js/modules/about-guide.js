@@ -506,7 +506,7 @@ window.ChengProAboutGuide = (function () {
         'Monitoring — the fuel-oil condition report from the current tanks.',
         'Bunkering — the after-delivery survey.',
         'Bunker Summary — the bunker delivery note summary.',
-        'Voyage Report — the voyage tank report.',
+        'Tank Report — the tank report for every tank group.',
         'Sounding — the sounding card.',
         'More → Fuel Oil, Lube Oil, Misc / Bilge, Fresh Water — the tanks in that group. Open a tank to enter the sounding.',
         'More → Add Tank — a tank that is not on the ship yet.',
@@ -568,10 +568,10 @@ window.ChengProAboutGuide = (function () {
     {
       group: 'Tank Chief',
       q: 'How do I make the monitoring sheet, the bunkering survey, and the sounding card?',
-      purpose: 'These are reports built from the tanks as they stand. Monitoring is the fuel condition sheet. Bunkering is the survey after delivery. Bunker Summary is the delivery-note totals. Voyage Report is the voyage tank report. Sounding is the card you can take to the deck.',
+      purpose: 'These are reports built from the tanks as they stand. Monitoring is the fuel condition sheet. Bunkering is the survey after delivery. Bunker Summary is the delivery-note totals. Tank Report is the all-tanks report. Sounding is the card you can take to the deck.',
       steps: [
         'Correct the tank readings first. The report copies them.',
-        'Open Monitoring, Bunkering, Bunker Summary, Voyage Report, or Sounding.',
+        'Open Monitoring, Bunkering, Bunker Summary, Tank Report, or Sounding.',
         'Check the totals against the tape book.',
         'Use the page’s Save, and Print when you need paper. They sit where the work ends: step 4 Reports on Daily Soundings, and a Save and print panel at the end of each bunkering page. On the fuel report, Save keeps the sheet and Print & Save keeps a snapshot and prints.',
         'A snapshot is a saved report. Later edits to the live tanks do not rewrite that snapshot.'
@@ -579,7 +579,7 @@ window.ChengProAboutGuide = (function () {
       buttons: [
         'Save — stores the sheet you are looking at',
         'Print & Save — stores a snapshot and prints',
-        'Save only — on the voyage tank report, stores without printing'
+        'Save only — on the tank report, stores without printing'
       ],
       undo: [
         'If the live tanks were wrong, correct the tanks, then save the report again.',

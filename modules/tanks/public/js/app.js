@@ -1224,7 +1224,7 @@ function renderNav() {
     body.appendChild(mk('bunker-after', 'Bunkering', 'inbox'));
     body.appendChild(mk('bunker-summary', 'Bunker Summary', 'tabs'));
     body.appendChild(mk('sounding-card', 'Sounding Card', 'cards'));
-    body.appendChild(mk('report', 'Voyage Report', 'clipboard'));
+    body.appendChild(mk('report', 'Tank Report', 'clipboard'));
   });
 
   group('Reference', (body) => {
@@ -5114,13 +5114,13 @@ function voyageAllTanksPrintHtml(voyage, computed) {
   const sign = (computed && computed.signature && computed.signature.preparedBy) || '';
   const rank = (computed && computed.signature && computed.signature.rank) || 'Chief Engineer';
   const mast = UI && computed
-    ? UI.printMasthead(computed, { title: 'VOYAGE REPORT' })
-    : `<header class="fr-tc-masthead"><h1>VOYAGE REPORT</h1><div>${escapeHtml(vessel.name || '')}</div></header>`;
+    ? UI.printMasthead(computed, { title: 'TANK REPORT' })
+    : `<header class="fr-tc-masthead"><h1>TANK REPORT</h1><div>${escapeHtml(vessel.name || '')}</div></header>`;
   const signoff = UI
     ? `<div class="fr-tc-signoff">${UI.printSignatureBlock(sign, rank)}</div>`
     : '';
   const foot = UI
-    ? UI.footer(`${vessel.name || ''} · voyage report · all tanks`)
+    ? UI.footer(`${vessel.name || ''} · tank report · all tanks`)
     : '';
   const totals = `<div class="section-title">All categories: ${fmt(gVol, 2)} m³ · ${fmt(gWt, 2)} MT</div>`;
   const maxRows = 22;
@@ -5163,14 +5163,14 @@ function voyageAllTanksPrintHtml(voyage, computed) {
     const lastTankSheet = at + perSheet >= flat.length;
     const roomForClose = lastTankSheet && slice.length <= 18;
     sheets.push(`<section class="calib-print-page fr-tc-page voyage-all-tanks-page">
-      ${at === 0 ? mast : (UI && computed ? UI.printMasthead(computed, { title: 'VOYAGE REPORT', showFacts: false }) : mast)}
+      ${at === 0 ? mast : (UI && computed ? UI.printMasthead(computed, { title: 'TANK REPORT', showFacts: false }) : mast)}
       ${body}
       ${roomForClose ? `${totals}${signoff}` : ''}
       ${foot}
     </section>`);
     if (lastTankSheet && !roomForClose) {
       sheets.push(`<section class="calib-print-page fr-tc-page voyage-all-tanks-page">
-        ${UI && computed ? UI.printMasthead(computed, { title: 'VOYAGE REPORT', showFacts: false }) : mast}
+        ${UI && computed ? UI.printMasthead(computed, { title: 'TANK REPORT', showFacts: false }) : mast}
         ${totals}
         ${signoff}
         ${foot}
@@ -5293,7 +5293,7 @@ function renderReport(main) {
   });
 
   wrap.innerHTML = `
-    <div class="page-head no-print"><div><h1>Voyage Report</h1>
+    <div class="page-head no-print"><div><h1>Tank Report</h1>
       <div class="desc">All tank groups — fuel oil, lube oil, miscellaneous and fresh water. Drafts stay below for edit and reprint.</div></div>
       <div class="btn-row">
         <button class="btn primary" id="btn-print-voy">Print &amp; Save</button>
@@ -5328,13 +5328,13 @@ function renderReport(main) {
       ${sections}
       ${fuelTotalLines}
       <div class="section-title">All categories: ${fmt(gVol, 2)} m³ · ${fmt(gWt, 2)} MT</div>
-      <div class="hint">Print is the full voyage report: every tank group, including lube oil, miscellaneous and fresh water, on A4 portrait.${gUnknown
+      <div class="hint">Print is the full tank report: every tank group, including lube oil, miscellaneous and fresh water, on A4 portrait.${gUnknown
         ? ` ${gUnknown} tank${gUnknown === 1 ? ' without a density is' : 's without a density are'} outside the MT figure.` : ''} Vessel stamp and chief signature appear on the printout from Vessel Setup.</div>
     </div>
 
     <div class="form-panel no-print">
       <details class="saved-reports-fold">
-        <summary class="section-title" style="margin-top:0; cursor:pointer;">Saved voyage reports</summary>
+        <summary class="section-title" style="margin-top:0; cursor:pointer;">Saved tank reports</summary>
         <p class="hint" style="margin-top:8px;">Drafts stay editable. Filed reports can be reprinted or loaded.</p>
         ${historyTableHtml(STATE.bundle.voyageHistory || [], v.updatedAt ? {
           form: { voyage: v },
@@ -5371,8 +5371,8 @@ function renderReport(main) {
     }
     try {
       Branding.beginPrintHold();
-      (window.FuelReport ? FuelReport.printHtml(pages) : Branding.printLiveDocument(null, null, {
-        title: 'Voyage Report',
+      (window.FuelReport ? FuelReport.printHtml(pages, { title: 'Tank Report' }) : Branding.printLiveDocument(null, null, {
+        title: 'Tank Report',
         bodyHtml: `<div class="fuel-report-print-doc">${pages}</div>${Branding.printCredit()}`,
       }));
     } catch (err) {
@@ -5386,7 +5386,7 @@ function renderReport(main) {
     const voyage = readVoyageFromForm();
     await persistPart('voyage', voyage);
     await printVoyage(voyage, { saveSnapshot: true });
-    showToast('Voyage report printed & saved');
+    showToast('Tank report printed & saved');
     navigate('report');
   };
   wrap.querySelector('#btn-print-voy-only').onclick = async () => {
@@ -5396,7 +5396,7 @@ function renderReport(main) {
     const voyage = readVoyageFromForm();
     await persistPart('voyage', voyage);
     await fileVoyageReportSnapshot(voyage);
-    showToast('Voyage report saved');
+    showToast('Tank report saved');
     navigate('report');
   };
 
@@ -5421,7 +5421,7 @@ function renderReport(main) {
       if (!entry || !entry.form) return;
       const voyage = { ...(entry.form.voyage || entry.form), updatedAt: new Date().toISOString() };
       await persistPart('voyage', voyage);
-      showToast(entry.isDraft || entry.id === '__draft__' ? 'Draft loaded for editing' : 'Voyage report loaded');
+      showToast(entry.isDraft || entry.id === '__draft__' ? 'Draft loaded for editing' : 'Tank report loaded');
       navigate('report');
     };
   });
